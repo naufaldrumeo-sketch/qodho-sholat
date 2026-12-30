@@ -1,9 +1,7 @@
 {
- "kode": 10,
- "nama": "1.9",
+ "kode": 11,
+ "nama": "1.10",
  "baru": [
-  "Menu Lainnya sekarang berbentuk grid ikon",
-  "Tombol izin baterai membuka halaman pengaturannya",
-  "Coba azan menampilkan hitungan mundur"
+  "Daftar Wirid Harian memakai grid sampul halaman pertama"
  ]
 }

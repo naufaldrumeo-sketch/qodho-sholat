@@ -1,11 +1,9 @@
 {
-  "kode": 10,
-  "nama": "1.9",
+  "kode": 11,
+  "nama": "1.10",
   "baru": [
-    "Menu Lainnya sekarang berbentuk grid ikon",
-    "Tombol izin baterai membuka halaman pengaturannya",
-    "Coba azan menampilkan hitungan mundur"
+    "Daftar Wirid Harian memakai grid sampul halaman pertama"
   ],
-  "apk": "rilis/QodhoSholat-1.9.apk",
-  "sha256": "7803ee8ee3e3dd873092c7c0b152cbea99971e488ff0fadcdd70cba879273f79"
+  "apk": "rilis/QodhoSholat-1.10.apk",
+  "sha256": "90771930d8598a9d791a35928a4866ffe8135663463768c134d1f96aeb540dfe"
 }

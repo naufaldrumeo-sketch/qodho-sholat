@@ -252,7 +252,7 @@ function lainnya() {
     if (!N) return naik('Wirid Harian') + '<main><p>Buku Wirid Harian hanya bisa dibuka di aplikasi Android, karena isinya diambil dari aplikasi Wirid Harian yang ada di HP-mu.</p></main>';
     const st = N.wirid();
     if (st === 'ada' && !lainnya.w) { lainnya.w = 1; setTimeout(() => N.ambilWirid()); }
-    if (st === 'siap') return naik('Wirid Harian') + `<main><section style="gap:0">${WIRID.map(([n, a, b], i) => baris('ke', 'baca:' + i, n, `${b - a + 1} halaman`)).join('')}</section></main>`;
+    if (st === 'siap') return naik('Wirid Harian') + `<main><div class="rak">${WIRID.map(([n, a, b], i) => `<button data-a="ke" data-v="baca:${i}"><img src="https://wirid.local/${a}.jpg" alt="" loading="lazy" decoding="async"><b>${n}</b><small>${b - a + 1} halaman</small></button>`).join('')}</div></main>`;
     return naik('Wirid Harian') + `<main><section><p>Isi buku diambil sekali saja dari aplikasi Wirid Harian milikmu, lalu tersimpan di sini. Setelah itu aplikasi lamanya boleh dihapus.</p><button class="main" data-a="ambilwirid" ${st === 'proses' ? 'disabled' : ''}>${st === 'proses' ? 'Sedang mengambil isi buku…' : st === 'ada' ? 'Ambil dari aplikasi yang terpasang' : 'Pilih file Wirid Harian (.apk)'}</button></section></main>`;
   }
   if (h === 'baca') { const [n, a, b] = WIRID[x]; return naik(n, 'wirid') + `<main style="padding-left:0;padding-right:0"><div class="buku">${[...Array(b - a + 1)].map((_, i) => `<img loading="lazy" src="https://wirid.local/${a + i}.jpg" alt="${n}, halaman ${i + 1}">`).join('')}</div></main>`; }
