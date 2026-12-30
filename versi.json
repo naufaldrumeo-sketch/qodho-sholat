@@ -1,9 +1,10 @@
 {
-  "kode": 20,
-  "nama": "1.19",
+  "kode": 21,
+  "nama": "1.20",
   "baru": [
-    "Ikon menu Lainnya yang baru"
+    "Kalimat penyemangat di halaman depan Al-Qur'an",
+    "Gambar mushaf di tema sore dibetulkan"
   ],
-  "apk": "rilis/QodhoSholat-1.19.apk",
-  "sha256": "beda817f4c0146e71a0e21c6f6496b96263f989441e4be44b723268b47dd70c1"
+  "apk": "rilis/QodhoSholat-1.20.apk",
+  "sha256": "f707da21a688fcb3c5dfbb401ef61a3f8adf3125af7fb41f95c352f545ce5301"
 }

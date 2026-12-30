@@ -83,6 +83,11 @@ input{min-height:48px;width:100%;border:1.5px solid var(--mut);border-radius:12p
 u{text-decoration:none}.t-g{color:var(--g)}.t-i{color:var(--i)}.t-q{color:var(--q)}.t-d{color:var(--d)}.t-l{color:var(--l)}.t-s{color:var(--s)}.t-m{color:var(--m)}.t-k{color:var(--k)}
 .tj{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px;font-size:14px}
 .sampul{position:relative;container-type:inline-size;min-height:calc(100vh - 68px);min-height:calc(100dvh - 68px);background:var(--deep);overflow:hidden;display:flex;flex-direction:column}.sampul>svg{position:absolute;top:0;left:0;width:100%;height:auto}.sampul .kembali{position:absolute;left:6px;top:8px;margin:0;z-index:1;color:var(--ink)}
+/* Dirancang di lebar 407; --v membuatnya membesar bersama gambar. Gambar di sampul digeser turun supaya ada ruang di atas. */
+.sampul .atasq{--v:calc(min(100vw,440px)/407);position:absolute;left:calc(var(--v)*44);right:calc(var(--v)*44);top:calc(var(--v)*26);text-align:center;line-height:1.45;pointer-events:none}@supports(width:1cqw){.sampul .atasq{--v:calc(100cqw/407)}}
+.atasq h3{font-family:"El Messiri",serif;font-size:calc(var(--v)*19);font-weight:600;line-height:1.35;margin:0;color:var(--ink);text-wrap:balance}.atasq p{margin:calc(var(--v)*5) 0 0;font-size:calc(var(--v)*13);color:var(--mut);text-wrap:balance}
+@media(max-width:379px){.atasq h3{font-size:calc(var(--v)*17.5)}}
+[data-w=siang] .sampul>svg>path{transform:translateY(72px)}[data-w=malam] .sampul>svg>path:nth-of-type(1){transform:translate(39px,76px) scale(.8)}[data-w=malam] .sampul>svg>g{transform:translateY(94px)}[data-w=malam] .sampul>svg circle[cy="157"]{display:none}[data-w=sore] .rehal path:nth-child(2){stroke:var(--acc)}
 .sampul .judul{position:absolute;left:0;right:0;top:84.6vw;top:84.6cqw;transform:translateY(-50%);text-align:center;line-height:1.45}.sampul .judul p{margin:0}.sampul .judul .qr{font-size:38px;line-height:1.7;color:var(--acc)}.rehal{display:block;width:92px;margin:0 auto 10px;color:var(--acc)}
 .menuq{position:relative;margin-top:max(136vw,calc(100dvh - 68px - 220px));margin-top:max(136cqw,calc(100dvh - 68px - 220px));padding:0 24px 24px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.menuq .main{grid-column:1/3}.menuq button:not(.main){background:var(--bg);min-height:50px}[data-w=siang] .menuq{padding-left:52px;padding-right:52px}[data-w=siang] .menuq button{padding:0 4px;font-size:15px}
 .atur-n{display:grid;grid-template-columns:44px 40px 44px;align-items:center;text-align:center;flex:none}.atur-n button{padding:0;font-size:20px}.aturq .seg button{padding:0 4px;min-height:48px}
@@ -143,6 +148,6 @@ input::placeholder{color:var(--mut);opacity:1}
 <dialog id="dlg"></dialog>
 <div id="azan" hidden></div>
 <div id="toast" role="status" hidden></div>
-<script>window.VERSI_WEB={"kode": 20, "nama": "1.19"}</script><script src="art.js"></script><script src="hijri-data.js"></script><script src="kota.js"></script><script src="quran/daftar.js"></script><script src="tajwid.js"></script><script src="calc.js"></script><script src="buku.js"></script><script src="app.js"></script>
+<script>window.VERSI_WEB={"kode": 21, "nama": "1.20"}</script><script src="art.js"></script><script src="hijri-data.js"></script><script src="kota.js"></script><script src="quran/daftar.js"></script><script src="tajwid.js"></script><script src="calc.js"></script><script src="buku.js"></script><script src="app.js"></script>
 </body>
 </html>
