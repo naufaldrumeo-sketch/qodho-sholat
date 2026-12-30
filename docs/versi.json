@@ -1,9 +1,10 @@
 {
- "kode": 15,
- "nama": "1.14",
+ "kode": 16,
+ "nama": "1.15",
  "baru": [
-  "Latar buku wirid menampilkan qubah Guru Sekumpul",
-  "Di layar lebar buku terbuka dua halaman",
-  "Daftar isi Burdah bisa ditekan"
+  "Pertanyaan Sudah sholat belum? muncul di notifikasi, bisa dijawab langsung",
+  "Tanggal sekarang lengkap dengan tahun",
+  "Ikon menu Lainnya yang baru",
+  "Tombol pindah halaman Al-Qur'an lebih rapi"
  ]
 }

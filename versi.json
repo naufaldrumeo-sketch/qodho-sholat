@@ -1,11 +1,12 @@
 {
-  "kode": 15,
-  "nama": "1.14",
+  "kode": 16,
+  "nama": "1.15",
   "baru": [
-    "Latar buku wirid menampilkan qubah Guru Sekumpul",
-    "Di layar lebar buku terbuka dua halaman",
-    "Daftar isi Burdah bisa ditekan"
+    "Pertanyaan Sudah sholat belum? muncul di notifikasi, bisa dijawab langsung",
+    "Tanggal sekarang lengkap dengan tahun",
+    "Ikon menu Lainnya yang baru",
+    "Tombol pindah halaman Al-Qur'an lebih rapi"
   ],
-  "apk": "rilis/QodhoSholat-1.14.apk",
-  "sha256": "a6d6ac1c3ad8471a2c925c737de53a3881df1317ea39ca886557d8b2db5e7e50"
+  "apk": "rilis/QodhoSholat-1.15.apk",
+  "sha256": "05d8a478299b0daced75194b489ce06514894054681f8e61044edf8b796e665f"
 }
