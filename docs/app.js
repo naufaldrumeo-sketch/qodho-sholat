@@ -166,7 +166,7 @@ function draw() {
   $('#nav').innerHTML = Object.keys(ikon).map(k => `<button data-a="tab" data-v="${k}" ${k === tab ? 'aria-current="page"' : ''}>${svg(ikon[k])}${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
   const html = !ready ? `<main><h1>Qodho Sholat</h1><p>${gagal ? 'Catatan tidak bisa dimuat. Periksa internet, lalu buka lagi halaman ini.' : 'Memuat catatanmu…'}</p></main>` : ({ beranda, agenda: vAgenda, riwayat, statistik, lainnya })[tab]();
   if (html !== htmlLama) { $('#view').innerHTML = htmlLama = html; sorot(); pasangBuku(); }
-  jagaLayar(); catatRiwayat();
+  jagaLayar(); catatRiwayat(); if (antre) setTimeout(tampilAntre, 400);
 }
 const gear = '<button id="gear" data-a="set" aria-label="Pengaturan">' + svg('M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500v5M8 14.500v5') + '</button>';
 const kepala = t => `<main style="padding-bottom:0;flex:none"><div class="row"><h1>${t}</h1></div></main>`;
@@ -411,13 +411,25 @@ function ajak() {
 
 // ---------- pembaruan ----------
 let baru = null;
+// Popup pembaruan muncul sendiri: diperiksa saat dibuka, saat kembali ke aplikasi, dan tiap 30 menit.
+let antre = null, pernah = {}, cekAkhir = 0;
+const cekOtomatis = jeda => { if (!(N || W) || azanNow || Date.now() - cekAkhir < jeda) return; cekAkhir = Date.now(); N ? N.cekBaru(false) : cekWeb(false); };
+function tampilAntre() {
+  if (!antre || dlg.open || azanNow || !ready || document.hidden || tab === 'lainnya' && /^(buku|surah|hal|doa)/.test(sub || '')) return;
+  const j = antre; let tunda = 0; try { tunda = Number(localStorage.getItem('nanti-' + j.kode)) || 0; } catch { }
+  if (Date.now() - Math.max(tunda, pernah[j.kode] || 0) < 216e5) return;
+  antre = null; lembarBaru(j);
+}
 window.onUpdate = (j, manual) => {
   if (!j) { if (manual) toast(manual); return; }
-  baru = j; let tunda = 0; try { tunda = localStorage.getItem('nanti-' + j.kode) || 0; } catch { }
-  if (!manual && Date.now() - tunda < 72e6) return;
-  if (dlg.open && !manual) return;
-  buka(`<div class="in" id="popbaru"><div><h2>Versi ${esc(j.nama)} sudah ada</h2><p class="mut">Versi terpasang ${esc(N ? N.versi() : W.nama)}</p></div><div><b>Yang baru</b><ul>${(j.baru || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><p class="mut">Catatan qodhomu tetap tersimpan.</p><p id="pesanbaru" role="status" hidden></p><button class="main" data-a="perbarui">Perbarui sekarang</button><button id="lewatbrowser" data-a="lewatbrowser" hidden>Unduh lewat browser</button><button class="plain" data-a="nanti">Nanti saja</button></div>`);
+  if (dlg.querySelector('#popbaru') && dlg.open) return;
+  baru = j; if (manual) return lembarBaru(j);
+  antre = j; tampilAntre();
 };
+function lembarBaru(j) {
+  baru = j; pernah[j.kode] = Date.now();
+  buka(`<div class="in" id="popbaru"><div><h2>Versi ${esc(j.nama)} sudah ada</h2><p class="mut">Versi terpasang ${esc(N ? N.versi() : W.nama)}</p></div><div><b>Yang baru</b><ul>${(j.baru || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><p class="mut">Catatan qodhomu tetap tersimpan.</p><p id="pesanbaru" role="status" hidden></p><button class="main" data-a="perbarui">Perbarui sekarang</button><button id="lewatbrowser" data-a="lewatbrowser" hidden>Unduh lewat browser</button><button class="plain" data-a="nanti">Nanti saja</button></div>`);
+}
 async function cekWeb(manual) {
   try {
     const j = await (await fetch('versi.json?t=' + Date.now(), { cache: 'no-store' })).json();
@@ -509,7 +521,8 @@ const daftarK = () => { const jr = k => S.loc ? Math.hypot(k.lat - S.loc.lat, k.
 function lembarKota() { cariK = ''; buka(`<div class="in kota"><div class="row"><h2>Pilih lokasi</h2><button class="plain" data-a="set">Kembali</button></div><input type="search" id="carik" placeholder="Cari kota atau kecamatan" aria-label="Cari kota atau kecamatan" autocomplete="off"><button class="main" data-a="gps">Deteksi lokasi otomatis</button><div id="daftark">${daftarK()}</div><p class="mut">Data tempat: GeoNames (CC BY 4.0)</p></div>`); }
 let calon = null;
 window.onImport = terima; window.pesan = toast;
-window.reload = () => { if (N) { muatNative(); if (dlg.querySelector('[data-a=izin],[data-a=uji]')) { const y = dlg.scrollTop; lembarSet(); dlg.scrollTop = y; } if (S.auto) N.requestLocation(); } };
+window.reload = () => { if (N) { muatNative(); if (dlg.querySelector('[data-a=izin],[data-a=uji]')) { const y = dlg.scrollTop; lembarSet(); dlg.scrollTop = y; } if (S.auto) N.requestLocation(); cekOtomatis(6e4); } };
+document.addEventListener('visibilitychange', () => { if (W && !document.hidden) cekOtomatis(6e4); });
 window.onSound = () => { if (dlg.open) lembarSet(); };
 window.onLocation = (lat, lng) => {
   if (lat == null) return toast('Lokasi tidak didapat. Nyalakan GPS dan izinkan lokasi, atau pilih kota.');
@@ -672,5 +685,5 @@ boot().then?.(() => { });
 const h = location.hash.split(',');
 window.ikuti = ikuti;
 if (N && h[0] === '#azan') { layarAzan(h[1], new Date(Number(h[2]))); azanNow.uji = h[3] === 'uji'; }
-else { if (W) { navigator.serviceWorker?.register('sw.js').catch(() => { }); navigator.storage?.persist?.(); cekWeb(false); if (S.auto) mintaLokasi(); setTimeout(ajak, 1200); } if (N) { if (S.auto) N.requestLocation(); N.cekBaru(false); } setInterval(detik, 15000); }
+else { if (W) { navigator.serviceWorker?.register('sw.js').catch(() => { }); navigator.storage?.persist?.(); cekOtomatis(0); if (S.auto) mintaLokasi(); setTimeout(ajak, 1200); } if (N) { if (S.auto) N.requestLocation(); cekOtomatis(0); } setInterval(() => { detik(); if (!document.hidden) { cekOtomatis(18e5); tampilAntre(); } }, 15000); }
 }

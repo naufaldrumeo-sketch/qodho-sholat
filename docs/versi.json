@@ -1,8 +1,7 @@
 {
- "kode": 18,
- "nama": "1.17",
+ "kode": 19,
+ "nama": "1.18",
  "baru": [
-  "Perbaikan nasihat yang bertabrakan dengan gambar bintang",
-  "Header sama rapi di semua ukuran layar"
+  "Popup pembaruan muncul sendiri saat ada versi baru"
  ]
 }
