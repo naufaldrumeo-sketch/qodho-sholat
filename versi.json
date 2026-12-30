@@ -1,7 +1,12 @@
 {
-  "kode": 3,
-  "nama": "1.2",
-  "baru": ["Tombol Ubah di tiap hari qodho: ganti tanggal, sholat, alasan, atau hapus", "Ikon baru yang lebih elegan"],
-  "apk": "rilis/QodhoSholat-1.2.apk",
-  "sha256": "48908c406478aa8d1de31c5ce752f9da330051c7d89c20be1f95439e7ee7db74"
+  "kode": 4,
+  "nama": "1.3",
+  "baru": [
+    "Lokasi: 2.016 kota dan kecamatan, termasuk Banjarbaru dan Martapura, bisa dicari",
+    "Kalender, jam, dan semua pilihan memakai tampilan aplikasi sendiri",
+    "Tombol Ubah di tiap hari qodho",
+    "Ikon baru yang lebih elegan"
+  ],
+  "apk": "rilis/QodhoSholat-1.3.apk",
+  "sha256": "af0e4d8e5774d6d7189370abb18ab50f0cc30bf5d5960d0ff3c22887bca6b295"
 }

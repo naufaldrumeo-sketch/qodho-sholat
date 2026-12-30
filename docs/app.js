@@ -13,8 +13,6 @@ const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', '
 const tgl = d => `${HARI[d.getDay()]} ${d.getDate()} ${BLN[d.getMonth()]}` + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '');
 const jam = d => pad(d.getHours()) + '.' + pad(d.getMinutes());
 const ALASAN = ['Ketiduran', 'Perjalanan', 'Sakit', 'Pekerjaan', 'Lupa'];
-const KOTA = `Ambon,-3.695,128.181|Balikpapan,-1.267,116.831|Banda Aceh,5.548,95.323|Bandar Lampung,-5.429,105.262|Bandung,-6.917,107.619|Banjarmasin,-3.319,114.591|Batam,1.130,104.053|Bekasi,-6.238,106.976|Bengkulu,-3.795,102.259|Bogor,-6.595,106.816|Cirebon,-6.732,108.552|Denpasar,-8.670,115.213|Depok,-6.402,106.794|Gorontalo,0.544,123.057|Jakarta,-6.175,106.827|Jambi,-1.610,103.613|Jayapura,-2.533,140.717|Jember,-8.172,113.700|Kediri,-7.848,112.018|Kendari,-3.998,122.513|Kupang,-10.178,123.607|Madiun,-7.630,111.524|Makassar,-5.148,119.432|Malang,-7.977,112.634|Mamuju,-2.675,118.886|Manado,1.475,124.842|Manokwari,-0.861,134.062|Mataram,-8.583,116.117|Medan,3.595,98.672|Merauke,-8.499,140.405|Padang,-0.947,100.417|Palangka Raya,-2.210,113.914|Palembang,-2.976,104.775|Palu,-0.900,119.870|Pangkal Pinang,-2.129,106.114|Pekalongan,-6.889,109.675|Pekanbaru,0.507,101.448|Pontianak,-0.026,109.343|Purwokerto,-7.424,109.230|Samarinda,-0.502,117.154|Semarang,-6.967,110.417|Serang,-6.110,106.164|Sorong,-0.876,131.256|Surabaya,-7.257,112.752|Surakarta (Solo),-7.576,110.824|Tangerang,-6.178,106.630|Tanjung Pinang,0.918,104.459|Tarakan,3.327,117.578|Tasikmalaya,-7.327,108.220|Tegal,-6.869,109.140|Ternate,0.791,127.384|Yogyakarta,-7.796,110.369`
-  .split('|').map(s => { const [name, a, b] = s.split(','); return { name, lat: +a, lng: +b }; });
 const NIAT = {
   subuh: ['الصُّبْحِ رَكْعَتَيْنِ', "subhi rak'ataini", 'Subuh dua rakaat'],
   dzuhur: ['الظُّهْرِ أَرْبَعَ رَكَعَاتٍ', "dzuhri arba'a raka'atin", 'Dzuhur empat rakaat'],
@@ -268,7 +266,7 @@ async function cariArti() {
   if (c.length > 2) { if (!window.QT) try { await muatJs('quran/terjemah.js'); } catch { return; } if (c !== cariQ.trim().toLowerCase()) return; hasilQ = []; QT.forEach((s, i) => s.forEach((t, k) => { if (t.toLowerCase().includes(c)) hasilQ.push([i + 1, k + 1, t]); })); }
   const e = $('#daftarq'); if (e) e.innerHTML = daftarQ();
 }
-document.addEventListener('input', e => { if (e.target.id === 'cariq') { cariQ = e.target.value; hasilQ = null; $('#daftarq').innerHTML = daftarQ(); clearTimeout(cariArti.t); cariArti.t = setTimeout(cariArti, 300); } });
+document.addEventListener('input', e => { if (e.target.id === 'carik') { cariK = e.target.value; $('#daftark').innerHTML = daftarK(); } if (e.target.id === 'cariq') { cariQ = e.target.value; hasilQ = null; $('#daftarq').innerHTML = daftarQ(); clearTimeout(cariArti.t); cariArti.t = setTimeout(cariArti, 300); } });
 window.onWirid = (ok, pesan) => { if (sub === 'wirid') draw(); if (pesan) toast(pesan); };
 
 // ---------- pembaruan ----------
@@ -303,25 +301,35 @@ const buka = h => { dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); dlg.scrol
 const tutup = () => dlg.close();
 const toast = t => { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.x); toast.x = setTimeout(() => e.hidden = true, 3500); };
 const inputWaktu = d => key(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+// Pemilih tanggal dan jam buatan sendiri. Nilai disimpan di input tersembunyi: YYYY-MM-DD atau YYYY-MM-DDTHH:MM.
+const isiTgl = v => { const [d, j] = v.split('T'); return `<span>${tgl(day(d))}${j ? ', ' + j.replace(':', '.') : ''}<small>${tglH(day(d))}</small></span>${svg('M6 5h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2zM4 10h16M8 3v4M16 3v4')}`; };
+const pilihTgl = (id, label, v, max = '') => `<div class="lab">${label}<div class="tg"><input type="hidden" id="${id}" value="${v}" data-awal="${v}" data-max="${max}"><button type="button" class="kotak" data-a="bukatgl" aria-expanded="false" aria-label="${label}, ubah tanggal">${isiTgl(v)}</button><div class="pop" hidden></div></div></div>`;
+function gambarTgl(t) {
+  const i = t.querySelector('input'), [d, j] = i.value.split('T'), max = i.dataset.max, b = new Date((t.dataset.b ||= d.slice(0, 7)) + '-01T00:00'), jml = new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate(), maju = !max || t.dataset.b < max.slice(0, 7), h = hijri(new Date(b.getFullYear(), b.getMonth(), 15));
+  t.querySelector('.kotak').innerHTML = isiTgl(i.value);
+  const setel = (k, n, v) => `<div><button type="button" data-a="gjam" data-v="${k}:-${n}" aria-label="Kurangi ${k}">−</button><b>${v}</b><button type="button" data-a="gjam" data-v="${k}:${n}" aria-label="Tambah ${k}">+</button><small>${k}</small></div>`;
+  t.querySelector('.pop').innerHTML = `<div class="row"><button type="button" class="plain" data-a="gbln" data-v="-1" aria-label="Bulan sebelumnya">${svg('M15 5l-7 7 7 7')}</button><b style="text-align:center">${BULAN[b.getMonth()]} ${b.getFullYear()}<small>${h ? BH[h.m] + ' ' + h.y + ' H' : ''}</small></b><button type="button" class="plain" data-a="gbln" data-v="1" aria-label="Bulan berikutnya" ${maju ? '' : 'disabled'}>${svg('M9 5l7 7-7 7')}</button></div><div class="kal">${['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].map(x => `<span>${x}</span>`).join('')}${'<i></i>'.repeat(b.getDay())}${[...Array(jml)].map((_, n) => { const x = new Date(b.getFullYear(), b.getMonth(), n + 1), k = key(x); return `<button type="button" data-a="gtgl" data-v="${k}" aria-pressed="${k === d}" ${max && k > max ? 'disabled' : ''} aria-label="${tgl(x)}">${n + 1}<small>${hijri(x)?.d ?? ''}</small></button>`; }).join('')}</div>${j ? `<div class="jam">${setel('jam', 1, j.slice(0, 2))}<b class="ttk">.</b>${setel('menit', 5, j.slice(3))}</div><button type="button" data-a="bukatgl">Selesai</button>` : ''}`;
+}
+const segmen = (nama, nilai, o) => `<div class="seg" role="group">${o.map(([v, t]) => `<button type="button" data-a="${nama}" data-v="${v}" aria-pressed="${v === nilai}">${t}</button>`).join('')}</div>`;
 function lembarCatat(d, p) {
-  buka(`<form id="fcatat"><h2>Catat sholat tertinggal</h2><label for="cd">Hari<input type="date" id="cd" required max="${key(new Date())}" value="${d || key(new Date())}"><span class="mut" id="ch">${tglH(d ? day(d) : new Date())}</span></label><div class="lab">Sholat<label class="check penuh" for="penuh">Satu hari penuh, 5 waktu<input type="checkbox" id="penuh"></label><div class="chips">${P.map(([k, n]) => `<button type="button" data-a="pilih" data-v="${k}" aria-pressed="${k === p}">${n}</button>`).join('')}</div></div><div class="lab">Alasan<div class="chips">${ALASAN.map(a => `<button type="button" data-a="alasan" data-v="${a}" aria-pressed="false">${a}</button>`).join('')}</div></div><label for="cr">Alasan lain (boleh kosong)<input id="cr" maxlength="60" autocomplete="off"></label><button class="main">Simpan</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
+  buka(`<form id="fcatat"><h2>Catat sholat tertinggal</h2>${pilihTgl('cd', 'Hari', d || key(new Date()), key(new Date()))}<div class="lab">Sholat<label class="check penuh" for="penuh">Satu hari penuh, 5 waktu<input type="checkbox" id="penuh"></label><div class="chips">${P.map(([k, n]) => `<button type="button" data-a="pilih" data-v="${k}" aria-pressed="${k === p}">${n}</button>`).join('')}</div></div><div class="lab">Alasan<div class="chips">${ALASAN.map(a => `<button type="button" data-a="alasan" data-v="${a}" aria-pressed="false">${a}</button>`).join('')}</div></div><label for="cr">Alasan lain (boleh kosong)<input id="cr" maxlength="60" autocomplete="off"></label><button class="main">Simpan</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
 }
 function lembarQodho(id) {
   const m = S.missed.find(x => x.id === id); if (!m) return;
-  buka(`<form id="fqodho" data-id="${esc(id)}"><div><h2>Qodho ${NAMA[m.p]}</h2><p class="mut">Tertinggal ${tgl(day(m.d))}</p></div><div class="card">${niat(m.p)}</div><label for="qw">Kapan diqodho<input type="datetime-local" id="qw" required value="${inputWaktu(new Date())}"></label><button class="main">Sudah aku qodho</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
+  buka(`<form id="fqodho" data-id="${esc(id)}"><div><h2>Qodho ${NAMA[m.p]}</h2><p class="mut">Tertinggal ${tgl(day(m.d))}</p></div><div class="card">${niat(m.p)}</div>${pilihTgl('qw', 'Kapan diqodho', inputWaktu(new Date()), key(new Date()))}<button class="main">Sudah aku qodho</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
 }
 function lembarQodhoHari(h) {
   const x = S.missed.filter(m => m.d === h && !m.q);
-  buka(`<form id="fqhari" data-d="${h}"><div><h2>Qodho ${x.length} sholat</h2><p class="mut">Tertinggal ${tgl(day(h))}, ${tglH(day(h))}</p></div><p>${x.map(m => NAMA[m.p]).join(', ')}</p><label for="qh">Kapan diqodho<input type="datetime-local" id="qh" required value="${inputWaktu(new Date())}"></label><button class="main">Semua sudah aku qodho</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
+  buka(`<form id="fqhari" data-d="${h}"><div><h2>Qodho ${x.length} sholat</h2><p class="mut">Tertinggal ${tgl(day(h))}, ${tglH(day(h))}</p></div><p>${x.map(m => NAMA[m.p]).join(', ')}</p>${pilihTgl('qh', 'Kapan diqodho', inputWaktu(new Date()), key(new Date()))}<button class="main">Semua sudah aku qodho</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
 }
 function lembarUbahHari(h) {
   const x = S.missed.filter(m => m.d === h), blm = x.filter(m => !m.q), sdh = x.filter(m => m.q), al = [...new Set(blm.map(m => m.r))], satu = al.length === 1 ? al[0] : '', pil = P.filter(([k]) => !sdh.some(m => m.p === k));
-  buka(`<form id="fuhari" data-d="${h}" data-r="${esc(satu)}"><h2>Ubah ${tgl(day(h))}</h2><label for="cd">Hari<input type="date" id="cd" required max="${key(new Date())}" value="${h}"><span class="mut" id="ch">${tglH(day(h))}</span></label><div class="lab">Sholat yang tertinggal${sdh.length ? '' : `<label class="check penuh" for="penuh">Satu hari penuh, 5 waktu<input type="checkbox" id="penuh" ${blm.length === 5 ? 'checked' : ''}></label>`}<div class="chips">${pil.map(([k, n]) => `<button type="button" data-a="pilih" data-v="${k}" aria-pressed="${blm.some(m => m.p === k)}">${n}</button>`).join('')}</div>${sdh.length ? `<span class="mut">${sdh.map(m => NAMA[m.p]).join(', ')} sudah diqodho. Ubah lewat Riwayat.</span>` : ''}</div><div class="lab">Alasan<div class="chips">${ALASAN.map(a => `<button type="button" data-a="alasan" data-v="${a}" aria-pressed="${a === satu}">${a}</button>`).join('')}</div>${al.length > 1 ? '<span class="mut">Alasannya berbeda-beda. Pilih satu kalau mau disamakan.</span>' : ''}</div><label for="cr">Alasan lain (boleh kosong)<input id="cr" maxlength="60" autocomplete="off" value="${ALASAN.includes(satu) ? '' : esc(satu)}"></label><button class="main">Simpan perubahan</button><button type="button" data-a="hapushari" data-v="${h}">Hapus catatan hari ini</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
+  buka(`<form id="fuhari" data-d="${h}" data-r="${esc(satu)}"><h2>Ubah ${tgl(day(h))}</h2>${pilihTgl('cd', 'Hari', h, key(new Date()))}<div class="lab">Sholat yang tertinggal${sdh.length ? '' : `<label class="check penuh" for="penuh">Satu hari penuh, 5 waktu<input type="checkbox" id="penuh" ${blm.length === 5 ? 'checked' : ''}></label>`}<div class="chips">${pil.map(([k, n]) => `<button type="button" data-a="pilih" data-v="${k}" aria-pressed="${blm.some(m => m.p === k)}">${n}</button>`).join('')}</div>${sdh.length ? `<span class="mut">${sdh.map(m => NAMA[m.p]).join(', ')} sudah diqodho. Ubah lewat Riwayat.</span>` : ''}</div><div class="lab">Alasan<div class="chips">${ALASAN.map(a => `<button type="button" data-a="alasan" data-v="${a}" aria-pressed="${a === satu}">${a}</button>`).join('')}</div>${al.length > 1 ? '<span class="mut">Alasannya berbeda-beda. Pilih satu kalau mau disamakan.</span>' : ''}</div><label for="cr">Alasan lain (boleh kosong)<input id="cr" maxlength="60" autocomplete="off" value="${ALASAN.includes(satu) ? '' : esc(satu)}"></label><button class="main">Simpan perubahan</button><button type="button" data-a="hapushari" data-v="${h}">Hapus catatan hari ini</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
   $('[data-a=hapushari]').textContent = 'Hapus catatan ' + tgl(day(h));
 }
 function lembarUbah(id) {
   const m = S.missed.find(x => x.id === id); if (!m) return;
-  buka(`<form id="fubah" data-id="${esc(id)}"><h2>${NAMA[m.p]}, ${tgl(day(m.d))}</h2><label for="ur">Alasan<input id="ur" maxlength="60" value="${esc(m.r)}"></label>${m.q ? `<label for="uq">Kapan diqodho<input type="datetime-local" id="uq" required value="${inputWaktu(new Date(m.q))}"></label>` : ''}<button class="main">Simpan</button>${m.q ? `<button type="button" data-a="belum" data-v="${esc(id)}">Tandai belum diqodho</button>` : `<button type="button" data-a="qodho" data-v="${esc(id)}">Sudah diqodho</button>`}<button type="button" data-a="hapus" data-v="${esc(id)}">Hapus catatan</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
+  buka(`<form id="fubah" data-id="${esc(id)}"><h2>${NAMA[m.p]}, ${tgl(day(m.d))}</h2><label for="ur">Alasan<input id="ur" maxlength="60" value="${esc(m.r)}"></label>${m.q ? pilihTgl('uq', 'Kapan diqodho', inputWaktu(new Date(m.q)), key(new Date())) : ''}<button class="main">Simpan</button>${m.q ? `<button type="button" data-a="belum" data-v="${esc(id)}">Tandai belum diqodho</button>` : `<button type="button" data-a="qodho" data-v="${esc(id)}">Sudah diqodho</button>`}<button type="button" data-a="hapus" data-v="${esc(id)}">Hapus catatan</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
 }
 function lembarLama() {
   buka(`<form id="flama"><div><h2>Utang lama</h2><p class="mut">Perkiraan jumlah hari yang tertinggal untuk tiap waktu sholat, termasuk yang sudah kamu qodho di sini</p></div><label for="l-semua">Samakan semua (hari)<input type="number" inputmode="numeric" min="0" max="99999" id="l-semua"></label>${P.map(([p, n]) => `<label for="l-${p}">${n} (hari)<input type="number" inputmode="numeric" min="0" max="99999" id="l-${p}" value="${S.old.total[p] || 0}"></label>`).join('')}<button class="main">Simpan</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
@@ -329,35 +337,39 @@ function lembarLama() {
 let suaraOn = false; const au = N ? null : new Audio('azan.mp3'); if (au) au.preload = 'none';
 function lembarSet() {
   const iz = N ? JSON.parse(N.perms()) : null;
-  const ada = S.loc && KOTA.some(k => k.name === S.loc.name);
   buka(`<div class="in"><h2>Pengaturan</h2>
-<section><b>Lokasi: ${S.loc ? esc(S.loc.name) : 'belum diatur'}</b><button class="main" data-a="gps">Deteksi lokasi otomatis</button>${S.auto ? '<p class="mut">Lokasi diperbarui otomatis setiap aplikasi dibuka</p>' : ''}<label for="kota">Atau pilih kota<select id="kota"><option value="">Pilih kota</option>${KOTA.map((k, i) => `<option value="${i}" ${ada && !S.auto && k.name === S.loc.name ? 'selected' : ''}>${k.name}</option>`).join('')}</select></label><p class="mut">Jam mengikuti zona waktu ${N ? 'HP' : 'perangkat'} ini</p></section>
-<section><b>Azan</b>${P.map(([p, n]) => `<label class="check" for="on-${p}">${n}<select id="on-${p}" data-on="${p}" style="width:58%">${[['a', 'Dengan suara'], ['l', 'Layar saja'], ['x', 'Mati']].map(([v, t]) => `<option value="${v}" ${v === (!S.on[p] ? 'x' : S.snd[p] ? 'a' : 'l') ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`).join('')}
-<label for="vol"><span class="row"><span>Volume azan</span><span id="volt">${S.vol}%</span></span><input type="range" id="vol" min="0" max="100" step="5" value="${S.vol}"></label>
+<section><b>Lokasi: ${S.loc ? esc(S.loc.name) : 'belum diatur'}</b><button class="main" data-a="gps">Deteksi lokasi otomatis</button>${S.auto ? '<p class="mut">Lokasi diperbarui otomatis setiap aplikasi dibuka</p>' : ''}<button data-a="kota">Pilih kota atau kecamatan</button><p class="mut">Jam mengikuti zona waktu ${N ? 'HP' : 'perangkat'} ini</p></section>
+<section><b>Azan</b>${P.map(([p, n]) => `<div class="row"><span>${n}</span>${segmen('mode-' + p, !S.on[p] ? 'x' : S.snd[p] ? 'a' : 'l', [['a', 'Suara'], ['l', 'Layar'], ['x', 'Mati']])}</div>`).join('')}<p class="mut">Layar: azan tampil penuh tanpa suara</p>
+<label for="vol"><span class="row"><span>Volume azan</span><span id="volt">${S.vol}%</span></span><input type="range" id="vol" min="0" max="100" step="5" style="--p:${S.vol}%" value="${S.vol}"></label>
 ${N ? `<p class="mut">Volume 100% mengikuti volume alarm HP. Saat azan tampil, tombol volume HP juga bisa dipakai.</p><p>Suara: <b>${esc(N.soundName() || 'Azan Irama Takbir')}</b></p><button data-a="uji">Coba azan 10 detik lagi</button><button data-a="suara">Pakai suara lain dari HP</button>${N.soundName() ? '<button data-a="bawaan">Pakai Azan Irama Takbir lagi</button>' : ''}` : `<button data-a="suaraweb">${suaraOn ? 'Suara aktif, ketuk untuk mematikan' : 'Aktifkan suara azan'}</button><button data-a="ujiweb">Coba azan sekarang</button>${IOS ? '<p class="mut">Di iPhone, volume mengikuti tombol volume di samping HP</p>' : ''}<p class="mut">Di versi web, azan hanya muncul selama halaman ini terbuka, dan suara perlu diaktifkan setiap kali halaman dibuka</p>`}</section>
 ${N ? `<section><b>Izin supaya azan tampil penuh</b>${[['notif', 'Notifikasi'], ['full', 'Notifikasi layar penuh'], ['overlay', 'Tampil di atas aplikasi lain'], ['alarm', 'Alarm tepat waktu'], ['battery', 'Tanpa batasan baterai']].map(([k, n]) => `<div class="row"><span>${n}</span>${iz[k] ? '<b>✓ Aktif</b>' : `<button data-a="izin" data-v="${k}">Izinkan</button>`}</div>`).join('')}</section>` : ''}
 <section><b>Koreksi jadwal (menit)</b><p class="mut">Kalau berbeda dengan masjid di dekatmu</p><div class="five">${P.map(([p, n]) => `<label for="adj-${p}" style="font-size:13px">${n}<input style="padding:0 4px;text-align:center" type="number" min="-30" max="30" id="adj-${p}" data-adj="${p}" value="${S.adj[p] || 0}"></label>`).join('')}</div></section>
 <section><label class="check" for="ask">Tanya sholat yang belum ditandai<input type="checkbox" id="ask" ${S.ask ? 'checked' : ''}></label>${N ? `<label class="check" for="bar">Tampilkan sisa qodho di bar notifikasi<input type="checkbox" id="bar" ${S.bar ? 'checked' : ''}></label>` : ''}</section>
-<section><label for="hadj">Geser tanggal Hijriah<select id="hadj">${[-2, -1, 0, 1, 2].map(v => `<option value="${v}" ${v === S.hadj ? 'selected' : ''}>${v ? (v > 0 ? 'Maju ' : 'Mundur ') + Math.abs(v) + ' hari' : 'Sesuai perhitungan'}</option>`).join('')}</select></label></section>
+<section><b>Geser tanggal Hijriah (hari)</b>${segmen('hadj', String(S.hadj), [['-2', '−2'], ['-1', '−1'], ['0', '0'], ['1', '+1'], ['2', '+2']])}<p class="mut">Hari ini ${tglH(new Date())}</p></section>
 <section><b>Cadangan data</b><button data-a="ekspor">Simpan cadangan ke file</button><button data-a="imporklik">Pulihkan dari file</button><input type="file" id="impor" accept=".json,application/json,text/plain" hidden></section>
 <button class="plain" data-a="tutup">Tutup</button></div>`);
 }
+const segar = () => { const y = dlg.scrollTop; lembarSet(); dlg.scrollTop = y; };
 function terima(teks) {
   let o; try { o = JSON.parse(teks); } catch { }
   if (!o || !Array.isArray(o.missed) || !o.old) return toast('File ini bukan cadangan Qodho Sholat.');
   calon = rapikan(o);
   buka(`<div class="in"><h2>Pulihkan cadangan?</h2><p>Cadangan berisi ${calon.missed.length} catatan sholat dan ${calon.old.log.length} qodho utang lama. Catatan yang ada sekarang (${S.missed.length}) akan diganti.</p><button class="main" data-a="pulihkan">Ganti dengan cadangan</button><button class="plain" data-a="tutup">Batal</button></div>`);
 }
+let cariK = '';
+const daftarK = () => { const jr = k => S.loc ? Math.hypot(k.lat - S.loc.lat, k.lng - S.loc.lng) : 0, p = t => t.toLowerCase().replace(/[^a-z0-9]/g, ''), c = p(cariK), a = KOTA.filter(k => c ? p(k.name + k.prov).includes(c) : k.besar), n = a.sort((x, y) => c ? (p(y.name).startsWith(c) - p(x.name).startsWith(c)) || y.besar - x.besar || jr(x) - jr(y) : 0);
+  return n.slice(0, 60).map(k => baris('pilihkota', KOTA.indexOf(k), k.name, k.prov, S.loc && !S.auto && S.loc.lat === k.lat && S.loc.lng === k.lng ? '✓' : '')).join('') + (n.length > 60 ? '<p class="mut" style="padding-top:12px">Ketik nama kota atau kecamatan untuk mencari yang lain.</p>' : n.length ? '' : '<p class="mut">Tidak ditemukan. Coba deteksi otomatis atau nama kecamatan terdekat.</p>'); };
+function lembarKota() { cariK = ''; buka(`<div class="in kota"><div class="row"><h2>Pilih lokasi</h2><button class="plain" data-a="set">Kembali</button></div><input type="search" id="carik" placeholder="Cari kota atau kecamatan" aria-label="Cari kota atau kecamatan" autocomplete="off"><button class="main" data-a="gps">Deteksi lokasi otomatis</button><div id="daftark">${daftarK()}</div><p class="mut">Data tempat: GeoNames (CC BY 4.0)</p></div>`); }
 let calon = null;
-window.onImport = terima;
+window.onImport = terima; window.pesan = toast;
 window.reload = () => { if (N) { muatNative(); if (dlg.querySelector('[data-a=izin],[data-a=uji]')) { const y = dlg.scrollTop; lembarSet(); dlg.scrollTop = y; } if (S.auto) N.requestLocation(); } };
 window.onSound = () => { if (dlg.open) lembarSet(); };
 window.onLocation = (lat, lng) => {
   if (lat == null) return toast('Lokasi tidak didapat. Nyalakan GPS dan izinkan lokasi, atau pilih kota.');
-  const dekat = KOTA.map(k => ({ k, j: Math.hypot(k.lat - lat, (k.lng - lng) * Math.cos(lat * Math.PI / 180)) * 111 })).sort((a, b) => a.j - b.j)[0];
-  const nama = dekat.j < 40 ? 'Sekitar ' + dekat.k.name : 'Lokasi saya', diam = S.auto && S.loc;
-  if (diam && Math.abs(S.loc.lat - lat) < .01 && Math.abs(S.loc.lng - lng) < .01) { if (dlg.querySelector('#kota')) toast('Lokasi sudah sesuai'); return; }
-  S.loc = { name: nama, lat, lng }; S.auto = true; save(); if (dlg.querySelector('#kota')) lembarSet(); if (!diam) toast('Lokasi diatur: ' + nama);
+  const jauh = KOTA.map(k => ({ k, j: Math.hypot(k.lat - lat, (k.lng - lng) * Math.cos(lat * Math.PI / 180)) * 111 })).sort((a, b) => a.j - b.j), dekat = jauh.find(x => x.k.besar && x.j < 12) || jauh[0];
+  const nama = dekat.j < 12 ? dekat.k.name : dekat.j < 60 ? 'Sekitar ' + dekat.k.name : 'Lokasi saya', diam = S.auto && S.loc, form = dlg.querySelector('[data-a=gps]');
+  if (diam && S.loc.name === nama && Math.abs(S.loc.lat - lat) < .01 && Math.abs(S.loc.lng - lng) < .01) { if (form) { lembarSet(); toast('Lokasi sudah sesuai: ' + nama); } return; }
+  S.loc = { name: nama, lat, lng }; S.auto = true; save(); if (form) lembarSet(); if (!diam || form) toast('Lokasi diatur: ' + nama);
 };
 const mintaLokasi = () => { if (N) return N.requestLocation(); if (!navigator.geolocation) return window.onLocation(null); navigator.geolocation.getCurrentPosition(g => window.onLocation(g.coords.latitude, g.coords.longitude), () => toast('Browser tidak memberi lokasi. Pilih kota dari daftar.'), { timeout: 15000 }); };
 
@@ -412,7 +424,7 @@ const aksi = {
   pilih: (v, e) => { e.setAttribute('aria-pressed', e.getAttribute('aria-pressed') !== 'true'); const f = $('#penuh'); if (f) f.checked = !dlg.querySelector('[data-a=pilih][aria-pressed=false]'); },
   hari: v => { pilih = v; draw(); }, lihat: v => { pilih = v; bln = new Date(day(v).getFullYear(), day(v).getMonth(), 1); draw(); scrollTo(0, 0); },
   bulan: v => { bln = new Date(bln.getFullYear(), bln.getMonth() + Number(v), 1); draw(); }, catathari: () => lembarCatat(pilih),
-  tambahagenda: () => buka(`<form id="fagenda"><h2>Tambah agenda</h2><label for="at">Nama agenda<input id="at" maxlength="80" required autocomplete="off" placeholder="Misalnya kajian Ahad pagi"></label><label for="ad">Tanggal<input type="date" id="ad" required value="${pilih}"></label><button class="main">Simpan</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`),
+  tambahagenda: () => buka(`<form id="fagenda"><h2>Tambah agenda</h2><label for="at">Nama agenda<input id="at" maxlength="80" required autocomplete="off" placeholder="Misalnya kajian Ahad pagi"></label>${pilihTgl('ad', 'Tanggal', pilih)}<button class="main">Simpan</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`),
   hapusagenda: (id, e) => { if (!e.dataset.y) { e.dataset.y = 1; e.textContent = 'Yakin?'; return; } S.agenda = S.agenda.filter(a => a.id !== id); save(); },
   qodhohari: h => lembarQodhoHari(h), ubahhari: lembarUbahHari,
   hapushari: (h, e) => { if (!e.dataset.y) { e.dataset.y = 1; e.textContent = 'Ketuk sekali lagi untuk menghapus'; return; } S.missed = S.missed.filter(m => m.d !== h || m.q); tutup(); save(); toast('Catatan ' + tgl(day(h)) + ' dihapus'); },
@@ -422,6 +434,12 @@ const aksi = {
   hapus: (id, e) => { if (!e.dataset.y) { e.dataset.y = 1; e.textContent = 'Ketuk sekali lagi untuk menghapus'; return; } S.missed = S.missed.filter(m => m.id !== id); tutup(); save(); toast('Catatan dihapus'); },
   bayar: p => { S.old.log.push({ p, at: Date.now() }); save(); toast(`Qodho ${NAMA[p]} dicatat, sisa ${sisaLama(p)} hari`); },
   batal: () => { S.old.log.pop(); save(); toast('Dibatalkan'); },
+  kota: lembarKota, pilihkota: v => { const k = KOTA[v]; S.loc = { name: k.name, lat: k.lat, lng: k.lng }; S.auto = false; save(); lembarSet(); toast('Lokasi diatur: ' + k.name + (k.prov ? ', ' + k.prov : '')); },
+  hadj: v => { S.hadj = Number(v); save(); segar(); }, ...Object.fromEntries(P.map(([p]) => ['mode-' + p, v => { S.on[p] = v !== 'x'; S.snd[p] = v === 'a'; save(); segar(); }])),
+  bukatgl: (v, e) => { const t = e.closest('.tg'), p = t.querySelector('.pop'), k = t.querySelector('.kotak'); p.hidden = !p.hidden; k.setAttribute('aria-expanded', !p.hidden); if (!p.hidden) { delete t.dataset.b; gambarTgl(t); p.scrollIntoView({ block: 'nearest' }); } },
+  gbln: (v, e) => { const t = e.closest('.tg'), [y, m] = t.dataset.b.split('-').map(Number); t.dataset.b = key(new Date(y, m - 1 + Number(v), 1)).slice(0, 7); gambarTgl(t); },
+  gtgl: (v, e) => { const t = e.closest('.tg'), i = t.querySelector('input'), j = i.value.split('T')[1]; i.value = v + (j ? 'T' + j : ''); gambarTgl(t); if (!j) { t.querySelector('.pop').hidden = true; t.querySelector('.kotak').setAttribute('aria-expanded', false); t.querySelector('.kotak').focus(); } },
+  gjam: (v, e) => { const t = e.closest('.tg'), i = t.querySelector('input'), [d, j] = i.value.split('T'), [k, n] = v.split(':'); let [h, m] = j.split(':').map(Number); if (k === 'jam') h = (h + Number(n) + 24) % 24; else m = Number(n) > 0 ? (Math.floor(m / 5) * 5 + 5) % 60 : (Math.ceil(m / 5) * 5 + 55) % 60; i.value = d + 'T' + pad(h) + ':' + pad(m); gambarTgl(t); t.querySelector(`[data-v="${v}"]`)?.focus(); },
   gps: mintaLokasi, suara: () => N.pickSound(), bawaan: () => { N.resetSound(); lembarSet(); }, uji: () => { N.testAzan(); toast('Azan percobaan 10 detik lagi. Coba kunci HP-mu.'); }, izin: v => N.openPerm(v),
   suaraweb: () => { suaraOn = !suaraOn; if (suaraOn) { au.muted = true; au.play().then(() => { if (!azanNow) { au.pause(); au.currentTime = 0; } }).catch(() => { suaraOn = false; toast('Suara azan tidak bisa diputar di sini.'); }); } else au.pause(); lembarSet(); },
   ujiweb: () => { const p = berikut()?.p || 'ashar'; tutup(); bunyikan(p, true); layarAzan(p, new Date()); azanNow.uji = true; },
@@ -445,7 +463,7 @@ dlg.addEventListener('submit', e => {
     baru.forEach(p => { S.missed.push({ id: d + '-' + p, d, p, r, q: null }); if (S.done[d]) delete S.done[d][p]; });
     tutup(); save(); toast(baru.length ? (baru.length === 5 ? '5 waktu' : baru.map(p => NAMA[p]).join(', ')) + ' dicatat' : 'Sholat itu sudah pernah dicatat');
   }
-  if (f.id === 'fqodho') { const m = S.missed.find(x => x.id === f.dataset.id), v = $('#qw'); m.q = v.value === v.defaultValue ? Date.now() : new Date(v.value).getTime(); tutup(); save(); toast(`Alhamdulillah, qodho ${NAMA[m.p]} dicatat`); }
+  if (f.id === 'fqodho') { const m = S.missed.find(x => x.id === f.dataset.id), v = $('#qw'); m.q = v.value === v.dataset.awal ? Date.now() : new Date(v.value).getTime(); tutup(); save(); toast(`Alhamdulillah, qodho ${NAMA[m.p]} dicatat`); }
   if (f.id === 'fuhari') {
     const h = f.dataset.d, d = $('#cd').value, ps = [...f.querySelectorAll('[data-a=pilih][aria-pressed=true]')].map(b => b.dataset.v), r = $('#cr').value.trim() || f.querySelector('[data-a=alasan][aria-pressed=true]')?.dataset.v || '';
     if (!ps.length) return toast('Pilih minimal satu sholat, atau hapus catatannya.');
@@ -455,22 +473,18 @@ dlg.addEventListener('submit', e => {
     S.missed = [...sisa, ...ps.map(p => { const o = lama.find(m => m.p === p); return { id: d + '-' + p, d, p, r: ganti || !o ? r : o.r, q: null }; })];
     ps.forEach(p => { if (S.done[d]) delete S.done[d][p]; }); tutup(); save(); toast('Perubahan disimpan');
   }
-  if (f.id === 'fqhari') { const v = $('#qh'), q = v.value === v.defaultValue ? Date.now() : new Date(v.value).getTime(), x = S.missed.filter(m => m.d === f.dataset.d && !m.q); x.forEach(m => m.q = q); tutup(); save(); toast(`Alhamdulillah, ${x.length} qodho dicatat`); }
+  if (f.id === 'fqhari') { const v = $('#qh'), q = v.value === v.dataset.awal ? Date.now() : new Date(v.value).getTime(), x = S.missed.filter(m => m.d === f.dataset.d && !m.q); x.forEach(m => m.q = q); tutup(); save(); toast(`Alhamdulillah, ${x.length} qodho dicatat`); }
   if (f.id === 'fagenda') { const t = $('#at').value.trim(); if (!t) return; pilih = $('#ad').value; bln = new Date(day(pilih).getFullYear(), day(pilih).getMonth(), 1); S.agenda.push({ id: String(Date.now()), d: pilih, t }); tutup(); save(); }
-  if (f.id === 'fubah') { const m = S.missed.find(x => x.id === f.dataset.id), q = $('#uq'); m.r = $('#ur').value.trim(); if (q && q.value !== q.defaultValue) m.q = new Date(q.value).getTime(); tutup(); save(); }
+  if (f.id === 'fubah') { const m = S.missed.find(x => x.id === f.dataset.id), q = $('#uq'); m.r = $('#ur').value.trim(); if (q && q.value !== q.dataset.awal) m.q = new Date(q.value).getTime(); tutup(); save(); }
   if (f.id === 'flama') { for (const [p] of P) S.old.total[p] = Math.max(0, Math.floor(Number($('#l-' + p).value) || 0)); tutup(); save(); }
 });
-dlg.addEventListener('input', e => { if (e.target.id === 'vol') $('#volt').textContent = e.target.value + '%'; if (e.target.id === 'l-semua') for (const [p] of P) $('#l-' + p).value = e.target.value; });
+dlg.addEventListener('input', e => { if (e.target.id === 'vol') { $('#volt').textContent = e.target.value + '%'; e.target.style.setProperty('--p', e.target.value + '%'); } if (e.target.id === 'l-semua') for (const [p] of P) $('#l-' + p).value = e.target.value; });
 dlg.addEventListener('change', async e => {
   const t = e.target;
-  if (t.id === 'kota' && t.value) { S.loc = { ...KOTA[t.value] }; S.auto = false; save(); lembarSet(); }
-  if (t.dataset.on) { S.on[t.dataset.on] = t.value !== 'x'; S.snd[t.dataset.on] = t.value === 'a'; save(); }
   if (t.id === 'vol') { S.vol = Number(t.value); save(); if (au) au.volume = (S.vol / 100) ** 2; }
   if (t.dataset.adj) { S.adj[t.dataset.adj] = Math.max(-30, Math.min(30, Math.round(Number(t.value) || 0))); save(); }
   if (t.id === 'penuh') dlg.querySelectorAll('[data-a=pilih]').forEach(b => b.setAttribute('aria-pressed', t.checked));
-  if (t.id === 'cd' && t.value) $('#ch').textContent = tglH(day(t.value));
   if (t.id === 'bar') { S.bar = t.checked; save(); }
-  if (t.id === 'hadj') { S.hadj = Number(t.value); save(); }
   if (t.id === 'ask') { S.ask = t.checked; save(); }
   if (t.id === 'impor' && t.files[0]) terima(await t.files[0].text());
 });

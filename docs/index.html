@@ -14,7 +14,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,.num{font-family:'El Messiri',Georgia,serif}
 h1{margin:0;font-size:30px;line-height:1.15}h2{margin:0;font-size:22px;line-height:1.25}p{margin:0}
-button,input,select{font:inherit;color:inherit}
+button,input{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border:1.5px solid var(--acc);border-radius:12px;background:none;color:var(--acc);font-weight:600;padding:0 14px}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -54,15 +54,14 @@ dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:440px;max-heig
 dialog::backdrop{background:#000a}
 dialog form,dialog .in{padding:22px 20px 26px;display:flex;flex-direction:column;gap:16px}
 label,.lab{display:flex;flex-direction:column;gap:6px;font-weight:600}
-input,select{min-height:48px;width:100%;border:1.5px solid var(--mut);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
-select option{background:var(--card);color:var(--ink)}
+input{min-height:48px;width:100%;border:1.5px solid var(--mut);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
 .kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}.kal>span{font-size:13px;color:var(--mut);padding:4px 0}
 .kal button{position:relative;border:1.5px solid transparent;border-radius:10px;padding:4px 0 10px;min-height:52px;color:var(--ink);font-weight:600;line-height:1.2}.kal small{display:block;font-size:12px;font-weight:400;color:var(--mut)}
 .kal [aria-current]{background:var(--card)}.kal [aria-pressed=true]{border-color:var(--acc)}
 .kal .ada::after,.kal .utang::before,.kunci span{content:'';position:absolute;bottom:3px;left:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--acc)}
 .kal .utang::before,.kunci .k2{background:none;border:1.5px solid var(--ink)}.kal .utang.ada::before{left:calc(50% + 4px)}.kal .utang.ada::after{left:calc(50% - 8px)}
 .kunci span{display:inline-block;position:static;margin:0 6px 1px 0}.kunci .k2{margin-left:16px}
-.baris{border:0;border-radius:0;border-bottom:1px solid var(--track);padding:10px 0;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;font-weight:500}.baris small{display:block;font-size:14px;color:var(--mut);font-weight:400}.baris>span+span{flex:none;font-size:14px}[data-w=pagi] .baris{border-color:#D9D2BE}
+.baris{width:100%;border:0;border-radius:0;border-bottom:1px solid var(--track);padding:10px 0;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;font-weight:500}.baris small{display:block;font-size:14px;color:var(--mut);font-weight:400}.baris>span+span{flex:none;font-size:14px}[data-w=pagi] .baris{border-color:#D9D2BE}
 .atas{align-items:flex-start}.aksi{display:flex;flex:none;gap:6px;margin-top:-10px}.aksi .plain{font-size:15px;padding:0 6px}
 .rapat{margin-top:10px}.rapat button{padding:0;letter-spacing:-.35px;font-size:13px;border-radius:10px}.card>.rapat{padding-right:4px}
 .qr{font-family:'Amiri Quran',Amiri,serif;direction:rtl}.mushaf .qr{font-size:var(--h);line-height:2.15;text-align:right}
@@ -73,7 +72,7 @@ select option{background:var(--card);color:var(--ink)}
 #popbaru ul{margin:6px 0 0;padding-left:20px}#popbaru li{margin:4px 0}
 .penuh{background:var(--card);border-radius:12px;padding:0 14px;min-height:52px}
 .check{flex-direction:row;align-items:center;justify-content:space-between;min-height:44px;font-weight:500}
-.check input{width:24px;height:24px;min-height:0;accent-color:var(--acc);flex:none}
+.check input{appearance:none;-webkit-appearance:none;position:relative;width:48px;height:28px;min-height:0;border:1.5px solid var(--mut);border-radius:14px;padding:0;flex:none;background:none}.check input::after{content:'';position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:var(--mut);transition:left .15s}.check input:checked{background:var(--acc);border-color:var(--acc)}.check input:checked::after{left:23px;background:var(--on)}
 .ar{font-family:Amiri,serif;font-size:26px;line-height:1.9;text-align:right;direction:rtl}
 #azan{position:fixed;inset:0;max-width:440px;margin:auto;container-type:inline-size;z-index:9;background:var(--deep);display:flex;flex-direction:column}
 #azan[hidden]{display:none}
@@ -83,7 +82,14 @@ select option{background:var(--card);color:var(--ink)}
 #azan .b{position:absolute;left:0;right:0;bottom:0;padding:22px 24px 34px;background:var(--bg);display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #azan .main,#azan .lebar{grid-column:1/3}
 #lafaz{min-height:150px;width:270px;margin:14px auto 0}#lafaz .ar{text-align:center;font-size:31px;line-height:1.65}
-input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+input[type=range]{appearance:none;-webkit-appearance:none;padding:0;border:0;min-height:44px;background:linear-gradient(var(--acc),var(--acc)) left/var(--p) 6px no-repeat,linear-gradient(var(--mut),var(--mut)) center/100% 2px no-repeat}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--acc);border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--acc)}
+input::-webkit-search-cancel-button,input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield}
+.kotak{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:56px;border:1.5px solid var(--mut);background:var(--card);color:var(--ink);text-align:left}.kotak small,.pop b small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
+.pop{margin-top:8px;background:var(--card);border-radius:14px;padding:10px;font-weight:500}.pop .kal button{min-height:46px;padding:4px 0}.pop .kal button:disabled{opacity:.35}.pop .kal [aria-pressed=true]{background:var(--acc);color:var(--on)}.pop .kal [aria-pressed=true] small{color:var(--on)}.pop>button{width:100%;margin-top:10px}
+.jam{display:flex;justify-content:center;align-items:flex-start;gap:14px;border-top:1px solid var(--track);margin-top:8px;padding-top:12px}.jam>div{display:grid;grid-template-columns:44px 44px 44px;align-items:center;text-align:center}.jam button{padding:0;font-size:20px}.jam b{font-size:24px}.jam small{grid-column:1/4;color:var(--mut);font-size:13px;margin-top:4px}.jam .ttk{line-height:44px}
+.seg{display:flex;border:1.5px solid var(--mut);border-radius:12px;overflow:hidden;flex:none}.seg button{border:0;border-radius:0;color:var(--ink);font-size:15px;font-weight:500;padding:0 13px;flex:1}.seg [aria-pressed=true]{background:var(--acc);color:var(--on);font-weight:700}
+.kota{min-height:88vh}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:8;width:max-content;max-width:90vw}
 #toast[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -94,6 +100,6 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
 <dialog id="dlg"></dialog>
 <div id="azan" hidden></div>
 <div id="toast" role="status" hidden></div>
-<script>window.VERSI_WEB={"kode": 3, "nama": "1.2"}</script><script src="art.js"></script><script src="hijri-data.js"></script><script src="quran/daftar.js"></script><script src="calc.js"></script><script src="app.js"></script>
+<script>window.VERSI_WEB={"kode": 4, "nama": "1.3"}</script><script src="art.js"></script><script src="hijri-data.js"></script><script src="kota.js"></script><script src="quran/daftar.js"></script><script src="calc.js"></script><script src="app.js"></script>
 </body>
 </html>
