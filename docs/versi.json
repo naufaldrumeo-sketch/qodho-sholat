@@ -1,7 +1,9 @@
 {
- "kode": 11,
- "nama": "1.10",
+ "kode": 12,
+ "nama": "1.11",
  "baru": [
-  "Daftar Wirid Harian memakai grid sampul halaman pertama"
+  "Wirid Harian sekarang bagian dari aplikasi, dibaca seperti buku yang dibalik",
+  "Foto pembuka, latar, dan sampul wirid seperti aplikasi Wirid Harian",
+  "Wirid Harian juga ada di versi iPhone"
  ]
 }

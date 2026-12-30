@@ -164,7 +164,7 @@ function draw() {
   if (temaNow !== w) { temaNow = w; const c = { pagi: ['#DCE8DA', '#FFFDF7', true], siang: ['#0A2E24', '#0A2E24', false], malam: ['#0B1230', '#0B1230', false] }[w]; N?.bars(...c); }
   $('#nav').innerHTML = Object.keys(ikon).map(k => `<button data-a="tab" data-v="${k}" ${k === tab ? 'aria-current="page"' : ''}>${svg(ikon[k])}${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
   const html = !ready ? `<main><h1>Qodho Sholat</h1><p>${gagal ? 'Catatan tidak bisa dimuat. Periksa internet, lalu buka lagi halaman ini.' : 'Memuat catatanmu…'}</p></main>` : ({ beranda, agenda: vAgenda, riwayat, statistik, lainnya })[tab]();
-  if (html !== htmlLama) { $('#view').innerHTML = htmlLama = html; sorot(); }
+  if (html !== htmlLama) { $('#view').innerHTML = htmlLama = html; sorot(); pasangBuku(); }
   jagaLayar(); catatRiwayat();
 }
 const gear = '<button id="gear" data-a="set" aria-label="Pengaturan">' + svg('M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500v5M8 14.500v5') + '</button>';
@@ -229,6 +229,15 @@ const DOA = {
     i: "Ya Allah, besarkanlah kecintaanku kepada Al-Qur'an. Jadikanlah ia cahaya bagi penglihatanku, penyembuh bagi dadaku, serta penghilang kesusahan dan kesedihanku. Ya Allah, hiasilah lisanku dengannya, indahkanlah wajahku dengannya, kuatkanlah tubuhku dengannya, dan beratkanlah timbangan amalku dengannya. Karuniakanlah kepadaku bacaan yang sebenar-benarnya, kuatkanlah aku untuk taat kepada-Mu di waktu malam dan di penghujung siang, dan kumpulkanlah aku bersama Nabi SAW dan keluarganya yang terpilih.", s: '' }
 };
 const baris = (a, v, j, k, kanan = '') => `<button class="baris" data-a="${a}" data-v="${v}"><span><b>${j}</b><small>${k}</small></span>${kanan ? `<span>${kanan}</span>` : ''}</button>`;
+const hw = n => N ? `https://wirid.local/${n}.jpg` : `${W ? '' : 'https://naufaldrumeo-sketch.github.io/qodho-sholat/'}wirid/${n}.webp`;
+// Sesudah dibuka sekali, semua halaman disimpan supaya bisa dibaca tanpa internet.
+const hwBerkas = f => (N || W ? '' : 'https://naufaldrumeo-sketch.github.io/qodho-sholat/') + 'buku/' + f;
+window.BK = { hw, berkas: hwBerkas, WIRID, save, get S() { return S; } };
+async function simpanWirid() {
+  if (N) return N.ambilWirid();
+  if (!W || !TERPASANG || !navigator.serviceWorker?.controller) return;
+  try { for (let i = 1; i <= 212; i++) await fetch(hw(i)); } catch { lainnya.w = 0; }
+}
 const GI = {"quran": "<path class=\"f\" d=\"M24 13c-4-3-10-4-17.500-3v20c7.500-1 13.500 0 17.500 3z\"/><path d=\"M24 13c-4-3-10-4-17.500-3v20c7.500-1 13.500 0 17.500 3 4-3 10-4 17.500-3V10c-7.500-1-13.500 0-17.500 3zM24 13v20M29 18c2.500-1 5-1.400 7.500-1.400M29 24c2.500-1 5-1.400 7.500-1.400M12 42l12-9 12 9\"/>", "wirid": "<circle cx=\"24.0\" cy=\"32.0\" r=\"2.9\" class=\"f\"/><circle cx=\"17.7\" cy=\"30.5\" r=\"2.9\" class=\"\"/><circle cx=\"12.9\" cy=\"26.2\" r=\"2.9\" class=\"\"/><circle cx=\"10.6\" cy=\"20.1\" r=\"2.9\" class=\"\"/><circle cx=\"11.4\" cy=\"13.7\" r=\"2.9\" class=\"f\"/><circle cx=\"15.0\" cy=\"8.4\" r=\"2.9\" class=\"\"/><circle cx=\"20.8\" cy=\"5.4\" r=\"2.9\" class=\"\"/><circle cx=\"27.2\" cy=\"5.4\" r=\"2.9\" class=\"\"/><circle cx=\"33.0\" cy=\"8.4\" r=\"2.9\" class=\"\"/><circle cx=\"36.6\" cy=\"13.7\" r=\"2.9\" class=\"f\"/><circle cx=\"37.4\" cy=\"20.1\" r=\"2.9\" class=\"\"/><circle cx=\"35.1\" cy=\"26.2\" r=\"2.9\" class=\"\"/><circle cx=\"30.3\" cy=\"30.5\" r=\"2.9\" class=\"\"/><path d=\"M24 34.500v3\"/><path class=\"f\" d=\"M21 38h6l1.500 7h-9z\"/>", "doa": "<path class=\"f\" d=\"M22 43c-6.500-1.500-10-6.500-11-13L8.500 13.500c-.4-2.700 3-3.500 3.800-.9L16 24.500c3.800 1.800 6 5.500 6 10.500z\"/><g transform=\"matrix(-1 0 0 1 48 0)\"><path d=\"M22 43c-6.500-1.500-10-6.500-11-13L8.500 13.500c-.4-2.700 3-3.500 3.800-.9L16 24.500c3.800 1.800 6 5.500 6 10.500z\"/><\/g><path d=\"M24 7v6M18.500 9.500l1.400 4M29.500 9.500l-1.400 4\"/>", "niat": "<path d=\"M11 8h26v32H11zM14 40v4M19 40v4M24 40v4M29 40v4M34 40v4M14 4v4M19 4v4M24 4v4M29 4v4M34 4v4\"/><path class=\"f\" d=\"M16 35V22c0-4 5-5 8-9 3 4 8 5 8 9v13z\"/>", "atur": "<path d=\"M36.7 21.1L41.3 21.6L41.3 26.4L36.7 26.9L35.0 30.9L38.0 34.5L34.5 38.0L30.9 35.0L26.9 36.7L26.4 41.3L21.6 41.3L21.1 36.7L17.1 35.0L13.5 38.0L10.0 34.5L13.0 30.9L11.3 26.9L6.7 26.4L6.7 21.6L11.3 21.1L13.0 17.1L10.0 13.5L13.5 10.0L17.1 13.0L21.1 11.3L21.6 6.7L26.4 6.7L26.9 11.3L30.9 13.0L34.5 10.0L38.0 13.5L35.0 17.1Z\"/><path class=\"f\" d=\"M24 17.500a6.500 6.500 0 100 13 6.500 6.500 0 000-13z\"/>", "baru": "<path d=\"M40 24a16 16 0 11-5-11.600M40 6v9h-9\"/><path class=\"f\" d=\"M21.500 16h5v8h5L24 32l-7.500-8h5z\"/>", "ingat": "<path d=\"M12 34c3-3 4-6 4-13a8 8 0 0116 0c0 7 1 10 4 13zM24 9v4\"/><path class=\"f\" d=\"M20 38a4 4 0 008 0z\"/>", "pasang": "<path d=\"M15 6h18a3 3 0 013 3v30a3 3 0 01-3 3H15a3 3 0 01-3-3V9a3 3 0 013-3zM21 10h6\"/><path class=\"f\" d=\"M22 17h4v8h4.500L24 32l-6.500-7H22z\"/>"};
 function lainnya() {
   const [h, x] = sub.split(':');
@@ -249,13 +258,11 @@ function lainnya() {
   if (h === 'hal') return vHalaman(Number(x));
   if (h === 'atur') return vAtur();
   if (h === 'wirid') {
-    if (!N) return naik('Wirid Harian') + '<main><p>Buku Wirid Harian hanya bisa dibuka di aplikasi Android, karena isinya diambil dari aplikasi Wirid Harian yang ada di HP-mu.</p></main>';
-    const st = N.wirid();
-    if (st === 'ada' && !lainnya.w) { lainnya.w = 1; setTimeout(() => N.ambilWirid()); }
-    if (st === 'siap') return naik('Wirid Harian') + `<main><div class="rak">${WIRID.map(([n, a, b], i) => `<button data-a="ke" data-v="baca:${i}"><img src="https://wirid.local/${a}.jpg" alt="" loading="lazy" decoding="async"><b>${n}</b><small>${b - a + 1} halaman</small></button>`).join('')}</div></main>`;
-    return naik('Wirid Harian') + `<main><section><p>Isi buku diambil sekali saja dari aplikasi Wirid Harian milikmu, lalu tersimpan di sini. Setelah itu aplikasi lamanya boleh dihapus.</p><button class="main" data-a="ambilwirid" ${st === 'proses' ? 'disabled' : ''}>${st === 'proses' ? 'Sedang mengambil isi buku…' : st === 'ada' ? 'Ambil dari aplikasi yang terpasang' : 'Pilih file Wirid Harian (.apk)'}</button></section></main>`;
+    if (!lainnya.w) { lainnya.w = 1; setTimeout(simpanWirid, 1500); }
+    const foto = !lainnya.f; if (foto) setTimeout(() => { lainnya.f = 1; const e = $('.pembuka'); e?.classList.add('tutup'); setTimeout(() => { if (sub === 'wirid') draw(); }, 350); }, 1800);
+    return naik('Wirid Harian') + `<main><div class="rak">${[['Sampul', 1, 5], ...WIRID].map(([n, a, b]) => `<button data-a="ke" data-v="buku:${a}"><img src="${a === 10 ? hwBerkas('foto.webp') : hw(a)}" alt="" loading="lazy" decoding="async"><b>${n}</b><small>${b - a + 1} halaman</small></button>`).join('')}</div></main>${foto ? `<div class="pembuka"><img src="${hwBerkas('foto.webp')}" alt="Guru Sekumpul"></div>` : ''}`;
   }
-  if (h === 'baca') { const [n, a, b] = WIRID[x]; return naik(n, 'wirid') + `<main style="padding-left:0;padding-right:0"><div class="buku">${[...Array(b - a + 1)].map((_, i) => `<img loading="lazy" src="https://wirid.local/${a + i}.jpg" alt="${n}, halaman ${i + 1}">`).join('')}</div></main>`; }
+  if (h === 'buku') return `<div id="buku" style="background-image:url(${hwBerkas('latar.webp')})"><div class="kop"><button data-a="ke" data-v="wirid" aria-label="Kembali ke rak">${svg('M15 5l-7 7 7 7')}</button><div><b class="nama"></b><small class="ke"></small></div><button data-b="suara" aria-pressed="${S.bs !== false}" aria-label="Suara balik halaman">${svg('M5 10v4h3l5 4V6l-5 4zM16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11')}</button></div><div class="meja"><div class="lembar"><div class="bawah"><img alt="" draggable="false"><i></i></div><div class="atas"><img alt="" draggable="false"></div><div class="lipat" style="display:none"><img alt="" draggable="false"><i></i></div></div></div><div class="kaki"><button data-b="lanjut">${svg('M15 5l-7 7 7 7')}Lanjut</button><button data-b="balik">Sebelumnya${svg('M9 5l7 7-7 7')}</button></div></div>`;
   const kecil = [['ke', 'niat', 'niat', 'Niat qodho'], ['set', '', 'atur', 'Pengaturan']];
   if (W) kecil.push(['ingatkan', '', 'ingat', 'Pengingat']);
   if (W && !TERPASANG) kecil.push(['pasang', '', 'pasang', 'Pasang aplikasi']);
@@ -324,7 +331,7 @@ let geserX = null;
 addEventListener('touchstart', e => { geserX = sub.startsWith('hal:') && !dlg.open && e.touches.length === 1 && e.touches[0].clientX > 28 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
 addEventListener('touchend', e => { if (!geserX) return; const x = e.changedTouches[0].clientX - geserX[0], y = e.changedTouches[0].clientY - geserX[1]; geserX = null; if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) aksi.hal(Number(sub.split(':')[1]) + (x > 0 ? 1 : -1)); }, { passive: true });
 let nyala = false, kunciLayar = null;
-function jagaLayar() { const mau = S.qn && /^(surah|hal):/.test(sub) && tab === 'lainnya'; if (mau === nyala) return; nyala = mau; if (N) N.layar?.(mau); else if (mau) navigator.wakeLock?.request('screen').then(k => { kunciLayar = k; }).catch(() => { }); else { kunciLayar?.release(); kunciLayar = null; } }
+function jagaLayar() { const mau = (sub === 'buku' || S.qn && /^(surah|hal):/.test(sub)) && tab === 'lainnya'; if (mau === nyala) return; nyala = mau; if (N) N.layar?.(mau); else if (mau) navigator.wakeLock?.request('screen').then(k => { kunciLayar = k; }).catch(() => { }); else { kunciLayar?.release(); kunciLayar = null; } }
 let tabQ = 'surah';
 const JUZ = '1:1 2:142 2:253 3:93 4:24 4:148 5:82 6:111 7:88 8:41 9:93 11:6 12:53 15:1 17:1 18:75 21:1 23:1 25:21 27:56 29:46 33:31 36:28 39:32 41:47 46:1 51:31 58:1 67:1 78:1'.split(' ').map(x => x.split(':').map(Number));
 const juzDari = (s, a) => JUZ.findLastIndex(j => j[0] < s || j[0] === s && j[1] <= a) + 1;
@@ -348,6 +355,7 @@ function daftarQ() {
 window.QS = {}; window.QT = null;
 const muatJs = u => new Promise((ok, no) => { const e = document.createElement('script'); e.src = u; e.onload = ok; e.onerror = () => { e.remove(); no(); }; document.head.append(e); });
 async function bukaSub(v) {
+  if (v.startsWith('buku:')) { hb = Number(v.slice(5)); v = 'buku'; }
   const [h, n, a, b] = v.split(':'); if (h === 'atur' && sub !== 'atur') asal = sub; sub = h === 'surah' || h === 'hal' ? h + ':' + n : v; tab = 'lainnya'; draw(); scrollTo(0, 0);
   if (h !== 'surah' && h !== 'hal') return; modeKini = h === 'hal' ? 'hal' : 'ayat';
   const perlu = (h === 'hal' ? isiHal(Number(n)).map(x => x[0]) : [Number(n)]).filter(x => !QS[x]);
@@ -362,7 +370,6 @@ async function cariArti() {
   const e = $('#daftarq'); if (e) e.innerHTML = daftarQ();
 }
 document.addEventListener('input', e => { if (e.target.id === 'carik') { cariK = e.target.value; $('#daftark').innerHTML = daftarK(); } if (e.target.id === 'cariq') { cariQ = e.target.value; hasilQ = null; $('#daftarq').innerHTML = daftarQ(); clearTimeout(cariArti.t); cariArti.t = setTimeout(cariArti, 300); } });
-window.onWirid = (ok, pesan) => { if (sub === 'wirid') draw(); if (pesan) toast(pesan); };
 
 // ---------- pemasangan dan pengingat di versi web ----------
 const TERPASANG = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -562,7 +569,7 @@ const aksi = {
   penanda: v => { const [s, a] = v.split(':').map(Number), i = S.pen.findIndex(t => t.s === s && t.a === a); i < 0 ? S.pen.push({ s, a }) : S.pen.splice(i, 1); tutup(); save(); toast(i < 0 ? 'Penanda ditambahkan' : 'Penanda dihapus'); },
   salin: v => { const [s, a] = v.split(':').map(Number), q = QS[s][a - 1]; salin(`${q[0]}\n\n${q[1]}\n(QS. ${SURAH[s - 1][0]}: ${a})`); },
   tanda: v => { const [s, a] = v.split(':').map(Number); S.baca = { s, a }; S.riw = [{ s, a, t: Date.now() }, ...S.riw.filter(t => t.s !== s || t.a !== a)].slice(0, 20); if (dlg.open) tutup(); save(); toast(`${SURAH[s - 1][0]} ayat ${a} ditandai`); },
-  ambilwirid: () => { N.ambilWirid(); draw(); }, cekbaru: () => N ? N.cekBaru(true) : cekWeb(true), perbarui: () => { onProgress(0); N ? N.perbarui() : pasangWeb(); },
+  cekbaru: () => N ? N.cekBaru(true) : cekWeb(true), perbarui: () => { onProgress(0); N ? N.perbarui() : pasangWeb(); },
   pasangulang: () => N.pasangUlang(), lewatbrowser: () => N.browser(),
   tutuplembar: () => { const p = dlg.querySelector('[data-a=nantipasang],[data-a=nantiingat],[data-a=nanti]'); p ? aksi[p.dataset.a]() : tutup(); },
   pasang: lembarPasang, nantipasang: () => { ingat('pasang-nanti', Date.now()); tutup(); }, unduhapk: () => { location.href = 'https://raw.githubusercontent.com/naufaldrumeo-sketch/qodho-sholat/main/QodhoSholat.apk'; },
@@ -656,7 +663,7 @@ dlg.addEventListener('click', e => { if (e.target === dlg) aksi.tutuplembar(); }
 for (const k of ['gesturestart', 'gesturechange']) document.addEventListener(k, e => e.preventDefault());
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.ay')) { e.preventDefault(); e.target.click(); } });
-window.kembali = () => { if (dlg.open) { tutup(); return true; } if (tab === 'lainnya' && sub) { const h = sub.split(':')[0]; bukaSub(h === 'atur' ? asal : h === 'surah' || h === 'hal' ? 'daftar' : h === 'daftar' ? 'quran' : h === 'baca' ? 'wirid' : h === 'doa' && sub !== 'doa' ? 'doa' : ''); return true; } if (tab !== 'beranda') { aksi.tab('beranda'); return true; } return false; };
+window.kembali = () => { if (dlg.open) { tutup(); return true; } if (tab === 'lainnya' && sub) { const h = sub.split(':')[0]; bukaSub(h === 'atur' ? asal : h === 'surah' || h === 'hal' ? 'daftar' : h === 'daftar' ? 'quran' : h === 'buku' ? 'wirid' : h === 'doa' && sub !== 'doa' ? 'doa' : ''); return true; } if (tab !== 'beranda') { aksi.tab('beranda'); return true; } return false; };
 
 boot().then?.(() => { });
 const h = location.hash.split(',');

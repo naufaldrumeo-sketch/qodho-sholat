@@ -1,9 +1,11 @@
 {
-  "kode": 11,
-  "nama": "1.10",
+  "kode": 12,
+  "nama": "1.11",
   "baru": [
-    "Daftar Wirid Harian memakai grid sampul halaman pertama"
+    "Wirid Harian sekarang bagian dari aplikasi, dibaca seperti buku yang dibalik",
+    "Foto pembuka, latar, dan sampul wirid seperti aplikasi Wirid Harian",
+    "Wirid Harian juga ada di versi iPhone"
   ],
-  "apk": "rilis/QodhoSholat-1.10.apk",
-  "sha256": "90771930d8598a9d791a35928a4866ffe8135663463768c134d1f96aeb540dfe"
+  "apk": "rilis/QodhoSholat-1.11.apk",
+  "sha256": "b35fd886e46d5e20ae52a6b733d4092af367deae20172eefcde6b56571f102f0"
 }
