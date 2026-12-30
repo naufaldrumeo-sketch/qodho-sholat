@@ -1,7 +1,8 @@
 {
- "kode": 2,
- "nama": "1.1",
+ "kode": 3,
+ "nama": "1.2",
  "baru": [
-  "Ikon baru: orang sujud dengan jam qodho"
+  "Tombol Ubah di tiap hari qodho: ganti tanggal, sholat, alasan, atau hapus",
+  "Ikon baru yang lebih elegan"
  ]
 }

@@ -1,7 +1,7 @@
 {
-  "kode": 2,
-  "nama": "1.1",
-  "baru": ["Ikon baru: orang sujud dengan jam qodho"],
-  "apk": "rilis/QodhoSholat-1.1.apk",
-  "sha256": "3fc278d113b987cdcd91a8ba3c719f41736ae8f43a46a1e4d417dc68de130016"
+  "kode": 3,
+  "nama": "1.2",
+  "baru": ["Tombol Ubah di tiap hari qodho: ganti tanggal, sholat, alasan, atau hapus", "Ikon baru yang lebih elegan"],
+  "apk": "rilis/QodhoSholat-1.2.apk",
+  "sha256": "48908c406478aa8d1de31c5ce752f9da330051c7d89c20be1f95439e7ee7db74"
 }
