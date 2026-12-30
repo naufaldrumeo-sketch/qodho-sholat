@@ -1,7 +1,7 @@
 {
-  "kode": 1,
-  "nama": "1.0",
-  "baru": ["Versi pertama"],
-  "apk": "rilis/QodhoSholat-1.0.apk",
-  "sha256": "405d18ff0c60321183bd033f71f963c4654b616afe4e590e415bd865fe42d02e"
+  "kode": 2,
+  "nama": "1.1",
+  "baru": ["Ikon baru: orang sujud dengan jam qodho"],
+  "apk": "rilis/QodhoSholat-1.1.apk",
+  "sha256": "3fc278d113b987cdcd91a8ba3c719f41736ae8f43a46a1e4d417dc68de130016"
 }
