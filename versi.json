@@ -1,10 +1,11 @@
 {
-  "kode": 14,
-  "nama": "1.13",
+  "kode": 15,
+  "nama": "1.14",
   "baru": [
-    "Perbaikan Beranda yang tertutup putih",
-    "Pembaruan di HP Samsung langsung membuka pemasang Android"
+    "Latar buku wirid menampilkan qubah Guru Sekumpul",
+    "Di layar lebar buku terbuka dua halaman",
+    "Daftar isi Burdah bisa ditekan"
   ],
-  "apk": "rilis/QodhoSholat-1.13.apk",
-  "sha256": "a63adfcc8829dc7ac8c865d9982725c24392beae335bd4f1707a8ab1f4cf79d3"
+  "apk": "rilis/QodhoSholat-1.14.apk",
+  "sha256": "a6d6ac1c3ad8471a2c925c737de53a3881df1317ea39ca886557d8b2db5e7e50"
 }

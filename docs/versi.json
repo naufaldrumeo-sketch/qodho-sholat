@@ -1,8 +1,9 @@
 {
- "kode": 14,
- "nama": "1.13",
+ "kode": 15,
+ "nama": "1.14",
  "baru": [
-  "Perbaikan Beranda yang tertutup putih",
-  "Pembaruan di HP Samsung langsung membuka pemasang Android"
+  "Latar buku wirid menampilkan qubah Guru Sekumpul",
+  "Di layar lebar buku terbuka dua halaman",
+  "Daftar isi Burdah bisa ditekan"
  ]
 }
