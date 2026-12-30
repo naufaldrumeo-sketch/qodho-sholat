@@ -1,11 +1,11 @@
 {
-  "kode": 7,
-  "nama": "1.6",
+  "kode": 8,
+  "nama": "1.7",
   "baru": [
-    "Pembaruan lebih andal: kalau cara otomatis ditolak HP, pemasang Android langsung dibuka",
-    "Ikon dan halaman Al-Qur'an baru",
-    "Lokasi 2.016 kota dan kecamatan, tombol Ubah, serta kalender dan pilihan buatan sendiri"
+    "Layar azan lebih rapi: tulisan tepat di tengah bingkai dan latar sampai ke belakang tombol",
+    "Notifikasi tidak lagi menutupi layar azan saat HP dipakai",
+    "iPhone: popup cara pasang, izin notifikasi, dan pengingat sholat lewat Kalender"
   ],
-  "apk": "rilis/QodhoSholat-1.6.apk",
-  "sha256": "98032593822b235ace47be3b15b8f5e1b37b4c16703138db6bac2a0da076cc4c"
+  "apk": "rilis/QodhoSholat-1.7.apk",
+  "sha256": "2cd63179c9ce1d4a3a3506184242b721247d6d009e6b3f736047523ba1c1d7fa"
 }

@@ -78,6 +78,7 @@ input{min-height:48px;width:100%;border:1.5px solid var(--mut);border-radius:12p
 .doa .bingkai{position:relative;border:2px solid var(--acc);border-radius:18px;padding:8px;background:var(--card)}.bingkai .qr{border:1px solid var(--acc);border-radius:12px;padding:14px 16px;line-height:2.1;text-align:center}
 .buku{display:flex;flex-direction:column;gap:4px}.buku img{display:block;width:100%;aspect-ratio:565/800;object-fit:contain;background:#fff}
 #popbaru ul{margin:6px 0 0;padding-left:20px}#popbaru li{margin:4px 0}
+.langkah{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}.langkah li{display:flex;align-items:center;gap:14px}.langkah small{display:block;color:var(--mut);font-size:14px}.gb{width:48px;height:48px;flex:none;fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;border-radius:11px;background:var(--card);padding:6px}img.gb{padding:0}
 .penuh{background:var(--card);border-radius:12px;padding:0 14px;min-height:52px}
 .check{flex-direction:row;align-items:center;justify-content:space-between;min-height:44px;font-weight:500}
 .check input{appearance:none;-webkit-appearance:none;position:relative;width:48px;height:28px;min-height:0;border:1.5px solid var(--mut);border-radius:14px;padding:0;flex:none;background:none}.check input::after{content:'';position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:var(--mut);transition:left .15s}.check input:checked{background:var(--acc);border-color:var(--acc)}.check input:checked::after{left:23px;background:var(--on)}
@@ -85,11 +86,15 @@ input{min-height:48px;width:100%;border:1.5px solid var(--mut);border-radius:12p
 #azan{position:fixed;inset:0;max-width:440px;margin:auto;container-type:inline-size;z-index:9;background:var(--deep);display:flex;flex-direction:column}
 #azan[hidden]{display:none}
 #azan svg{position:absolute;top:0;left:0;width:100%;height:auto}
-#azan .t{position:relative;margin:54vw auto 0;margin-top:54cqw;text-align:center}[data-w=malam] #azan .t{margin-top:50vw;margin-top:50cqw}[data-w=pagi] #azan .t{margin-top:46vw;margin-top:46cqw}
-#azan h1{font-size:60px;color:var(--acc)}
-#azan .b{position:absolute;left:0;right:0;bottom:0;padding:22px 24px 34px;background:var(--bg);display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#azan{--y:84.6vw;--y:84.6cqw}#azan .t{--y:84.6cqw;position:absolute;left:0;right:0;top:min(var(--y),calc(100vh - 348px));transform:translateY(-50%);text-align:center;line-height:1.3}[data-w=siang] #azan .t{--y:94cqw}
+@media(max-height:720px){#azan .t{top:min(var(--y),calc(100vh - 328px));transform:translateY(-50%) scale(.88)}}
+#azan .t>p{margin:0}#azan .sub{font-size:15px;font-weight:600;color:var(--mut)}#azan .pukul{font-size:24px;font-weight:600;line-height:1.2}
+#azan .batas{display:block;position:static;width:150px;height:12px;margin:12px auto 6px;color:var(--acc)}
+#azan h1{font-size:54px;line-height:1.12;margin:2px 0 0;color:var(--acc)}
+#azan .b{position:absolute;left:0;right:0;bottom:0;padding:22px 24px 34px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+[data-w=siang] #azan .b{padding-left:13.5vw;padding-right:13.5vw;padding-left:13.5cqw;padding-right:13.5cqw}#azan .b button{padding:0 6px}#azan .b button:not(.main){background:var(--bg)}#azan .b button:disabled{opacity:1;color:var(--mut);border-color:var(--mut)}
 #azan .main,#azan .lebar{grid-column:1/3}
-#lafaz{min-height:150px;width:270px;margin:14px auto 0}#lafaz .ar{text-align:center;font-size:31px;line-height:1.65}
+#lafaz .ar{text-align:center;font-size:27px;line-height:1.75;white-space:nowrap}#lafaz .mut{font-size:14px;line-height:1.35;width:220px;min-height:38px;margin:0 auto;text-wrap:balance}
 input[type=range]{appearance:none;-webkit-appearance:none;padding:0;border:0;min-height:44px;background:linear-gradient(var(--acc),var(--acc)) left/var(--p) 6px no-repeat,linear-gradient(var(--mut),var(--mut)) center/100% 2px no-repeat}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--acc);border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--acc)}
 input::-webkit-search-cancel-button,input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield}
@@ -109,6 +114,6 @@ input::placeholder{color:var(--mut);opacity:1}
 <dialog id="dlg"></dialog>
 <div id="azan" hidden></div>
 <div id="toast" role="status" hidden></div>
-<script>window.VERSI_WEB={"kode": 7, "nama": "1.6"}</script><script src="art.js"></script><script src="hijri-data.js"></script><script src="kota.js"></script><script src="quran/daftar.js"></script><script src="calc.js"></script><script src="app.js"></script>
+<script>window.VERSI_WEB={"kode": 8, "nama": "1.7"}</script><script src="art.js"></script><script src="hijri-data.js"></script><script src="kota.js"></script><script src="quran/daftar.js"></script><script src="calc.js"></script><script src="app.js"></script>
 </body>
 </html>

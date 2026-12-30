@@ -1,9 +1,9 @@
 {
- "kode": 7,
- "nama": "1.6",
+ "kode": 8,
+ "nama": "1.7",
  "baru": [
-  "Pembaruan lebih andal: kalau cara otomatis ditolak HP, pemasang Android langsung dibuka",
-  "Ikon dan halaman Al-Qur'an baru",
-  "Lokasi 2.016 kota dan kecamatan, tombol Ubah, serta kalender dan pilihan buatan sendiri"
+  "Layar azan lebih rapi: tulisan tepat di tengah bingkai dan latar sampai ke belakang tombol",
+  "Notifikasi tidak lagi menutupi layar azan saat HP dipakai",
+  "iPhone: popup cara pasang, izin notifikasi, dan pengingat sholat lewat Kalender"
  ]
 }

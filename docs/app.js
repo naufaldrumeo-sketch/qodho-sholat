@@ -173,7 +173,7 @@ function beranda() {
   const n = new Date(), t = waktu(n), nx = berikut(), k = key(n), blm = belumDitandai();
   const lama = P.reduce((a, [p]) => a + (S.old.total[p] || 0), 0), sLama = P.reduce((a, [p]) => a + sisaLama(p), 0), beres = S.missed.filter(m => m.q).sort((a, b) => b.q - a.q).slice(0, 3);
   return `<header id="hero">${ART[temaNow][0].replace('<svg', '<svg class="art"')}${gear}<div class="t"><p class="mut" style="font-weight:600">Belum diqodho</p><div class="num">${hari.length || sLama ? hari.length + ' hari' : 'Lunas'}</div>${akhir ? `<p class="mut">Terakhir mengqodho</p><p style="font-weight:600;font-size:15px">${tgl(akhir)}, ${jam(akhir)}</p>` : `<p class="mut">${hari.length ? 'Belum ada qodho tercatat' : sLama ? 'Masih ada utang lama' : 'Alhamdulillah'}</p>`}</div></header><main>
-${W && IOS && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches ? '<section class="card" style="padding:16px"><h2>Pasang dulu di iPhone</h2><p>Tekan tombol Bagikan di Safari, pilih <b>Tambah ke Layar Utama</b>, lalu buka dari ikonnya. Mulailah mencatat setelah dipasang, karena catatan di Safari tidak ikut pindah.</p></section>' : ''}${t ? `<section><div class="row"><div><h2>${tgl(n)}</h2><p class="mut">${tglH(n)}</p></div><button class="plain" data-a="set">${esc(S.loc.name)}</button></div>${agendaPada(n).length ? `<p>${esc(agendaPada(n).map(a => a.t).join(', '))}</p>` : ''}${nx ? `<p><b>${NAMA[nx.p]} ${jam(nx.at)}</b>, <span id="lagi">${lagi(nx.at - n)}</span></p>` : ''}<div class="five">${P.map(([p, nm]) => {
+${W && !TERPASANG ? '<button data-a="pasang">Pasang di HP ini</button>' : ''}${t ? `<section><div class="row"><div><h2>${tgl(n)}</h2><p class="mut">${tglH(n)}</p></div><button class="plain" data-a="set">${esc(S.loc.name)}</button></div>${agendaPada(n).length ? `<p>${esc(agendaPada(n).map(a => a.t).join(', '))}</p>` : ''}${nx ? `<p><b>${NAMA[nx.p]} ${jam(nx.at)}</b>, <span id="lagi">${lagi(nx.at - n)}</span></p>` : ''}<div class="five">${P.map(([p, nm]) => {
     const miss = S.missed.find(m => m.d === k && m.p === p), ok = S.done[k]?.[p];
     return `<button class="tile ${nx?.p === p && key(nx.at) === k ? 'next' : ''}" data-a="done" data-v="${p}" aria-pressed="${!!ok}" ${!t[p] || t[p] > n || miss ? 'disabled' : ''}>${nm}<b>${t[p] ? jam(t[p]) : '-'}</b><small>${miss ? (miss.q ? 'Diqodho' : 'Qodho') : ok ? '✓ Sudah' : t[p] && t[p] <= n ? 'Tandai' : '&nbsp;'}</small></button>`; }).join('')}</div></section>`
     : `<section class="card"><h2>Pilih lokasi</h2><p>Lokasi dipakai untuk menghitung jadwal sholat, azan, dan pergantian tema.</p><button class="main" data-a="set">Atur lokasi</button></section>`}
@@ -251,7 +251,7 @@ ${!q ? '<p>Memuat surah…</p>' : `<section class="mushaf" style="--h:${S.qf}px;
     return naik('Wirid Harian') + `<main><section><p>Isi buku diambil sekali saja dari aplikasi Wirid Harian milikmu, lalu tersimpan di sini. Setelah itu aplikasi lamanya boleh dihapus.</p><button class="main" data-a="ambilwirid" ${st === 'proses' ? 'disabled' : ''}>${st === 'proses' ? 'Sedang mengambil isi buku…' : st === 'ada' ? 'Ambil dari aplikasi yang terpasang' : 'Pilih file Wirid Harian (.apk)'}</button></section></main>`;
   }
   if (h === 'baca') { const [n, a, b] = WIRID[x]; return naik(n, 'wirid') + `<main style="padding-left:0;padding-right:0"><div class="buku">${[...Array(b - a + 1)].map((_, i) => `<img loading="lazy" src="https://wirid.local/${a + i}.jpg" alt="${n}, halaman ${i + 1}">`).join('')}</div></main>`; }
-  return kepala('Lainnya') + `<main><section style="gap:0">${baris('ke', 'quran', "Al-Qur'an", S.baca ? `Terakhir ${SURAH[S.baca.s - 1][0]} ayat ${S.baca.a}` : '114 surah dengan terjemahan')}${baris('ke', 'wirid', 'Wirid Harian', 'Ratib, wirid, hizb, Burdah, dan doa')}${baris('ke', 'doa', 'Doa pilihan', "Mohon ditambah ilmu, akan membaca Al-Qur'an")}${baris('ke', 'niat', 'Niat qodho', 'Arab, latin, dan artinya')}${baris('set', '', 'Pengaturan', 'Lokasi, azan, volume, dan cadangan data')}${N || W ? baris('cekbaru', '', 'Periksa pembaruan', 'Versi terpasang ' + (N ? N.versi() : W.nama)) : ''}</section></main>`;
+  return kepala('Lainnya') + `<main><section style="gap:0">${baris('ke', 'quran', "Al-Qur'an", S.baca ? `Terakhir ${SURAH[S.baca.s - 1][0]} ayat ${S.baca.a}` : '114 surah dengan terjemahan')}${baris('ke', 'wirid', 'Wirid Harian', 'Ratib, wirid, hizb, Burdah, dan doa')}${baris('ke', 'doa', 'Doa pilihan', "Mohon ditambah ilmu, akan membaca Al-Qur'an")}${baris('ke', 'niat', 'Niat qodho', 'Arab, latin, dan artinya')}${baris('set', '', 'Pengaturan', 'Lokasi, azan, volume, dan cadangan data')}${W && !TERPASANG ? baris('pasang', '', 'Pasang aplikasi', 'Tambahkan ke layar utama') : ''}${W ? baris('ingatkan', '', 'Pengingat sholat', 'Kalender dan notifikasi') : ''}${N || W ? baris('cekbaru', '', 'Periksa pembaruan', 'Versi terpasang ' + (N ? N.versi() : W.nama)) : ''}</section></main>`;
 }
 let tabQ = 'surah';
 const JUZ = '1:1 2:142 2:253 3:93 4:24 4:148 5:82 6:111 7:88 8:41 9:93 11:6 12:53 15:1 17:1 18:75 21:1 23:1 25:21 27:56 29:46 33:31 36:28 39:32 41:47 46:1 51:31 58:1 67:1 78:1'.split(' ').map(x => x.split(':').map(Number));
@@ -293,6 +293,43 @@ async function cariArti() {
 }
 document.addEventListener('input', e => { if (e.target.id === 'carik') { cariK = e.target.value; $('#daftark').innerHTML = daftarK(); } if (e.target.id === 'cariq') { cariQ = e.target.value; hasilQ = null; $('#daftarq').innerHTML = daftarQ(); clearTimeout(cariArti.t); cariArti.t = setTimeout(cariArti, 300); } });
 window.onWirid = (ok, pesan) => { if (sub === 'wirid') draw(); if (pesan) toast(pesan); };
+
+// ---------- pemasangan dan pengingat di versi web ----------
+const TERPASANG = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const DALAM = /FBAN|FBAV|Instagram|WhatsApp|Line\/|TikTok|musical_ly/i.test(navigator.userAgent);   // browser di dalam aplikasi lain
+let undangan = null;
+if (W) addEventListener('beforeinstallprompt', e => { e.preventDefault(); undangan = e; });
+const ingat = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { } return null; };
+const GB = {
+  bagi: '<svg class="gb" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 19h-4v20h22V19h-4M24 29V7M17 14l7-7 7 7"/></svg>',
+  tambah: '<svg class="gb" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="32" height="32" rx="8"/><path d="M24 16v16M16 24h16"/></svg>',
+  ikon: '<img class="gb" src="ikon-180.png" alt="">'
+};
+function lembarPasang() {
+  const l = (g, j, k) => `<li>${g}<span><b>${j}</b><small>${k}</small></span></li>`;
+  buka(`<div class="in" id="poppasang"><div class="row" style="justify-content:flex-start;gap:14px"><img src="ikon-180.png" alt="" width="60" height="60" style="border-radius:14px"><div><h2>Pasang Qodho Sholat</h2><p class="mut">Gratis, tanpa App Store</p></div></div>
+${IOS ? (DALAM ? '<p>Kamu membuka ini dari dalam aplikasi lain. Buka dulu di <b>Safari</b>, baru bisa dipasang.</p><button class="main" data-a="salinlink">Salin link</button>' : `<ol class="langkah">${l(GB.bagi, 'Tekan tombol Bagikan', 'Kalau tidak terlihat, tekan titik tiga dulu')}${l(GB.tambah, 'Pilih Tambah ke Layar Utama', 'Geser daftarnya ke bawah kalau belum tampak')}${l(GB.ikon, 'Buka dari ikonnya', 'Mulai mencatat dari sana, karena catatan di Safari tidak ikut pindah')}</ol>`)
+      : /Android/.test(navigator.userAgent) ? '<p>Untuk Android ada aplikasi lengkapnya: azan layar penuh tetap berbunyi walau HP terkunci.</p><button class="main" data-a="unduhapk">Unduh aplikasi Android</button>'
+        : undangan ? '<p>Pasang supaya bisa dibuka langsung dari komputermu, juga tanpa internet.</p><button class="main" data-a="pasangweb">Pasang</button>' : '<p>Buka menu browser, lalu pilih Pasang aplikasi atau Tambahkan ke layar utama.</p>'}
+<button class="plain" data-a="nantipasang">Nanti saja</button></div>`);
+}
+const izinNotif = () => 'Notification' in window ? Notification.permission : 'tidak';
+function lembarIngat() {
+  const z = izinNotif();
+  buka(`<div class="in" id="popingat"><h2>Aktifkan pengingat sholat</h2>${S.loc ? '' : '<p>Atur lokasi dulu supaya jamnya tepat.</p><button class="main" data-a="set">Atur lokasi</button>'}
+<section><b>Lewat Kalender</b><p class="mut">Pengingat muncul tepat waktu walau aplikasi tertutup dan HP terkunci. Berlaku 60 hari, lalu bisa ditambah lagi.</p><button ${S.loc ? 'class="main"' : 'disabled'} data-a="kalender">Tambahkan jadwal ke Kalender</button></section>
+<section><b>Lewat notifikasi</b><p class="mut">${z === 'denied' ? 'Izin notifikasi ditolak. Nyalakan lewat Pengaturan HP, Notifikasi, Qodho Sholat.' : z === 'tidak' ? 'Pasang dulu ke layar utama, lalu buka dari ikonnya.' : 'Hanya muncul selama aplikasi ini masih terbuka.'}</p>${z === 'granted' ? '<b>✓ Diizinkan</b>' : z === 'default' ? '<button data-a="mintanotif">Izinkan notifikasi</button>' : ''}</section><button class="plain" data-a="nantiingat">Tutup</button></div>`);
+}
+function kalenderSholat(hari = 60) {
+  const u = d => d.toISOString().replace(/[-:]|\.\d{3}/g, ''), k = u(new Date()), o = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Qodho Sholat//ID', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Jadwal Sholat'];
+  for (let i = 0; i < hari; i++) { const d = geser(new Date(), i), t = waktu(d); for (const [p, n] of P) if (S.on[p] && t[p] > new Date()) o.push('BEGIN:VEVENT', `UID:${key(d)}-${p}@qodho-sholat`, 'DTSTAMP:' + k, 'DTSTART:' + u(t[p]), 'DTEND:' + u(new Date(+t[p] + 6e5)), `SUMMARY:Waktu ${n}`, 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:Telah masuk waktu ${n}`, 'TRIGGER:PT0S', 'END:VALARM', 'END:VEVENT'); }
+  return o.concat('END:VCALENDAR', '').join('\r\n');
+}
+function ajak() {
+  if (!W || dlg.open || azanNow) return;
+  if (!TERPASANG) { if (Date.now() - (ingat('pasang-nanti') || 0) > 864e5) lembarPasang(); }
+  else if (!ingat('ingat-beres') && Date.now() - (ingat('ingat-nanti') || 0) > 6048e5) lembarIngat();
+}
 
 // ---------- pembaruan ----------
 let baru = null;
@@ -410,7 +447,7 @@ const posisi = () => N ? N.pos() : au.paused ? -1 : au.currentTime * 1000;   // 
 function layarAzan(p, at) {
   azanNow = { p, at }; document.documentElement.dataset.w = masa(p);
   const e = $('#azan'); e.hidden = false;
-  e.innerHTML = ART[masa(p)][1] + `<div class="t"><p style="font-weight:600">Telah masuk waktu</p><h1>${NAMA[p]}</h1><p style="font-size:26px;font-weight:600">${jam(at)}</p><div id="lafaz"><p class="ar" lang="ar"></p><p class="mut"></p></div></div><div class="b"><button class="main" data-a="azan" data-v="done">Sudah sholat</button><button data-a="azan" data-v="snooze">Ingatkan lagi</button><button id="senyap" data-a="azan" data-v="stop">Matikan suara</button><button class="lebar" data-a="azan" data-v="close">Tutup</button></div>`;
+  e.innerHTML = ART[masa(p)][1] + `<div class="t"><p class="sub">Telah masuk waktu</p><h1>${NAMA[p]}</h1><p class="pukul">${jam(at)}</p><svg class="batas" viewBox="0 0 150 12" aria-hidden="true"><path d="M4 6H62M88 6H146" stroke="currentColor" stroke-linecap="round"/><path d="M75 1L80 6L75 11L70 6Z" fill="currentColor"/></svg><div id="lafaz"><p class="ar" lang="ar"></p><p class="mut"></p></div></div><div class="b"><button class="main" data-a="azan" data-v="done">Sudah sholat</button><button data-a="azan" data-v="snooze">Ingatkan lagi</button><button id="senyap" data-a="azan" data-v="stop">Matikan suara</button><button class="lebar" data-a="azan" data-v="close">Tutup</button></div>`;
   clearInterval(ikut); ikuti(); ikut = setInterval(ikuti, 200);
 }
 function ikuti() {
@@ -434,7 +471,7 @@ function detik() {
   const n = Date.now();
   if (!N && ready && S.loc && !azanNow) {
     if (tunda && n >= tunda.t) { const x = tunda; tunda = null; bunyikan(x.p); layarAzan(x.p, x.at); }
-    else { const t = waktu(new Date()); for (const [p] of P) if (S.on[p] && t[p] && t[p] > cek && t[p] <= n && n - t[p] < 12e4) { if (dlg.open) dlg.close(); bunyikan(p); layarAzan(p, t[p]); } }
+    else { const t = waktu(new Date()); for (const [p] of P) if (S.on[p] && t[p] && t[p] > cek && t[p] <= n && n - t[p] < 12e4) { if (dlg.open) dlg.close(); bunyikan(p); layarAzan(p, t[p]); if (W && izinNotif() === 'granted') navigator.serviceWorker.ready.then(g => g.showNotification('Telah masuk waktu ' + NAMA[p], { body: jam(t[p]) + ', marilah mendirikan sholat', icon: 'ikon-192.png', tag: 'azan' })).catch(() => { }); } }
   }
   cek = n;
   if (!azanNow && ready && tab === 'beranda' && !dlg.open) draw();
@@ -451,6 +488,14 @@ const aksi = {
   tanda: v => { const [s, a] = v.split(':').map(Number); S.baca = { s, a }; S.riw = [{ s, a, t: Date.now() }, ...S.riw.filter(t => t.s !== s || t.a !== a)].slice(0, 20); if (dlg.open) tutup(); save(); toast(`${SURAH[s - 1][0]} ayat ${a} ditandai`); },
   ambilwirid: () => { N.ambilWirid(); draw(); }, cekbaru: () => N ? N.cekBaru(true) : cekWeb(true), perbarui: () => { onProgress(0); N ? N.perbarui() : pasangWeb(); },
   pasangulang: () => N.pasangUlang(), lewatbrowser: () => N.browser(),
+  pasang: lembarPasang, nantipasang: () => { ingat('pasang-nanti', Date.now()); tutup(); }, unduhapk: () => { location.href = 'https://raw.githubusercontent.com/naufaldrumeo-sketch/qodho-sholat/main/QodhoSholat.apk'; },
+  pasangweb: async () => { const e = undangan; undangan = null; tutup(); await e.prompt(); }, salinlink: async () => { try { await navigator.clipboard.writeText(location.href.split('#')[0]); toast('Link disalin. Tempel di Safari.'); } catch { toast(location.href); } },
+  ingatkan: lembarIngat, nantiingat: () => { ingat('ingat-nanti', Date.now()); tutup(); },
+  mintanotif: async () => { const z = await Notification.requestPermission(); if (z === 'granted') { ingat('ingat-beres', 1); toast('Notifikasi diizinkan'); } lembarIngat(); },
+  kalender: async () => {
+    const f = new File([kalenderSholat()], 'jadwal-sholat.ics', { type: 'text/calendar' });
+    try { if (IOS && navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); } ingat('ingat-beres', 1); toast('Pilih Kalender, lalu Tambah Semua'); } catch (e) { if (e.name !== 'AbortError') toast('Jadwal belum bisa dibuka di Kalender.'); }
+  },
   nanti: () => { try { localStorage.setItem('nanti-' + baru.kode, Date.now()); } catch { } tutup(); },
   tab: v => { tab = v; sub = ''; draw(); scrollTo(0, 0); }, filter: v => { filter = v; draw(); }, set: lembarSet, tutup, catat: () => lembarCatat(), lama: lembarLama,
   done: p => { const k = key(new Date()), o = S.done[k] ||= {}; o[p] ? delete o[p] : o[p] = 1; save(); },
@@ -530,5 +575,5 @@ boot().then?.(() => { });
 const h = location.hash.split(',');
 window.ikuti = ikuti;
 if (N && h[0] === '#azan') { layarAzan(h[1], new Date(Number(h[2]))); azanNow.uji = h[3] === 'uji'; }
-else { if (W) { navigator.serviceWorker?.register('sw.js').catch(() => { }); navigator.storage?.persist?.(); cekWeb(false); if (S.auto) mintaLokasi(); } if (N) { if (S.auto) N.requestLocation(); N.cekBaru(false); } setInterval(detik, 15000); }
+else { if (W) { navigator.serviceWorker?.register('sw.js').catch(() => { }); navigator.storage?.persist?.(); cekWeb(false); if (S.auto) mintaLokasi(); setTimeout(ajak, 1200); } if (N) { if (S.auto) N.requestLocation(); N.cekBaru(false); } setInterval(detik, 15000); }
 }
