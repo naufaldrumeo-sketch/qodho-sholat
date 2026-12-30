@@ -64,7 +64,7 @@ function agendaPada(d) {
 }
 
 // ---------- data ----------
-const kosong = () => ({ v: 1, since: Date.now(), loc: null, auto: false, adj: {}, on: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, snd: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, vol: 100, ask: true, bar: true, hadj: 0, baca: null, qf: 30, qt: true, agenda: [], done: {}, missed: [], old: { total: {}, log: [] } });
+const kosong = () => ({ v: 1, since: Date.now(), loc: null, auto: false, adj: {}, on: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, snd: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, vol: 100, ask: true, bar: true, hadj: 0, baca: null, qf: 30, qt: true, ql: false, pen: [], riw: [], agenda: [], done: {}, missed: [], old: { total: {}, log: [] } });
 const rapikan = o => {
   const s = kosong(); if (!o || typeof o !== 'object') return s;
   const p = k => k in NAMA, isDay = k => /^\d{4}-\d{2}-\d{2}$/.test(k), num = x => Math.max(0, Math.min(99999, Math.floor(Number(x) || 0)));
@@ -72,7 +72,9 @@ const rapikan = o => {
   if (o.loc && isFinite(o.loc.lat) && isFinite(o.loc.lng)) s.loc = { name: String(o.loc.name || 'Lokasi saya'), lat: Number(o.loc.lat), lng: Number(o.loc.lng) };
   s.auto = !!o.auto; s.vol = o.vol == null ? 100 : Math.max(0, Math.min(100, Number(o.vol) || 0)); s.ask = o.ask !== false; s.bar = o.bar !== false; s.hadj = Math.max(-2, Math.min(2, Math.round(Number(o.hadj) || 0)));
   if (o.baca && o.baca.s >= 1 && o.baca.s <= 114 && o.baca.a >= 1) s.baca = { s: Number(o.baca.s), a: Math.min(SURAH[o.baca.s - 1][3], Number(o.baca.a)) };
-  s.qf = Math.max(21, Math.min(51, Number(o.qf) || 30)); s.qt = o.qt !== false;
+  s.qf = Math.max(21, Math.min(51, Number(o.qf) || 30)); s.qt = o.qt !== false; s.ql = !!o.ql;
+  const ay = t => t && t.s >= 1 && t.s <= 114 && t.a >= 1 && t.a <= SURAH[t.s - 1][3];
+  if (Array.isArray(o.pen)) s.pen = o.pen.filter(ay).map(t => ({ s: Number(t.s), a: Number(t.a) })); if (Array.isArray(o.riw)) s.riw = o.riw.filter(ay).slice(0, 20).map(t => ({ s: Number(t.s), a: Number(t.a), t: Number(t.t) || Date.now() }));
   if (Array.isArray(o.agenda)) s.agenda = o.agenda.filter(a => a && isDay(a.d) && a.t).map(a => ({ id: String(a.id || a.d + a.t), d: a.d, t: String(a.t).slice(0, 80) }));
   for (const [k] of P) { s.adj[k] = Math.max(-30, Math.min(30, Math.round(Number(o.adj?.[k]) || 0))); s.on[k] = o.on?.[k] !== false; s.snd[k] = o.snd?.[k] !== false; s.old.total[k] = num(o.old?.total?.[k]); }
   for (const k in o.done || {}) if (isDay(k)) { s.done[k] = {}; for (const [q] of P) if (o.done[k][q]) s.done[k][q] = 1; }
@@ -232,11 +234,15 @@ function lainnya() {
     if (!x) return naik('Doa pilihan') + `<main><section style="gap:0">${Object.keys(DOA).map(k => baris('ke', 'doa:' + k, DOA[k].t, DOA[k].k)).join('')}</section></main>`;
     const d = DOA[x]; return naik(d.t, 'doa') + `<main class="doa">${d.pengantar ? `<section>${d.pengantar}</section>` : ''}<div class="bingkai"><p class="qr" lang="ar" style="font-size:${S.qf}px">${d.ar}</p></div><section><h2>Latin</h2><p>${d.l}</p></section><section><h2>Artinya</h2><p>${d.i}</p></section>${d.s ? `<p class="mut">${d.s}</p>` : ''}<div class="chips"><button data-a="huruf" data-v="-3">Kecilkan Arab</button><button data-a="huruf" data-v="3">Besarkan Arab</button></div></main>`;
   }
-  if (h === 'quran') return naik("Al-Qur'an") + `<main><section>${S.baca ? `<button class="main" data-a="lanjut">Lanjutkan ${SURAH[S.baca.s - 1][0]} ayat ${S.baca.a}</button>` : ''}<label for="cariq">Cari surah atau arti ayat<input type="search" id="cariq" autocomplete="off" value="${esc(cariQ)}"></label>${baris('ke', 'doa:quran', DOA.quran.t, 'Arab, latin, dan artinya')}</section><section id="daftarq" style="gap:0">${daftarQ()}</section><p class="mut">Teks Al-Qur'an dari The Noble Qur'an Encyclopedia, terjemahan Kementerian Agama RI, disusun oleh quran-json (CC BY-SA 4.0).</p></main>`;
+  if (h === 'quran') {
+    const isi = tabQ === 'juz' ? JUZ.map(([a, b], i) => baris('ke', `surah:${a}:${b}`, 'Juz ' + (i + 1), `Mulai ${SURAH[a - 1][0]} ayat ${b}`)).join('') : tabQ === 'penanda' ? vPenanda() : `<input type="search" id="cariq" placeholder="Cari surah atau arti ayat" aria-label="Cari surah atau arti ayat" autocomplete="off" value="${esc(cariQ)}"><div id="daftarq" style="margin-top:6px">${daftarQ()}</div>`;
+    return naik("Al-Qur'an") + `<main style="gap:18px">${S.baca ? `<button class="lanjut" data-a="lanjut"><span>Lanjutkan membaca<b>${SURAH[S.baca.s - 1][0]}</b>Ayat ${S.baca.a}, juz ${juzDari(S.baca.s, S.baca.a)}</span><span class="qr" lang="ar">${SURAH[S.baca.s - 1][1]}</span></button>` : baris('ke', 'doa:quran', DOA.quran.t, 'Arab, latin, dan artinya')}<div class="tabq" role="group">${[['surah', 'Surah'], ['juz', 'Juz'], ['penanda', 'Penanda']].map(([v, t]) => `<button data-a="tabq" data-v="${v}" aria-pressed="${tabQ === v}">${t}</button>`).join('')}</div><section style="gap:0">${isi}</section>${tabQ === 'surah' && !cariQ ? `${S.baca ? `<section>${baris('ke', 'doa:quran', DOA.quran.t, 'Arab, latin, dan artinya')}</section>` : ''}<p class="mut">Teks Al-Qur'an dari The Noble Qur'an Encyclopedia, terjemahan Kementerian Agama RI, latin dari Tanzil.net, disusun oleh quran-json (CC BY-SA 4.0).</p>` : ''}</main>`;
+  }
   if (h === 'surah') {
     const n = Number(x), [nm, ar, arti, jml] = SURAH[n - 1], q = QS[n];
-    return naik(nm, 'quran') + `<main><div class="row"><p class="mut">${arti}, ${jml} ayat</p><div class="chips" style="flex-wrap:nowrap"><button data-a="huruf" data-v="-3" aria-label="Kecilkan huruf">A−</button><button data-a="huruf" data-v="3" aria-label="Besarkan huruf">A+</button><button data-a="terjemah" aria-pressed="${S.qt}">Arti</button></div></div>
-${!q ? '<p>Memuat surah…</p>' : `<section class="mushaf" style="--h:${S.qf}px">${n !== 1 && n !== 9 ? `<p class="qr" style="text-align:center">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>` : ''}${q.map((v, i) => `<div class="ayat" id="ayat-${i + 1}"><p class="qr" lang="ar">${v[0]} ﴿${(i + 1).toLocaleString('ar-EG', { useGrouping: false })}﴾</p>${S.qt ? `<p>${i + 1}. ${esc(v[1])}</p>` : ''}<button class="plain tanda" data-a="tanda" data-v="${n}:${i + 1}">${S.baca?.s === n && S.baca.a === i + 1 ? '✓ Terakhir dibaca' : 'Tandai terakhir dibaca'}</button></div>`).join('')}</section><div class="row">${n > 1 ? `<button data-a="ke" data-v="surah:${n - 1}">${SURAH[n - 2][0]}</button>` : '<span></span>'}${n < 114 ? `<button data-a="ke" data-v="surah:${n + 1}">${SURAH[n][0]}</button>` : ''}</div>`}</main>`;
+    return `<div class="bilah"><button class="kembali" style="margin:0" data-a="ke" data-v="quran" aria-label="Kembali">${svg('M15 5l-7 7 7 7')}</button><span><b>${nm}</b><small id="posisi">Juz ${juzDari(n, 1)}, ayat 1</small></span><button class="plain" data-a="lompat" aria-label="Lompat ke ayat">Ayat</button><button class="plain" data-a="aturbaca" aria-label="Tampilan bacaan">${svg('M4 19l5-14 5 14M6 14h6M16 19l2.500-7 2.500 7M17 17h3')}</button></div>
+<main style="padding-top:18px"><div class="kepsurah"><p class="qr" lang="ar">${ar}</p><p><b>${nm}</b></p><p class="mut">${arti}, ${jml} ayat</p>${n !== 1 && n !== 9 ? `<p class="qr bis" lang="ar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>` : ''}</div>
+${!q ? '<p>Memuat surah…</p>' : `<section class="mushaf" style="--h:${S.qf}px;gap:0">${q.map((v, i) => { const a = i + 1, z = JUZ.findIndex(j => j[0] === n && j[1] === a), ini = S.baca?.s === n && S.baca.a === a, tn = S.pen.some(t => t.s === n && t.a === a); return `${z > 0 ? `<p class="batasjuz">Juz ${z + 1}</p>` : ''}<button class="ayat ${ini ? 'ini' : ''}" id="ayat-${a}" data-a="ayat" data-v="${n}:${a}"><span class="noayat">${a}${tn ? svg('M7 4h10v16l-5-4-5 4z') : ''}${ini ? '<small>Terakhir dibaca</small>' : ''}</span><span class="qr" lang="ar">${v[0]}</span>${S.ql ? `<i>${esc(v[2])}</i>` : ''}${S.qt ? `<span class="arti">${esc(v[1])}</span>` : ''}</button>`; }).join('')}</section><div class="row">${n > 1 ? `<button data-a="ke" data-v="surah:${n - 1}">${SURAH[n - 2][0]}</button>` : '<span></span>'}${n < 114 ? `<button data-a="ke" data-v="surah:${n + 1}">${SURAH[n][0]}</button>` : ''}</div>`}</main>`;
   }
   if (h === 'wirid') {
     if (!N) return naik('Wirid Harian') + '<main><p>Buku Wirid Harian hanya bisa dibuka di aplikasi Android, karena isinya diambil dari aplikasi Wirid Harian yang ada di HP-mu.</p></main>';
@@ -246,6 +252,25 @@ ${!q ? '<p>Memuat surah…</p>' : `<section class="mushaf" style="--h:${S.qf}px"
   }
   if (h === 'baca') { const [n, a, b] = WIRID[x]; return naik(n, 'wirid') + `<main style="padding-left:0;padding-right:0"><div class="buku">${[...Array(b - a + 1)].map((_, i) => `<img loading="lazy" src="https://wirid.local/${a + i}.jpg" alt="${n}, halaman ${i + 1}">`).join('')}</div></main>`; }
   return kepala('Lainnya') + `<main><section style="gap:0">${baris('ke', 'quran', "Al-Qur'an", S.baca ? `Terakhir ${SURAH[S.baca.s - 1][0]} ayat ${S.baca.a}` : '114 surah dengan terjemahan')}${baris('ke', 'wirid', 'Wirid Harian', 'Ratib, wirid, hizb, Burdah, dan doa')}${baris('ke', 'doa', 'Doa pilihan', "Mohon ditambah ilmu, akan membaca Al-Qur'an")}${baris('ke', 'niat', 'Niat qodho', 'Arab, latin, dan artinya')}${baris('set', '', 'Pengaturan', 'Lokasi, azan, volume, dan cadangan data')}${N || W ? baris('cekbaru', '', 'Periksa pembaruan', 'Versi terpasang ' + (N ? N.versi() : W.nama)) : ''}</section></main>`;
+}
+let tabQ = 'surah';
+const JUZ = '1:1 2:142 2:253 3:93 4:24 4:148 5:82 6:111 7:88 8:41 9:93 11:6 12:53 15:1 17:1 18:75 21:1 23:1 25:21 27:56 29:46 33:31 36:28 39:32 41:47 46:1 51:31 58:1 67:1 78:1'.split(' ').map(x => x.split(':').map(Number));
+const juzDari = (s, a) => JUZ.findLastIndex(j => j[0] < s || j[0] === s && j[1] <= a) + 1;
+const vPenanda = () => (S.pen.length ? `<h2>Penanda</h2>${[...S.pen].reverse().map(t => baris('ke', `surah:${t.s}:${t.a}`, `${SURAH[t.s - 1][0]} ayat ${t.a}`, 'Juz ' + juzDari(t.s, t.a))).join('')}` : '<p class="mut">Belum ada penanda. Ketuk salah satu ayat, lalu pilih Tambah penanda.</p>') + (S.riw.length ? `<h2 style="margin-top:24px">Riwayat terakhir dibaca</h2>${S.riw.map(t => baris('ke', `surah:${t.s}:${t.a}`, `${SURAH[t.s - 1][0]} ayat ${t.a}`, `${tgl(new Date(t.t))}, ${jam(new Date(t.t))}`)).join('')}` : '');
+function lembarAyat(v) {
+  const [n, a] = v.split(':').map(Number), tn = S.pen.some(t => t.s === n && t.a === a);
+  buka(`<div class="in"><div><h2>${SURAH[n - 1][0]} ayat ${a}</h2><p class="mut">Juz ${juzDari(n, a)}</p></div><button class="main" data-a="tanda" data-v="${v}">Tandai terakhir dibaca</button><button data-a="penanda" data-v="${v}">${tn ? 'Hapus penanda' : 'Tambah penanda'}</button><button data-a="salin" data-v="${v}">Salin ayat dan artinya</button><button class="plain" data-a="tutup">Batal</button></div>`);
+}
+function lembarBaca() {
+  const c = [['qt', 'Arti bahasa Indonesia'], ['ql', 'Latin']];
+  buka(`<div class="in"><h2>Tampilan bacaan</h2><p class="qr contoh" lang="ar" style="font-size:${S.qf}px">ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ</p><div class="row"><span>Ukuran huruf Arab</span><div class="chips" style="flex-wrap:nowrap"><button data-a="huruf" data-v="-3" aria-label="Kecilkan huruf">A−</button><button data-a="huruf" data-v="3" aria-label="Besarkan huruf">A+</button></div></div>${c.map(([k, t]) => `<label class="check" for="${k}">${t}<input type="checkbox" id="${k}" ${S[k] ? 'checked' : ''}></label>`).join('')}<p class="mut">Latin memakai ejaan Inggris: "sh" dibaca sy, "th" dibaca ts atau dz. Untuk bacaan yang tepat, ikuti tulisan Arabnya.</p><button class="main" data-a="tutup">Selesai</button></div>`);
+}
+function lembarLompat() { const n = Number(sub.split(':')[1]), j = SURAH[n - 1][3]; buka(`<div class="in"><h2>Lompat ke ayat</h2><p class="mut">${SURAH[n - 1][0]}, ${j} ayat</p><div class="angka">${[...Array(j)].map((_, i) => `<button data-a="keayat" data-v="${i + 1}">${i + 1}</button>`).join('')}</div></div>`); }
+let gulirT = 0;
+addEventListener('scroll', () => { if (!sub.startsWith('surah:') || gulirT) return; gulirT = setTimeout(() => { gulirT = 0; const e = $('#posisi'), n = Number(sub.split(':')[1]); if (!e) return; let a = 1; for (const x of document.querySelectorAll('.ayat')) { if (x.getBoundingClientRect().top > 120) break; a = Number(x.id.slice(5)); } e.textContent = `Juz ${juzDari(n, a)}, ayat ${a}`; }, 120); }, { passive: true });
+async function salin(t) {
+  try { await navigator.clipboard.writeText(t); } catch { const e = document.createElement('textarea'); e.value = t; e.readOnly = true; (dlg.open ? dlg : document.body).append(e); e.select(); const ok = document.execCommand('copy'); e.remove(); if (!ok) return toast('Ayat tidak bisa disalin di sini.'); }
+  tutup(); toast('Ayat disalin');
 }
 function daftarQ() {
   const c = cariQ.trim().toLowerCase(), polos = t => t.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -413,8 +438,11 @@ function detik() {
 const tandai = (d, p) => { (S.done[d] ||= {})[p] = 1; };
 const aksi = {
   ke: v => bukaSub(v), lanjut: () => bukaSub(`surah:${S.baca.s}:${S.baca.a}`),
-  huruf: v => { S.qf = Math.max(21, Math.min(51, S.qf + Number(v))); save(); }, terjemah: () => { S.qt = !S.qt; save(); },
-  tanda: v => { const [s, a] = v.split(':').map(Number); S.baca = { s, a }; save(); toast(`${SURAH[s - 1][0]} ayat ${a} ditandai`); },
+  huruf: v => { S.qf = Math.max(21, Math.min(51, S.qf + Number(v))); save(); if (dlg.querySelector('.contoh')) lembarBaca(); },
+  tabq: v => { tabQ = v; draw(); }, ayat: lembarAyat, aturbaca: lembarBaca, lompat: lembarLompat, keayat: v => { tutup(); document.getElementById('ayat-' + v)?.scrollIntoView(); },
+  penanda: v => { const [s, a] = v.split(':').map(Number), i = S.pen.findIndex(t => t.s === s && t.a === a); i < 0 ? S.pen.push({ s, a }) : S.pen.splice(i, 1); tutup(); save(); toast(i < 0 ? 'Penanda ditambahkan' : 'Penanda dihapus'); },
+  salin: v => { const [s, a] = v.split(':').map(Number), q = QS[s][a - 1]; salin(`${q[0]}\n\n${q[1]}\n(QS. ${SURAH[s - 1][0]}: ${a})`); },
+  tanda: v => { const [s, a] = v.split(':').map(Number); S.baca = { s, a }; S.riw = [{ s, a, t: Date.now() }, ...S.riw.filter(t => t.s !== s || t.a !== a)].slice(0, 20); if (dlg.open) tutup(); save(); toast(`${SURAH[s - 1][0]} ayat ${a} ditandai`); },
   ambilwirid: () => { N.ambilWirid(); draw(); }, cekbaru: () => N ? N.cekBaru(true) : cekWeb(true), perbarui: () => { onProgress(0); N ? N.perbarui() : pasangWeb(); },
   nanti: () => { try { localStorage.setItem('nanti-' + baru.kode, Date.now()); } catch { } tutup(); },
   tab: v => { tab = v; sub = ''; draw(); scrollTo(0, 0); }, filter: v => { filter = v; draw(); }, set: lembarSet, tutup, catat: () => lembarCatat(), lama: lembarLama,
@@ -485,6 +513,7 @@ dlg.addEventListener('change', async e => {
   if (t.dataset.adj) { S.adj[t.dataset.adj] = Math.max(-30, Math.min(30, Math.round(Number(t.value) || 0))); save(); }
   if (t.id === 'penuh') dlg.querySelectorAll('[data-a=pilih]').forEach(b => b.setAttribute('aria-pressed', t.checked));
   if (t.id === 'bar') { S.bar = t.checked; save(); }
+  if (t.id === 'qt' || t.id === 'ql') { S[t.id] = t.checked; save(); }
   if (t.id === 'ask') { S.ask = t.checked; save(); }
   if (t.id === 'impor' && t.files[0]) terima(await t.files[0].text());
 });

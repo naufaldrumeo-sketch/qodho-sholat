@@ -1,12 +1,11 @@
 {
-  "kode": 4,
-  "nama": "1.3",
+  "kode": 5,
+  "nama": "1.4",
   "baru": [
-    "Lokasi: 2.016 kota dan kecamatan, termasuk Banjarbaru dan Martapura, bisa dicari",
-    "Kalender, jam, dan semua pilihan memakai tampilan aplikasi sendiri",
-    "Tombol Ubah di tiap hari qodho",
-    "Ikon baru yang lebih elegan"
+    "Halaman Al-Qur'an baru: tab Surah, Juz, dan Penanda, tulisan latin, riwayat bacaan, lompat ke ayat, dan salin ayat",
+    "Ikon baru: peci putih, koko putih, dan sarung biru muda",
+    "Ikon bar notifikasi baru: orang sujud dengan panah qodho"
   ],
-  "apk": "rilis/QodhoSholat-1.3.apk",
-  "sha256": "af0e4d8e5774d6d7189370abb18ab50f0cc30bf5d5960d0ff3c22887bca6b295"
+  "apk": "rilis/QodhoSholat-1.4.apk",
+  "sha256": "718742263ca9f9f68bda47b87532a4126f113db919f7e9f8be4b72fc793c5950"
 }

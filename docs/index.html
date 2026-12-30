@@ -65,7 +65,15 @@ input{min-height:48px;width:100%;border:1.5px solid var(--mut);border-radius:12p
 .atas{align-items:flex-start}.aksi{display:flex;flex:none;gap:6px;margin-top:-10px}.aksi .plain{font-size:15px;padding:0 6px}
 .rapat{margin-top:10px}.rapat button{padding:0;letter-spacing:-.35px;font-size:13px;border-radius:10px}.card>.rapat{padding-right:4px}
 .qr{font-family:'Amiri Quran',Amiri,serif;direction:rtl}.mushaf .qr{font-size:var(--h);line-height:2.15;text-align:right}
-.ayat{border-bottom:1px solid var(--track);padding:6px 0 4px;scroll-margin-top:12px}[data-w=pagi] .ayat{border-color:#D9D2BE}.tanda{font-size:14px;font-weight:500;padding:0}
+.bilah{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:4px;background:var(--nav);padding:6px 10px 6px 4px}.bilah>span{flex:1;line-height:1.25}.bilah small{display:block;color:var(--mut);font-size:14px}
+.kepsurah{text-align:center;border-radius:18px;background:var(--card);padding:18px 16px;line-height:1.5}.kepsurah .qr{font-size:34px;line-height:1.8;color:var(--acc)}.kepsurah .bis{font-size:26px;color:var(--ink);border-top:1px solid var(--track);margin-top:14px;padding-top:8px}[data-w=siang] .kepsurah .bis,[data-w=malam] .kepsurah .bis{border-color:var(--bg)}
+.ayat{display:block;width:100%;border:0;border-bottom:1px solid var(--track);border-radius:0;padding:16px 0;color:var(--ink);font-weight:400;text-align:left;scroll-margin-top:64px}[data-w=pagi] .ayat{border-color:#D9D2BE}.ayat .qr,.ayat .arti,.ayat i{display:block}.ayat i{font-size:15px;color:var(--mut);margin-top:6px}.ayat .arti{margin-top:8px}
+.ayat.ini{background:var(--card);border-radius:14px;border-color:transparent;margin:6px -12px;width:calc(100% + 24px);padding:16px 12px}
+.noayat{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--acc);font-size:15px}.noayat .ic{width:18px;height:18px;fill:currentColor}.noayat small{font-size:14px;font-weight:600}
+.batasjuz{text-align:center;color:var(--acc);font-weight:700;padding:12px 0;border-bottom:1px solid var(--track)}
+.tabq{display:flex;border-bottom:1px solid var(--track)}[data-w=pagi] .tabq{border-color:#D9D2BE}.tabq button{flex:1;border:0;border-radius:0;color:var(--mut);border-bottom:3px solid transparent}.tabq [aria-pressed=true]{color:var(--acc);border-color:var(--acc);font-weight:700}
+.lanjut{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;background:var(--acc);color:var(--on);padding:14px 18px;text-align:left;font-weight:500;line-height:1.4}.lanjut b{display:block;font:700 26px/1.25 'El Messiri',serif}.lanjut .qr{font-size:32px;line-height:1.6;flex:none}
+.contoh{text-align:center;line-height:2}.angka{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}.angka button{padding:0}
 .chips button[aria-pressed]{flex:none}.kembali{border:0;padding:0;width:44px;margin-left:-12px}
 .doa .bingkai{position:relative;border:2px solid var(--acc);border-radius:18px;padding:8px;background:var(--card)}.bingkai .qr{border:1px solid var(--acc);border-radius:12px;padding:14px 16px;line-height:2.1;text-align:center}
 .buku{display:flex;flex-direction:column;gap:4px}.buku img{display:block;width:100%;aspect-ratio:565/800;object-fit:contain;background:#fff}
@@ -85,6 +93,7 @@ input{min-height:48px;width:100%;border:1.5px solid var(--mut);border-radius:12p
 input[type=range]{appearance:none;-webkit-appearance:none;padding:0;border:0;min-height:44px;background:linear-gradient(var(--acc),var(--acc)) left/var(--p) 6px no-repeat,linear-gradient(var(--mut),var(--mut)) center/100% 2px no-repeat}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--acc);border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--acc)}
 input::-webkit-search-cancel-button,input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}input[type=number]{-moz-appearance:textfield}
+input::placeholder{color:var(--mut);opacity:1}
 .kotak{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:56px;border:1.5px solid var(--mut);background:var(--card);color:var(--ink);text-align:left}.kotak small,.pop b small{display:block;font-size:14px;font-weight:400;color:var(--mut)}
 .pop{margin-top:8px;background:var(--card);border-radius:14px;padding:10px;font-weight:500}.pop .kal button{min-height:46px;padding:4px 0}.pop .kal button:disabled{opacity:.35}.pop .kal [aria-pressed=true]{background:var(--acc);color:var(--on)}.pop .kal [aria-pressed=true] small{color:var(--on)}.pop>button{width:100%;margin-top:10px}
 .jam{display:flex;justify-content:center;align-items:flex-start;gap:14px;border-top:1px solid var(--track);margin-top:8px;padding-top:12px}.jam>div{display:grid;grid-template-columns:44px 44px 44px;align-items:center;text-align:center}.jam button{padding:0;font-size:20px}.jam b{font-size:24px}.jam small{grid-column:1/4;color:var(--mut);font-size:13px;margin-top:4px}.jam .ttk{line-height:44px}
@@ -100,6 +109,6 @@ input::-webkit-search-cancel-button,input::-webkit-inner-spin-button,input::-web
 <dialog id="dlg"></dialog>
 <div id="azan" hidden></div>
 <div id="toast" role="status" hidden></div>
-<script>window.VERSI_WEB={"kode": 4, "nama": "1.3"}</script><script src="art.js"></script><script src="hijri-data.js"></script><script src="kota.js"></script><script src="quran/daftar.js"></script><script src="calc.js"></script><script src="app.js"></script>
+<script>window.VERSI_WEB={"kode": 5, "nama": "1.4"}</script><script src="art.js"></script><script src="hijri-data.js"></script><script src="kota.js"></script><script src="quran/daftar.js"></script><script src="calc.js"></script><script src="app.js"></script>
 </body>
 </html>
