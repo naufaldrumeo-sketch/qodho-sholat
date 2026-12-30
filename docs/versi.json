@@ -1,9 +1,10 @@
 {
- "kode": 8,
- "nama": "1.7",
+ "kode": 9,
+ "nama": "1.8",
  "baru": [
-  "Layar azan lebih rapi: tulisan tepat di tengah bingkai dan latar sampai ke belakang tombol",
-  "Notifikasi tidak lagi menutupi layar azan saat HP dipakai",
-  "iPhone: popup cara pasang, izin notifikasi, dan pengingat sholat lewat Kalender"
+  "Al-Qur'an baru: halaman pembuka, baca per ayat atau per halaman (604 halaman), tulisan IndoPak, dan tajwid berwarna",
+  "Murattal 6 qori, ukuran huruf Arab, latin, dan arti, serta layar tetap menyala saat membaca",
+  "Alasan Malas di catatan qodho",
+  "iPhone: geser untuk kembali. Semua lembar punya tombol tutup, dan zoom dengan jari dimatikan"
  ]
 }

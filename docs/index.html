@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <title>Qodho Sholat</title>
 <meta name="theme-color" content="#0A2E24"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Qodho Sholat"><link rel="apple-touch-icon" href="ikon-180.png"><link rel="icon" href="ikon-192.png"><link rel="manifest" href="manifest.json">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>@font-face{font-family:'Amiri';font-weight:400;src:url(fonts/amiri-arabic-400-normal.woff2)}@font-face{font-family:'Amiri Quran';font-weight:400;src:url(fonts/amiri-quran-arabic-400-normal.woff2)}@font-face{font-family:'El Messiri';font-weight:600;src:url(fonts/el-messiri-latin-600-normal.woff2)}@font-face{font-family:'El Messiri';font-weight:700;src:url(fonts/el-messiri-latin-700-normal.woff2)}@font-face{font-family:'Plus Jakarta Sans';font-weight:400;src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2)}@font-face{font-family:'Plus Jakarta Sans';font-weight:500;src:url(fonts/plus-jakarta-sans-latin-500-normal.woff2)}@font-face{font-family:'Plus Jakarta Sans';font-weight:600;src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2)}@font-face{font-family:'Plus Jakarta Sans';font-weight:700;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2)}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>@font-face{font-family:'Amiri';font-weight:400;src:url(fonts/amiri-arabic-400-normal.woff2)}@font-face{font-family:'Amiri Quran';font-weight:400;src:url(fonts/amiri-quran-arabic-400-normal.woff2)}@font-face{font-family:'Scheherazade New';font-weight:500;src:url(fonts/scheherazade-new-arabic-500-normal.woff2)}@font-face{font-family:'El Messiri';font-weight:600;src:url(fonts/el-messiri-latin-600-normal.woff2)}@font-face{font-family:'El Messiri';font-weight:700;src:url(fonts/el-messiri-latin-700-normal.woff2)}@font-face{font-family:'Plus Jakarta Sans';font-weight:400;src:url(fonts/plus-jakarta-sans-latin-400-normal.woff2)}@font-face{font-family:'Plus Jakarta Sans';font-weight:500;src:url(fonts/plus-jakarta-sans-latin-500-normal.woff2)}@font-face{font-family:'Plus Jakarta Sans';font-weight:600;src:url(fonts/plus-jakarta-sans-latin-600-normal.woff2)}@font-face{font-family:'Plus Jakarta Sans';font-weight:700;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2)}</style>
 <style>
 :root{color-scheme:light;--bg:#F6F1E4;--deep:#DCE8DA;--nav:#FFFDF7;--card:#FFFDF7;--ink:#23372B;--mut:#55665A;--acc:#2F6148;--on:#FFFFFF;--track:#DCE8DA}
 :root[data-w=siang]{color-scheme:dark;--bg:#0F3D30;--deep:#0A2E24;--nav:#0A2E24;--card:#1A5041;--ink:#F3EFE0;--mut:#C3D5C8;--acc:#E3BD62;--on:#0A2E24;--track:#1A5041}
 :root[data-w=malam]{color-scheme:dark;--bg:#131D42;--deep:#0B1230;--nav:#0B1230;--card:#212E5E;--ink:#EEF0FA;--mut:#BAC5E4;--acc:#EBC56A;--on:#0B1230;--track:#212E5E}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,.num{font-family:'El Messiri',Georgia,serif}
 h1{margin:0;font-size:30px;line-height:1.15}h2{margin:0;font-size:22px;line-height:1.25}p{margin:0}
 button,input{font:inherit;color:inherit}
@@ -52,7 +52,7 @@ nav button[aria-current]{color:var(--acc);font-weight:700}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:440px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#000a}
-dialog form,dialog .in{padding:22px 20px 26px;display:flex;flex-direction:column;gap:16px}
+dialog form,dialog .in{padding:22px 20px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
 label,.lab{display:flex;flex-direction:column;gap:6px;font-weight:600}
 input{min-height:48px;width:100%;border:1.5px solid var(--mut);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
 .kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}.kal>span{font-size:13px;color:var(--mut);padding:4px 0}
@@ -64,13 +64,25 @@ input{min-height:48px;width:100%;border:1.5px solid var(--mut);border-radius:12p
 .baris{width:100%;border:0;border-radius:0;border-bottom:1px solid var(--track);padding:10px 0;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;font-weight:500}.baris small{display:block;font-size:14px;color:var(--mut);font-weight:400}.baris>span+span{flex:none;font-size:14px}[data-w=pagi] .baris{border-color:#D9D2BE}
 .atas{align-items:flex-start}.aksi{display:flex;flex:none;gap:6px;margin-top:-10px}.aksi .plain{font-size:15px;padding:0 6px}
 .rapat{margin-top:10px}.rapat button{padding:0;letter-spacing:-.35px;font-size:13px;border-radius:10px}.card>.rapat{padding-right:4px}
-.qr{font-family:'Amiri Quran',Amiri,serif;direction:rtl}.mushaf .qr{font-size:var(--h);line-height:2.15;text-align:right}
+.qr{font-family:'Amiri Quran',Amiri,serif;direction:rtl}.mushaf .qr{font-size:var(--h);line-height:2.15;text-align:right}.qr.indopak{font-family:'Scheherazade New','Amiri Quran',serif;font-weight:500;line-height:2.05}
 .bilah{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:4px;background:var(--nav);padding:6px 10px 6px 4px}.bilah>span{flex:1;line-height:1.25}.bilah small{display:block;color:var(--mut);font-size:14px}
 .kepsurah{text-align:center;border-radius:18px;background:var(--card);padding:18px 16px;line-height:1.5}.kepsurah .qr{font-size:34px;line-height:1.8;color:var(--acc)}.kepsurah .bis{font-size:26px;color:var(--ink);border-top:1px solid var(--track);margin-top:14px;padding-top:8px}[data-w=siang] .kepsurah .bis,[data-w=malam] .kepsurah .bis{border-color:var(--bg)}
-.ayat{display:block;width:100%;border:0;border-bottom:1px solid var(--track);border-radius:0;padding:16px 0;color:var(--ink);font-weight:400;text-align:left;scroll-margin-top:64px}[data-w=pagi] .ayat{border-color:#D9D2BE}.ayat .qr,.ayat .arti,.ayat i{display:block}.ayat i{font-size:15px;color:var(--mut);margin-top:6px}.ayat .arti{margin-top:8px}
+.ayat{display:block;width:100%;border:0;border-bottom:1px solid var(--track);border-radius:0;padding:16px 0;color:var(--ink);font-weight:400;text-align:left;scroll-margin-top:64px}[data-w=pagi] .ayat{border-color:#D9D2BE}.ayat .qr,.ayat .arti,.ayat i{display:block}.ayat i{font-size:var(--lf);color:var(--mut);margin-top:6px}.ayat .arti{margin-top:8px;font-size:var(--af)}
 .ayat.ini{background:var(--card);border-radius:14px;border-color:transparent;margin:6px -12px;width:calc(100% + 24px);padding:16px 12px}
 .noayat{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--acc);font-size:15px}.noayat .ic{width:18px;height:18px;fill:currentColor}.noayat small{font-size:14px;font-weight:600}
 .batasjuz{text-align:center;color:var(--acc);font-weight:700;padding:12px 0;border-bottom:1px solid var(--track)}
+.rata{margin:0;font-size:var(--h);line-height:2.25;text-align:justify;text-align-last:center;direction:rtl}.hal{gap:14px;user-select:none;-webkit-user-select:none}.ay{cursor:pointer;border-radius:8px}.ay.ini{background:var(--card);box-shadow:0 0 0 3px var(--card)}.bunyi,.ay.bunyi{background:var(--sorot);box-shadow:0 0 0 3px var(--sorot)}
+.bulat{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;border:1.5px solid var(--acc);border-radius:1em;color:var(--acc);font:600 .52em/1 'Scheherazade New',serif;vertical-align:middle;padding:0 .22em;margin:0 .1em}
+:root{--sorot:#CFE3CB;--g:#A85A00;--i:#C4261D;--q:#00707F;--d:#7B2FA8;--l:#66707A;--s:#B0287A;--m:#6B6A00;--k:#1E7A1E}:root[data-w=siang],:root[data-w=malam]{--g:#FFB454;--i:#FF8A80;--q:#6BD5E8;--d:#D7A6FF;--l:#A9B6CC;--s:#FF9ED0;--m:#D9D66B;--k:#8BE28B}:root[data-w=siang]{--sorot:#2B6B58}:root[data-w=malam]{--sorot:#33457F}
+u{text-decoration:none}.t-g{color:var(--g)}.t-i{color:var(--i)}.t-q{color:var(--q)}.t-d{color:var(--d)}.t-l{color:var(--l)}.t-s{color:var(--s)}.t-m{color:var(--m)}.t-k{color:var(--k)}
+.tj{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 12px;font-size:14px}
+.sampul{position:relative;container-type:inline-size;min-height:calc(100vh - 68px);min-height:calc(100dvh - 68px);background:var(--deep);overflow:hidden;display:flex;flex-direction:column}.sampul>svg{position:absolute;top:0;left:0;width:100%;height:auto}.sampul .kembali{position:absolute;left:6px;top:8px;margin:0;z-index:1;color:var(--ink)}
+.sampul .judul{position:absolute;left:0;right:0;top:84.6vw;top:84.6cqw;transform:translateY(-50%);text-align:center;line-height:1.45}.sampul .judul p{margin:0}.sampul .judul .qr{font-size:38px;line-height:1.7;color:var(--acc)}.rehal{display:block;width:92px;margin:0 auto 10px;color:var(--acc)}
+.menuq{position:relative;margin-top:max(136vw,calc(100dvh - 68px - 220px));margin-top:max(136cqw,calc(100dvh - 68px - 220px));padding:0 24px 24px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.menuq .main{grid-column:1/3}.menuq button:not(.main){background:var(--bg);min-height:50px}[data-w=siang] .menuq{padding-left:52px;padding-right:52px}[data-w=siang] .menuq button{padding:0 4px;font-size:15px}
+.atur-n{display:grid;grid-template-columns:44px 40px 44px;align-items:center;text-align:center;flex:none}.atur-n button{padding:0;font-size:20px}.aturq .seg button{padding:0 4px;min-height:48px}
+.pilihan{display:flex;flex-direction:column;gap:8px}.pilihan button{display:flex;align-items:center;gap:12px;text-align:left;color:var(--ink);border-color:var(--mut);min-height:52px;font-weight:500}.pilihan button::before{content:'';width:20px;height:20px;border-radius:50%;border:2px solid var(--mut);flex:none}.pilihan [aria-pressed=true]{border-color:var(--acc);background:var(--card);font-weight:700}.pilihan [aria-pressed=true]::before{border:6px solid var(--acc)}.pilihan small{display:block;color:var(--mut);font-size:14px;font-weight:400}
+#mur{position:fixed;left:50%;transform:translateX(-50%);bottom:68px;width:100%;max-width:440px;z-index:3;display:flex;align-items:center;gap:2px;background:var(--card);padding:8px 8px 8px 18px;border-top:1px solid var(--track)}#mur span{flex:1;line-height:1.3}#mur small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mur button{border:0;padding:0;width:44px}.adamur main{padding-bottom:180px}
+.silang{position:sticky;top:8px;float:right;z-index:2;border:0;width:44px;padding:0;margin:8px 8px -52px 0;border-radius:50%;background:var(--card);color:var(--ink)}dialog h2{padding-right:44px}
 .tabq{display:flex;border-bottom:1px solid var(--track)}[data-w=pagi] .tabq{border-color:#D9D2BE}.tabq button{flex:1;border:0;border-radius:0;color:var(--mut);border-bottom:3px solid transparent}.tabq [aria-pressed=true]{color:var(--acc);border-color:var(--acc);font-weight:700}
 .lanjut{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;background:var(--acc);color:var(--on);padding:14px 18px;text-align:left;font-weight:500;line-height:1.4}.lanjut b{display:block;font:700 26px/1.25 'El Messiri',serif}.lanjut .qr{font-size:32px;line-height:1.6;flex:none}
 .contoh{text-align:center;line-height:2}.angka{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}.angka button{padding:0}
@@ -111,9 +123,10 @@ input::placeholder{color:var(--mut);opacity:1}
 </head>
 <body>
 <div id="app"><div id="view"></div><nav aria-label="Menu utama" id="nav"></nav></div>
+<div id="mur" hidden></div>
 <dialog id="dlg"></dialog>
 <div id="azan" hidden></div>
 <div id="toast" role="status" hidden></div>
-<script>window.VERSI_WEB={"kode": 8, "nama": "1.7"}</script><script src="art.js"></script><script src="hijri-data.js"></script><script src="kota.js"></script><script src="quran/daftar.js"></script><script src="calc.js"></script><script src="app.js"></script>
+<script>window.VERSI_WEB={"kode": 9, "nama": "1.8"}</script><script src="art.js"></script><script src="hijri-data.js"></script><script src="kota.js"></script><script src="quran/daftar.js"></script><script src="tajwid.js"></script><script src="calc.js"></script><script src="app.js"></script>
 </body>
 </html>

@@ -1,11 +1,12 @@
 {
-  "kode": 8,
-  "nama": "1.7",
+  "kode": 9,
+  "nama": "1.8",
   "baru": [
-    "Layar azan lebih rapi: tulisan tepat di tengah bingkai dan latar sampai ke belakang tombol",
-    "Notifikasi tidak lagi menutupi layar azan saat HP dipakai",
-    "iPhone: popup cara pasang, izin notifikasi, dan pengingat sholat lewat Kalender"
+    "Al-Qur'an baru: halaman pembuka, baca per ayat atau per halaman (604 halaman), tulisan IndoPak, dan tajwid berwarna",
+    "Murattal 6 qori, ukuran huruf Arab, latin, dan arti, serta layar tetap menyala saat membaca",
+    "Alasan Malas di catatan qodho",
+    "iPhone: geser untuk kembali. Semua lembar punya tombol tutup, dan zoom dengan jari dimatikan"
   ],
-  "apk": "rilis/QodhoSholat-1.7.apk",
-  "sha256": "2cd63179c9ce1d4a3a3506184242b721247d6d009e6b3f736047523ba1c1d7fa"
+  "apk": "rilis/QodhoSholat-1.8.apk",
+  "sha256": "5645fa043bb75bea39d557990feee2d364e447b55f4e382282100804430f2cd6"
 }
