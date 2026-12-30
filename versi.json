@@ -1,9 +1,11 @@
 {
-  "kode": 6,
-  "nama": "1.5",
+  "kode": 7,
+  "nama": "1.6",
   "baru": [
-    "Ikon lebih elegan: putaran jam qodho bergaya goresan kaligrafi emas"
+    "Pembaruan lebih andal: kalau cara otomatis ditolak HP, pemasang Android langsung dibuka",
+    "Ikon dan halaman Al-Qur'an baru",
+    "Lokasi 2.016 kota dan kecamatan, tombol Ubah, serta kalender dan pilihan buatan sendiri"
   ],
-  "apk": "rilis/QodhoSholat-1.5.apk",
-  "sha256": "ae0c9c97b31087d7571bbf05ed0c77133765cf838fe65558af3e683b762ab49a"
+  "apk": "rilis/QodhoSholat-1.6.apk",
+  "sha256": "98032593822b235ace47be3b15b8f5e1b37b4c16703138db6bac2a0da076cc4c"
 }

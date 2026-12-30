@@ -301,7 +301,7 @@ window.onUpdate = (j, manual) => {
   baru = j; let tunda = 0; try { tunda = localStorage.getItem('nanti-' + j.kode) || 0; } catch { }
   if (!manual && Date.now() - tunda < 72e6) return;
   if (dlg.open && !manual) return;
-  buka(`<div class="in" id="popbaru"><div><h2>Versi ${esc(j.nama)} sudah ada</h2><p class="mut">Versi terpasang ${esc(N ? N.versi() : W.nama)}</p></div><div><b>Yang baru</b><ul>${(j.baru || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><p class="mut">Catatan qodhomu tetap tersimpan.</p><button class="main" data-a="perbarui">Perbarui sekarang</button><button class="plain" data-a="nanti">Nanti saja</button></div>`);
+  buka(`<div class="in" id="popbaru"><div><h2>Versi ${esc(j.nama)} sudah ada</h2><p class="mut">Versi terpasang ${esc(N ? N.versi() : W.nama)}</p></div><div><b>Yang baru</b><ul>${(j.baru || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><p class="mut">Catatan qodhomu tetap tersimpan.</p><p id="pesanbaru" role="status" hidden></p><button class="main" data-a="perbarui">Perbarui sekarang</button><button id="lewatbrowser" data-a="lewatbrowser" hidden>Unduh lewat browser</button><button class="plain" data-a="nanti">Nanti saja</button></div>`);
 };
 async function cekWeb(manual) {
   try {
@@ -318,7 +318,13 @@ async function pasangWeb() {
     w.addEventListener('statechange', () => w.state === 'redundant' ? onProgress(0, 'Pembaruan belum berhasil. Periksa internet, lalu coba lagi.') : jalan()); jalan();
   } catch { onProgress(0, 'Pembaruan belum berhasil. Periksa internet, lalu coba lagi.'); }
 }
-window.onProgress = (p, gagal) => { const b = $('[data-a=perbarui]'); if (!b) { if (gagal) toast(gagal); return; } b.disabled = !gagal; b.textContent = gagal ? 'Coba lagi' : p < 100 ? `Mengunduh ${p}%` : 'Memasang…'; if (gagal) toast(gagal); };
+window.onProgress = (p, gagal, kode) => {
+  const b = $('#popbaru .main'), n = $('#pesanbaru'); if (!b) { if (gagal) toast(gagal); return; }
+  const lanjut = p === 101; b.disabled = !gagal && !lanjut; b.dataset.a = lanjut ? 'pasangulang' : 'perbarui';
+  b.textContent = lanjut ? 'Buka pemasang lagi' : gagal ? 'Coba lagi' : p < 100 ? `Mengunduh ${p}%` : 'Memasang…';
+  n.hidden = !gagal && !lanjut; $('#lewatbrowser').hidden = !N?.browser || (!gagal && !lanjut);
+  n.textContent = (lanjut ? 'Pemasang Android sudah dibuka. Kalau diminta, izinkan Qodho Sholat memasang aplikasi, lalu tekan Update.' : gagal || '') + (kode ? ` (kode ${kode})` : '');
+};
 
 // ---------- lembar isian ----------
 const dlg = $('#dlg');
@@ -444,6 +450,7 @@ const aksi = {
   salin: v => { const [s, a] = v.split(':').map(Number), q = QS[s][a - 1]; salin(`${q[0]}\n\n${q[1]}\n(QS. ${SURAH[s - 1][0]}: ${a})`); },
   tanda: v => { const [s, a] = v.split(':').map(Number); S.baca = { s, a }; S.riw = [{ s, a, t: Date.now() }, ...S.riw.filter(t => t.s !== s || t.a !== a)].slice(0, 20); if (dlg.open) tutup(); save(); toast(`${SURAH[s - 1][0]} ayat ${a} ditandai`); },
   ambilwirid: () => { N.ambilWirid(); draw(); }, cekbaru: () => N ? N.cekBaru(true) : cekWeb(true), perbarui: () => { onProgress(0); N ? N.perbarui() : pasangWeb(); },
+  pasangulang: () => N.pasangUlang(), lewatbrowser: () => N.browser(),
   nanti: () => { try { localStorage.setItem('nanti-' + baru.kode, Date.now()); } catch { } tutup(); },
   tab: v => { tab = v; sub = ''; draw(); scrollTo(0, 0); }, filter: v => { filter = v; draw(); }, set: lembarSet, tutup, catat: () => lembarCatat(), lama: lembarLama,
   done: p => { const k = key(new Date()), o = S.done[k] ||= {}; o[p] ? delete o[p] : o[p] = 1; save(); },
