@@ -1,12 +1,11 @@
 {
-  "kode": 9,
-  "nama": "1.8",
+  "kode": 10,
+  "nama": "1.9",
   "baru": [
-    "Al-Qur'an baru: halaman pembuka, baca per ayat atau per halaman (604 halaman), tulisan IndoPak, dan tajwid berwarna",
-    "Murattal 6 qori, ukuran huruf Arab, latin, dan arti, serta layar tetap menyala saat membaca",
-    "Alasan Malas di catatan qodho",
-    "iPhone: geser untuk kembali. Semua lembar punya tombol tutup, dan zoom dengan jari dimatikan"
+    "Menu Lainnya sekarang berbentuk grid ikon",
+    "Tombol izin baterai membuka halaman pengaturannya",
+    "Coba azan menampilkan hitungan mundur"
   ],
-  "apk": "rilis/QodhoSholat-1.8.apk",
-  "sha256": "5645fa043bb75bea39d557990feee2d364e447b55f4e382282100804430f2cd6"
+  "apk": "rilis/QodhoSholat-1.9.apk",
+  "sha256": "7803ee8ee3e3dd873092c7c0b152cbea99971e488ff0fadcdd70cba879273f79"
 }

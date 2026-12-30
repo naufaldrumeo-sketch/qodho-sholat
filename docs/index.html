@@ -88,7 +88,7 @@ u{text-decoration:none}.t-g{color:var(--g)}.t-i{color:var(--i)}.t-q{color:var(--
 .contoh{text-align:center;line-height:2}.angka{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}.angka button{padding:0}
 .chips button[aria-pressed]{flex:none}.kembali{border:0;padding:0;width:44px;margin-left:-12px}
 .doa .bingkai{position:relative;border:2px solid var(--acc);border-radius:18px;padding:8px;background:var(--card)}.bingkai .qr{border:1px solid var(--acc);border-radius:12px;padding:14px 16px;line-height:2.1;text-align:center}
-.buku{display:flex;flex-direction:column;gap:4px}.buku img{display:block;width:100%;aspect-ratio:565/800;object-fit:contain;background:#fff}
+.buku{display:flex;flex-direction:column;gap:4px}.buku img{display:block;width:100%;height:auto;aspect-ratio:auto 565/800;background:#fff}
 #popbaru ul{margin:6px 0 0;padding-left:20px}#popbaru li{margin:4px 0}
 .langkah{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}.langkah li{display:flex;align-items:center;gap:14px}.langkah small{display:block;color:var(--mut);font-size:14px}.gb{width:48px;height:48px;flex:none;fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;border-radius:11px;background:var(--card);padding:6px}img.gb{padding:0}
 .penuh{background:var(--card);border-radius:12px;padding:0 14px;min-height:52px}
@@ -116,6 +116,10 @@ input::placeholder{color:var(--mut);opacity:1}
 .jam{display:flex;justify-content:center;align-items:flex-start;gap:14px;border-top:1px solid var(--track);margin-top:8px;padding-top:12px}.jam>div{display:grid;grid-template-columns:44px 44px 44px;align-items:center;text-align:center}.jam button{padding:0;font-size:20px}.jam b{font-size:24px}.jam small{grid-column:1/4;color:var(--mut);font-size:13px;margin-top:4px}.jam .ttk{line-height:44px}
 .seg{display:flex;border:1.5px solid var(--mut);border-radius:12px;overflow:hidden;flex:none}.seg button{border:0;border-radius:0;color:var(--ink);font-size:15px;font-weight:500;padding:0 13px;flex:1}.seg [aria-pressed=true]{background:var(--acc);color:var(--on);font-weight:700}
 .kota{min-height:88vh}
+.menu{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.menu button{grid-column:span 2;height:112px;border:0;border-radius:14px;background:var(--card);color:var(--ink);padding:0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px}
+.menu svg{width:38px;height:38px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.menu .f{fill:var(--acc);stroke:var(--acc)}.menu b,.menu small{display:block}.menu b{font-size:14px}.menu small{color:var(--mut);font-size:13px;font-weight:400;margin-top:2px}.menu .separuh{grid-column:span 3}
+.menu .dua{grid-column:span 3;height:140px;padding:14px;align-items:flex-start;justify-content:space-between;text-align:left}.menu .dua svg{width:50px;height:50px}.menu .dua b{font-size:15px}
+.menu .lebar{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:18px;padding:0 20px;text-align:left}.menu .lebar svg{width:68px;height:68px}.menu .lebar b{font-size:18px}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:8;width:max-content;max-width:90vw}
 #toast[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -127,6 +131,6 @@ input::placeholder{color:var(--mut);opacity:1}
 <dialog id="dlg"></dialog>
 <div id="azan" hidden></div>
 <div id="toast" role="status" hidden></div>
-<script>window.VERSI_WEB={"kode": 9, "nama": "1.8"}</script><script src="art.js"></script><script src="hijri-data.js"></script><script src="kota.js"></script><script src="quran/daftar.js"></script><script src="tajwid.js"></script><script src="calc.js"></script><script src="app.js"></script>
+<script>window.VERSI_WEB={"kode": 10, "nama": "1.9"}</script><script src="art.js"></script><script src="hijri-data.js"></script><script src="kota.js"></script><script src="quran/daftar.js"></script><script src="tajwid.js"></script><script src="calc.js"></script><script src="app.js"></script>
 </body>
 </html>
