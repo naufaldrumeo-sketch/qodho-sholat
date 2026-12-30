@@ -1,9 +1,9 @@
 {
-  "kode": 19,
-  "nama": "1.18",
+  "kode": 20,
+  "nama": "1.19",
   "baru": [
-    "Popup pembaruan muncul sendiri saat ada versi baru"
+    "Ikon menu Lainnya yang baru"
   ],
-  "apk": "rilis/QodhoSholat-1.18.apk",
-  "sha256": "54168e86118575a65335f009ece5ba21e33490a951e1fac39cc0d61b6e8e4a48"
+  "apk": "rilis/QodhoSholat-1.19.apk",
+  "sha256": "beda817f4c0146e71a0e21c6f6496b96263f989441e4be44b723268b47dd70c1"
 }
