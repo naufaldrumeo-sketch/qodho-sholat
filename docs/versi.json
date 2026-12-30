@@ -1,9 +1,8 @@
 {
- "kode": 13,
- "nama": "1.12",
+ "kode": 14,
+ "nama": "1.13",
  "baru": [
-  "Wirid Harian sekarang bagian dari aplikasi, dibaca seperti buku yang dibalik",
-  "Foto pembuka, latar, dan sampul wirid seperti aplikasi Wirid Harian",
-  "Wirid Harian juga ada di versi iPhone"
+  "Perbaikan Beranda yang tertutup putih",
+  "Pembaruan di HP Samsung langsung membuka pemasang Android"
  ]
 }

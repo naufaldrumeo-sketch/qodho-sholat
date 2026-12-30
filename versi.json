@@ -1,11 +1,10 @@
 {
-  "kode": 13,
-  "nama": "1.12",
+  "kode": 14,
+  "nama": "1.13",
   "baru": [
-    "Wirid Harian sekarang bagian dari aplikasi, dibaca seperti buku yang dibalik",
-    "Foto pembuka, latar, dan sampul wirid seperti aplikasi Wirid Harian",
-    "Wirid Harian juga ada di versi iPhone"
+    "Perbaikan Beranda yang tertutup putih",
+    "Pembaruan di HP Samsung langsung membuka pemasang Android"
   ],
-  "apk": "rilis/QodhoSholat-1.12.apk",
-  "sha256": "f5d1d7d29eab573ae983721328ec6306e6ae31fbb6cf321a5eeda4e5dceb5124"
+  "apk": "rilis/QodhoSholat-1.13.apk",
+  "sha256": "a63adfcc8829dc7ac8c865d9982725c24392beae335bd4f1707a8ab1f4cf79d3"
 }
