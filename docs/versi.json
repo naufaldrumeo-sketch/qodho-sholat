@@ -1,10 +1,8 @@
 {
- "kode": 17,
- "nama": "1.16",
+ "kode": 18,
+ "nama": "1.17",
  "baru": [
-  "Header baru dengan salam sesuai waktu dan nasihat Al-Habib Umar bin Hafidz",
-  "Tema sore dari Ashar sampai Maghrib, termasuk layar azannya",
-  "Nama untuk salam bisa diisi di Pengaturan",
-  "Penanda tab yang sedang dibuka"
+  "Perbaikan nasihat yang bertabrakan dengan gambar bintang",
+  "Header sama rapi di semua ukuran layar"
  ]
 }

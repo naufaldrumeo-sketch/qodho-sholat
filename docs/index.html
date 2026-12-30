@@ -23,16 +23,19 @@ button:disabled{opacity:.45;cursor:default}
 .plain{border:0;padding:0 6px}
 .mut{color:var(--mut);font-size:14px}
 #app{max-width:440px;margin:auto;min-height:100vh;display:flex;flex-direction:column;position:relative}
-#hero{position:relative;background:var(--deep);overflow:hidden}
+/* Header dirancang di lebar 360; --u membuat gambar dan tulisan membesar bersama di semua layar. */
+#hero>*{--u:calc(min(100vw,440px)/360)}@supports(width:1cqw){#hero>*{--u:calc(100cqw/360)}}
+#hero{container-type:inline-size;position:relative;background:var(--deep);overflow:hidden}
 #hero .art{position:absolute;left:0;top:0;width:100%;height:auto}#hero .langit{height:100%}#hero .bawah-art{top:auto;bottom:0}
-#hero>div{position:relative}.salam{padding:15.31px 60px 1.33px 20px}.salam small{display:block;font-size:14px;color:var(--mut)}.salam b{font-family:"El Messiri",serif;font-size:21px;line-height:1.25;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.salam .pjg{font-size:17px;line-height:26px}
-#hero .t{text-align:center;padding-top:16%}.nasihat{text-align:center;padding:0 20px 24px;margin-top:19%}.nasihat p{font-size:12px;line-height:1.5;text-wrap:balance}.nasihat small{display:block;margin-top:4px;font-size:11px;color:var(--mut)}
-[data-w=siang] #hero .t{padding-top:21%}[data-w=siang] .nasihat{margin-top:7%;padding:0 62px 24px}
+#hero>div{position:relative}.salam{padding:calc(var(--u)*15.31) calc(var(--u)*60) calc(var(--u)*1.33) calc(var(--u)*20)}.salam small{display:block;font-size:calc(var(--u)*14);color:var(--mut)}.salam b{font-family:"El Messiri",serif;font-size:calc(var(--u)*21);line-height:1.25;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.salam .pjg{font-size:calc(var(--u)*17);line-height:calc(var(--u)*26)}
+#hero .t{text-align:center;padding-top:16%}.nasihat{text-align:center;padding:0 calc(var(--u)*20) calc(var(--u)*24);margin-top:19%}.nasihat p{font-size:calc(var(--u)*12);line-height:1.5;text-wrap:balance}.nasihat small{display:block;margin-top:calc(var(--u)*4);font-size:calc(var(--u)*11);color:var(--mut)}
+[data-w=siang] #hero .t{padding-top:21%}[data-w=siang] .nasihat{margin-top:7%;padding:0 calc(var(--u)*62) calc(var(--u)*24)}
 [data-w=sore] #hero .t{padding-top:15.5%}[data-w=sore] .nasihat{margin-top:24%}[data-w=sore] #hero .t *,[data-w=sore] #azan .t *,[data-w=sore] .sampul .judul *{color:var(--on)!important}
-[data-w=malam] #hero .t{text-align:left;padding:9% 0 0 20px}[data-w=malam] .nasihat{text-align:left;margin-top:9%}
-#hero .num{font-size:56px;font-weight:700;line-height:1.1;color:var(--acc)}
-#hero .mut{font-size:15px}
-#gear{position:absolute;right:10.00px;top:16.66px;border:0;width:44px;padding:0;z-index:2;color:var(--ink)}
+[data-w=malam] #hero .t{text-align:left;padding:9% 0 0 calc(var(--u)*20)}[data-w=malam] .nasihat{text-align:left;margin-top:9%}
+#hero .num{font-size:calc(var(--u)*56);font-weight:700;line-height:calc(var(--u)*61.6);color:var(--acc)}
+#hero .mut{font-size:calc(var(--u)*15)}
+[data-w=pagi] #hero .n2{font-size:calc(var(--u)*48)}#hero .n3{font-size:calc(var(--u)*46)}[data-w=pagi] #hero .n3{font-size:calc(var(--u)*39)}#hero .t p{font-size:calc(var(--u)*15)}#hero #gear .ic{width:calc(var(--u)*24);height:calc(var(--u)*24)}
+#gear{position:absolute;right:calc(var(--u)*10.00);top:calc(var(--u)*16.66);border:0;width:calc(var(--u)*44);min-height:calc(var(--u)*44);padding:0;z-index:2;color:var(--ink)}
 button:disabled{cursor:default}
 main{flex:1;padding:22px 20px 110px;display:flex;flex-direction:column;gap:26px}
 section{display:flex;flex-direction:column;gap:10px}
@@ -140,6 +143,6 @@ input::placeholder{color:var(--mut);opacity:1}
 <dialog id="dlg"></dialog>
 <div id="azan" hidden></div>
 <div id="toast" role="status" hidden></div>
-<script>window.VERSI_WEB={"kode": 17, "nama": "1.16"}</script><script src="art.js"></script><script src="hijri-data.js"></script><script src="kota.js"></script><script src="quran/daftar.js"></script><script src="tajwid.js"></script><script src="calc.js"></script><script src="buku.js"></script><script src="app.js"></script>
+<script>window.VERSI_WEB={"kode": 18, "nama": "1.17"}</script><script src="art.js"></script><script src="hijri-data.js"></script><script src="kota.js"></script><script src="quran/daftar.js"></script><script src="tajwid.js"></script><script src="calc.js"></script><script src="buku.js"></script><script src="app.js"></script>
 </body>
 </html>

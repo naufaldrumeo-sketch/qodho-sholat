@@ -1,12 +1,10 @@
 {
-  "kode": 17,
-  "nama": "1.16",
+  "kode": 18,
+  "nama": "1.17",
   "baru": [
-    "Header baru dengan salam sesuai waktu dan nasihat Al-Habib Umar bin Hafidz",
-    "Tema sore dari Ashar sampai Maghrib, termasuk layar azannya",
-    "Nama untuk salam bisa diisi di Pengaturan",
-    "Penanda tab yang sedang dibuka"
+    "Perbaikan nasihat yang bertabrakan dengan gambar bintang",
+    "Header sama rapi di semua ukuran layar"
   ],
-  "apk": "rilis/QodhoSholat-1.16.apk",
-  "sha256": "84080e138b6480a416a9bb3bb4d92192d27abbbbce218c1832d06f1d96670695"
+  "apk": "rilis/QodhoSholat-1.17.apk",
+  "sha256": "7954515310907e052fd091eba4f78011d3090f6bdf86bc0a279bdac07993d19b"
 }
