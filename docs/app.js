@@ -64,13 +64,13 @@ function agendaPada(d) {
 }
 
 // ---------- data ----------
-const kosong = () => ({ v: 1, since: Date.now(), loc: null, auto: false, adj: {}, on: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, snd: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, vol: 100, ask: true, bar: true, hadj: 0, baca: null, qf: 30, qt: true, ql: false, pen: [], riw: [], qs: 'indopak', qj: true, qm: '', qn: true, qo: 'Alafasy_128kbps', lf: 16, af: 16, agenda: [], done: {}, missed: [], old: { total: {}, log: [] } });
+const kosong = () => ({ v: 1, since: Date.now(), loc: null, auto: false, adj: {}, on: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, snd: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, vol: 100, nama: '', ask: true, bar: true, hadj: 0, baca: null, qf: 30, qt: true, ql: false, pen: [], riw: [], qs: 'indopak', qj: true, qm: '', qn: true, qo: 'Alafasy_128kbps', lf: 16, af: 16, agenda: [], done: {}, missed: [], old: { total: {}, log: [] } });
 const rapikan = o => {
   const s = kosong(); if (!o || typeof o !== 'object') return s;
   const p = k => k in NAMA, isDay = k => /^\d{4}-\d{2}-\d{2}$/.test(k), num = x => Math.max(0, Math.min(99999, Math.floor(Number(x) || 0)));
   if (Number(o.since)) s.since = Number(o.since);
   if (o.loc && isFinite(o.loc.lat) && isFinite(o.loc.lng)) s.loc = { name: String(o.loc.name || 'Lokasi saya'), lat: Number(o.loc.lat), lng: Number(o.loc.lng) };
-  s.auto = !!o.auto; s.vol = o.vol == null ? 100 : Math.max(0, Math.min(100, Number(o.vol) || 0)); s.ask = o.ask !== false; s.bar = o.bar !== false; s.hadj = Math.max(-2, Math.min(2, Math.round(Number(o.hadj) || 0)));
+  s.nama = String(o.nama || '').trim().slice(0, 30); s.auto = !!o.auto; s.vol = o.vol == null ? 100 : Math.max(0, Math.min(100, Number(o.vol) || 0)); s.ask = o.ask !== false; s.bar = o.bar !== false; s.hadj = Math.max(-2, Math.min(2, Math.round(Number(o.hadj) || 0)));
   if (o.baca && o.baca.s >= 1 && o.baca.s <= 114 && o.baca.a >= 1) s.baca = { s: Number(o.baca.s), a: Math.min(SURAH[o.baca.s - 1][3], Number(o.baca.a)) };
   s.qf = Math.max(21, Math.min(51, Number(o.qf) || 30)); s.qt = o.qt !== false; s.ql = !!o.ql; s.qs = o.qs === 'utsmani' ? 'utsmani' : 'indopak'; s.qj = o.qj !== false; s.qn = o.qn !== false; s.qm = ['ayat', 'hal'].includes(o.qm) ? o.qm : ''; if (QORI.some(k => k[0] === o.qo)) s.qo = o.qo;
   for (const k of ['lf', 'af']) s[k] = Math.max(13, Math.min(26, Number(o[k]) || 16));
@@ -131,11 +131,12 @@ function waktu(d) {
   return cache[id] = o;
 }
 const geser = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const masa = p => p === 'subuh' ? 'pagi' : p === 'dzuhur' || p === 'ashar' ? 'siang' : 'malam';
+const masa = p => p === 'subuh' ? 'pagi' : p === 'dzuhur' ? 'siang' : p === 'ashar' ? 'sore' : 'malam';
 function sekarang() {
-  const n = new Date(), t = waktu(n), a = t?.subuh ?? new Date(n.getFullYear(), n.getMonth(), n.getDate(), 4, 30), b = t?.dzuhur ?? new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12), c = t?.maghrib ?? new Date(n.getFullYear(), n.getMonth(), n.getDate(), 18);
-  return n < a || n >= c ? 'malam' : n < b ? 'pagi' : 'siang';
+  const n = new Date(), t = waktu(n), j = (p, h, m) => t?.[p] ?? new Date(n.getFullYear(), n.getMonth(), n.getDate(), h, m);
+  return n < j('subuh', 4, 30) || n >= j('maghrib', 18, 0) ? 'malam' : n < j('dzuhur', 12, 0) ? 'pagi' : n < j('ashar', 15, 30) ? 'siang' : 'sore';
 }
+const sapaan = () => `Selamat ${temaNow === 'pagi' && new Date().getHours() >= 11 ? 'siang' : temaNow}${S.nama ? ', ' + esc(S.nama) : ''}`;
 function berikut() {
   const n = new Date();
   for (const d of [n, geser(n, 1)]) { const t = waktu(d); if (t) for (const [k] of P) if (t[k] > n) return { p: k, at: t[k] }; }
@@ -160,8 +161,8 @@ const svg = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d
 let tab = 'beranda', filter = 'semua', temaNow = '', htmlLama = '';
 function draw() {
   const w = sekarang(); document.documentElement.dataset.w = w;
-  if (W) $('meta[name=theme-color]').content = { pagi: '#DCE8DA', siang: '#0A2E24', malam: '#0B1230' }[w];
-  if (temaNow !== w) { temaNow = w; const c = { pagi: ['#DCE8DA', '#FFFDF7', true], siang: ['#0A2E24', '#0A2E24', false], malam: ['#0B1230', '#0B1230', false] }[w]; N?.bars(...c); }
+  if (W) $('meta[name=theme-color]').content = { pagi: '#DCE8DA', siang: '#0A2E24', sore: '#35141B', malam: '#0B1230' }[w];
+  if (temaNow !== w) { temaNow = w; const c = { pagi: ['#DCE8DA', '#FFFDF7', true], siang: ['#0A2E24', '#0A2E24', false], sore: ['#35141B', '#35141B', false], malam: ['#0B1230', '#0B1230', false] }[w]; N?.bars(...c); }
   $('#nav').innerHTML = Object.keys(ikon).map(k => `<button data-a="tab" data-v="${k}" ${k === tab ? 'aria-current="page"' : ''}>${svg(ikon[k])}${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
   const html = !ready ? `<main><h1>Qodho Sholat</h1><p>${gagal ? 'Catatan tidak bisa dimuat. Periksa internet, lalu buka lagi halaman ini.' : 'Memuat catatanmu…'}</p></main>` : ({ beranda, agenda: vAgenda, riwayat, statistik, lainnya })[tab]();
   if (html !== htmlLama) { $('#view').innerHTML = htmlLama = html; sorot(); pasangBuku(); }
@@ -174,7 +175,7 @@ function beranda() {
   const semuaQ = [...S.missed.filter(m => m.q).map(m => m.q), ...S.old.log.map(l => l.at)], akhir = semuaQ.length ? new Date(Math.max(...semuaQ)) : null;
   const n = new Date(), t = waktu(n), nx = berikut(), k = key(n), blm = belumDitandai();
   const lama = P.reduce((a, [p]) => a + (S.old.total[p] || 0), 0), sLama = P.reduce((a, [p]) => a + sisaLama(p), 0), beres = S.missed.filter(m => m.q).sort((a, b) => b.q - a.q).slice(0, 3);
-  return `<header id="hero">${ART[temaNow][0].replace('<svg', '<svg class="art"')}${gear}<div class="t"><p class="mut" style="font-weight:600">Belum diqodho</p><div class="num">${hari.length || sLama ? hari.length + ' hari' : 'Lunas'}</div>${akhir ? `<p class="mut">Terakhir mengqodho</p><p style="font-weight:600;font-size:15px">${tgl(akhir).replace(/^\S+ /, '')}, ${jam(akhir)}</p>` : `<p class="mut">${hari.length ? 'Belum ada qodho tercatat' : sLama ? 'Masih ada utang lama' : 'Alhamdulillah'}</p>`}</div></header><main>
+  return `<header id="hero">${ART[temaNow][0]}${gear}<div class="salam"><small>Assalamu'alaikum</small><b ${S.nama.length > 11 ? 'class="pjg"' : ''}>${sapaan()}</b></div><div class="t"><p class="mut" style="font-weight:600">Belum diqodho</p><div class="num">${hari.length || sLama ? hari.length + ' hari' : 'Lunas'}</div>${akhir ? `<p class="mut">Terakhir mengqodho</p><p style="font-weight:600;font-size:15px">${tgl(akhir).replace(/^\S+ /, '')}, ${jam(akhir)}</p>` : `<p class="mut">${hari.length ? 'Belum ada qodho tercatat' : sLama ? 'Masih ada utang lama' : 'Alhamdulillah'}</p>`}</div><div class="nasihat"><p>“Allah sudah menjamin rezekimu, tapi tidak menjamin ibadahmu. Maka, jangan sampai kamu mencari rezeki hingga tak sempat beribadah.”</p><small>Al-Habib Umar bin Hafidz</small></div></header><main>
 ${W && !TERPASANG ? '<button data-a="pasang">Pasang di HP ini</button>' : ''}${t ? `<section><div class="row"><div><h2>${tgl(n)}</h2><p class="mut">${tglH(n)}</p></div><button class="plain" data-a="set">${esc(S.loc.name)}</button></div>${agendaPada(n).length ? `<p>${esc(agendaPada(n).map(a => a.t).join(', '))}</p>` : ''}${nx ? `<p><b>${NAMA[nx.p]} ${jam(nx.at)}</b>, <span id="lagi">${lagi(nx.at - n)}</span></p>` : ''}<div class="five">${P.map(([p, nm]) => {
     const miss = S.missed.find(m => m.d === k && m.p === p), ok = S.done[k]?.[p];
     return `<button class="tile ${nx?.p === p && key(nx.at) === k ? 'next' : ''}" data-a="done" data-v="${p}" aria-pressed="${!!ok}" ${!t[p] || t[p] > n || miss ? 'disabled' : ''}>${nm}<b>${t[p] ? jam(t[p]) : '-'}</b><small>${miss ? (miss.q ? 'Diqodho' : 'Qodho') : ok ? '✓ Sudah' : t[p] && t[p] <= n ? 'Tandai' : '&nbsp;'}</small></button>`; }).join('')}</div></section>`
@@ -483,6 +484,7 @@ let suaraOn = false; const au = N ? null : new Audio('azan.mp3'); if (au) au.pre
 function lembarSet() {
   const iz = N ? JSON.parse(N.perms()) : null;
   buka(`<div class="in"><h2>Pengaturan</h2>
+<section><label for="nama"><b>Profil</b><span class="mut" style="display:block;margin:4px 0 8px">Nama untuk salam di Beranda, boleh dikosongkan</span><input id="nama" maxlength="30" autocomplete="off" placeholder="Nama panggilan" value="${esc(S.nama)}"></label></section>
 <section><b>Lokasi: ${S.loc ? esc(S.loc.name) : 'belum diatur'}</b><button class="main" data-a="gps">Deteksi lokasi otomatis</button>${S.auto ? '<p class="mut">Lokasi diperbarui otomatis setiap aplikasi dibuka</p>' : ''}<button data-a="kota">Pilih kota atau kecamatan</button><p class="mut">Jam mengikuti zona waktu ${N ? 'HP' : 'perangkat'} ini</p></section>
 <section><b>Azan</b>${P.map(([p, n]) => `<div class="row"><span>${n}</span>${segmen('mode-' + p, !S.on[p] ? 'x' : S.snd[p] ? 'a' : 'l', [['a', 'Suara'], ['l', 'Layar'], ['x', 'Mati']])}</div>`).join('')}<p class="mut">Layar: azan tampil penuh tanpa suara</p>
 <label for="vol"><span class="row"><span>Volume azan</span><span id="volt">${S.vol}%</span></span><input type="range" id="vol" min="0" max="100" step="5" style="--p:${S.vol}%" value="${S.vol}"></label>
@@ -646,6 +648,7 @@ dlg.addEventListener('submit', e => {
 dlg.addEventListener('input', e => { if (e.target.id === 'vol') { $('#volt').textContent = e.target.value + '%'; e.target.style.setProperty('--p', e.target.value + '%'); } if (e.target.id === 'l-semua') for (const [p] of P) $('#l-' + p).value = e.target.value; });
 document.addEventListener('change', async e => {
   const t = e.target;
+  if (t.id === 'nama') { S.nama = t.value.trim().slice(0, 30); save(); }
   if (t.id === 'vol') { S.vol = Number(t.value); save(); if (au) au.volume = (S.vol / 100) ** 2; }
   if (t.dataset.adj) { S.adj[t.dataset.adj] = Math.max(-30, Math.min(30, Math.round(Number(t.value) || 0))); save(); }
   if (t.id === 'penuh') dlg.querySelectorAll('[data-a=pilih]').forEach(b => b.setAttribute('aria-pressed', t.checked));

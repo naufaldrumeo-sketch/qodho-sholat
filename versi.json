@@ -1,12 +1,12 @@
 {
-  "kode": 16,
-  "nama": "1.15",
+  "kode": 17,
+  "nama": "1.16",
   "baru": [
-    "Pertanyaan Sudah sholat belum? muncul di notifikasi, bisa dijawab langsung",
-    "Tanggal sekarang lengkap dengan tahun",
-    "Ikon menu Lainnya yang baru",
-    "Tombol pindah halaman Al-Qur'an lebih rapi"
+    "Header baru dengan salam sesuai waktu dan nasihat Al-Habib Umar bin Hafidz",
+    "Tema sore dari Ashar sampai Maghrib, termasuk layar azannya",
+    "Nama untuk salam bisa diisi di Pengaturan",
+    "Penanda tab yang sedang dibuka"
   ],
-  "apk": "rilis/QodhoSholat-1.15.apk",
-  "sha256": "05d8a478299b0daced75194b489ce06514894054681f8e61044edf8b796e665f"
+  "apk": "rilis/QodhoSholat-1.16.apk",
+  "sha256": "84080e138b6480a416a9bb3bb4d92192d27abbbbce218c1832d06f1d96670695"
 }
