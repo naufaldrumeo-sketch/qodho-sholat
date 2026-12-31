@@ -1,10 +1,10 @@
 {
-  "kode": 52,
-  "nama": "1.51",
+  "kode": 53,
+  "nama": "1.52",
   "baru": [
-    "Pilihan alasan lebih ringkas, tanpa kotak-kotak",
-    "Alasan Sibuk (aktivitas lain) dan Lainnya"
+    "Alasan bisa berbeda untuk tiap sholat",
+    "Sholat dan alasannya jadi satu daftar di Catat dan Ubah"
   ],
-  "apk": "rilis/QodhoSholat-1.51.apk",
-  "sha256": "c30f004e99ba897050493f485b9455ec503f91b3b8c30dd92d0a99c37bf0b9d3"
+  "apk": "rilis/QodhoSholat-1.52.apk",
+  "sha256": "11c6a9df9090cf5003b4f4e046e98ccb30d892272f31898cd07c81e29fec70d9"
 }

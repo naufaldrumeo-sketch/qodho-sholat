@@ -1,8 +1,8 @@
 {
- "kode": 52,
- "nama": "1.51",
+ "kode": 53,
+ "nama": "1.52",
  "baru": [
-  "Pilihan alasan lebih ringkas, tanpa kotak-kotak",
-  "Alasan Sibuk (aktivitas lain) dan Lainnya"
+  "Alasan bisa berbeda untuk tiap sholat",
+  "Sholat dan alasannya jadi satu daftar di Catat dan Ubah"
  ]
 }
