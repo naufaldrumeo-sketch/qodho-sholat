@@ -1,7 +1,9 @@
 {
- "kode": 35,
- "nama": "1.34",
+ "kode": 36,
+ "nama": "1.35",
  "baru": [
-  "Nomor ayat ratusan sekarang pas di dalam lingkarannya"
+  "Pengingat 20 menit sebelum waktu sholat",
+  "Notifikasi saat waktu sholat masuk",
+  "Perbaikan: terakhir dibaca tidak hilang setelah aplikasi ditutup"
  ]
 }
