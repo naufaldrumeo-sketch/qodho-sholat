@@ -1,8 +1,7 @@
 {
- "kode": 53,
- "nama": "1.52",
+ "kode": 54,
+ "nama": "1.53",
  "baru": [
-  "Alasan bisa berbeda untuk tiap sholat",
-  "Sholat dan alasannya jadi satu daftar di Catat dan Ubah"
+  "Alasan sekarang tertulis di tiap sholat pada kartu hari di Beranda"
  ]
 }

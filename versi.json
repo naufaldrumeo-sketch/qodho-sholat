@@ -1,10 +1,9 @@
 {
-  "kode": 53,
-  "nama": "1.52",
+  "kode": 54,
+  "nama": "1.53",
   "baru": [
-    "Alasan bisa berbeda untuk tiap sholat",
-    "Sholat dan alasannya jadi satu daftar di Catat dan Ubah"
+    "Alasan sekarang tertulis di tiap sholat pada kartu hari di Beranda"
   ],
-  "apk": "rilis/QodhoSholat-1.52.apk",
-  "sha256": "11c6a9df9090cf5003b4f4e046e98ccb30d892272f31898cd07c81e29fec70d9"
+  "apk": "rilis/QodhoSholat-1.53.apk",
+  "sha256": "47f1c6e166babcb8f9e746e6745725333ff673430a5f5c81eed92c2b93d4b154"
 }
