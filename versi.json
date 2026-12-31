@@ -1,9 +1,9 @@
 {
-  "kode": 27,
-  "nama": "1.26",
+  "kode": 28,
+  "nama": "1.27",
   "baru": [
-    "Riwayat langsung membuka semua catatan"
+    "Tulisan Created by NaufalDrumeo with AI di menu Lainnya"
   ],
-  "apk": "rilis/QodhoSholat-1.26.apk",
-  "sha256": "6e0f0967ce42f948a8fcf5238d553dba37b33a089e56059249b645aa3ec8acb2"
+  "apk": "rilis/QodhoSholat-1.27.apk",
+  "sha256": "75211364ae241363594358740f17d233d076ef5b65e89ee86b56e4b4b09764d3"
 }
