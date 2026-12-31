@@ -1,11 +1,9 @@
 {
-  "kode": 25,
-  "nama": "1.24",
+  "kode": 26,
+  "nama": "1.25",
   "baru": [
-    "Riwayat sekarang satu tabel: satu baris per hari, lima bulatan sholat",
-    "Riwayat langsung membuka yang belum diqodho",
-    "Ketuk bulatan untuk satu sholat, ketuk tanggal untuk mengubah sehari"
+    "Riwayat langsung membuka yang sudah diqodho"
   ],
-  "apk": "rilis/QodhoSholat-1.24.apk",
-  "sha256": "6f774221164062b1a45a20e18dfa6d4a0b09c2643a5a80d2a769b38bf921509c"
+  "apk": "rilis/QodhoSholat-1.25.apk",
+  "sha256": "60e4a9a2d0ac1a334f55128789eab7705a3e210ba49b1be867d1bf5e96916c37"
 }

@@ -159,7 +159,7 @@ const sisaLama = p => Math.max(0, (S.old.total[p] || 0) - S.old.log.filter(l => 
 const ikon = { beranda: 'M4 21V12c0-4 5-5 8-9 3 4 8 5 8 9v9zM9.500 21v-5c0-1.500 1.500-2 2.500-3 1 1 2.500 1.500 2.500 3v5', agenda: 'M6 5h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2zM4 10h16M8 3v4M16 3v4', riwayat: 'M4 12a8 8 0 108-8 8 8 0 00-6.500 3.300M4 4v4h4M12 8v4l3 2', statistik: 'M4 20h16M7 16v-4M12 16V6M17 16v-7', lainnya: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z' };
 const svg = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const PENSIL = svg('M4 20l1-4.200L16.300 4.500a1.900 1.900 0 012.700 0l.5.5a1.900 1.900 0 010 2.700L8.200 19zM14.300 6.500l3.200 3.200');
-let tab = 'beranda', filter = 'belum', temaNow = '', htmlLama = '';
+let tab = 'beranda', filter = 'sudah', temaNow = '', htmlLama = '';
 function draw() {
   const w = sekarang(); document.documentElement.dataset.w = w;
   if (W) $('meta[name=theme-color]').content = { pagi: '#DCE8DA', siang: '#0A2E24', sore: '#35141B', malam: '#0B1230' }[w];

@@ -1,9 +1,7 @@
 {
- "kode": 25,
- "nama": "1.24",
+ "kode": 26,
+ "nama": "1.25",
  "baru": [
-  "Riwayat sekarang satu tabel: satu baris per hari, lima bulatan sholat",
-  "Riwayat langsung membuka yang belum diqodho",
-  "Ketuk bulatan untuk satu sholat, ketuk tanggal untuk mengubah sehari"
+  "Riwayat langsung membuka yang sudah diqodho"
  ]
 }
