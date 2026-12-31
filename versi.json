@@ -1,9 +1,9 @@
 {
-  "kode": 45,
-  "nama": "1.44",
+  "kode": 46,
+  "nama": "1.45",
   "baru": [
-    "Isian utang lama dipisah: Per hari dan Per sholat"
+    "Halaman doa ikut warna halaman bacaan: Terang, Gelap, atau Ikut tema"
   ],
-  "apk": "rilis/QodhoSholat-1.44.apk",
-  "sha256": "5fc80df040c5dab1b49591557f5d31babf5284a527249804f8550160910729b8"
+  "apk": "rilis/QodhoSholat-1.45.apk",
+  "sha256": "c72019c66c91197cd377da11669aea0b921d0ebca039a79d0499e1fd8a45467d"
 }
