@@ -1,9 +1,9 @@
 {
-  "kode": 48,
-  "nama": "1.47",
+  "kode": 49,
+  "nama": "1.48",
   "baru": [
-    "Niat qodho kembali mengikuti tema aplikasi"
+    "Keterangan pilihan azan lebih jelas dan mengikuti pilihanmu"
   ],
-  "apk": "rilis/QodhoSholat-1.47.apk",
-  "sha256": "936fac9a92cad1f2f1bfc9166d5dccd6ca7d0c9dca0b60808984941c8aa3cd3d"
+  "apk": "rilis/QodhoSholat-1.48.apk",
+  "sha256": "8b3b92a59a135c6196dd84e41cc7fba1c792138116694ec503eea1d60d4d1512"
 }
