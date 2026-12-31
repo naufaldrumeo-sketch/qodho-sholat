@@ -12,7 +12,7 @@ const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const tgl = d => `${HARI[d.getDay()]} ${d.getDate()} ${BLN[d.getMonth()]}`+ ' ' + d.getFullYear();
 const jam = d => pad(d.getHours()) + '.' + pad(d.getMinutes());
-const ALASAN = ['Ketiduran', 'Perjalanan', 'Sakit', 'Pekerjaan', 'Malas', 'Lupa'];
+const ALASAN = ['Ketiduran', 'Perjalanan', 'Sakit', 'Pekerjaan', 'Sibuk', 'Malas', 'Lupa'];
 const NIAT = {
   subuh: ['الصُّبْحِ رَكْعَتَيْنِ', "subhi rak'ataini", 'Subuh dua rakaat'],
   dzuhur: ['الظُّهْرِ أَرْبَعَ رَكَعَاتٍ', "dzuhri arba'a raka'atin", 'Dzuhur empat rakaat'],

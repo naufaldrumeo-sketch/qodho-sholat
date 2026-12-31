@@ -1,9 +1,9 @@
 {
-  "kode": 49,
-  "nama": "1.48",
+  "kode": 50,
+  "nama": "1.49",
   "baru": [
-    "Keterangan pilihan azan lebih jelas dan mengikuti pilihanmu"
+    "Alasan baru: Sibuk"
   ],
-  "apk": "rilis/QodhoSholat-1.48.apk",
-  "sha256": "8b3b92a59a135c6196dd84e41cc7fba1c792138116694ec503eea1d60d4d1512"
+  "apk": "rilis/QodhoSholat-1.49.apk",
+  "sha256": "6467d31c97e4258f2f5e7d76d936790cfa909dae8b3ab406a396908d19b64ed1"
 }
