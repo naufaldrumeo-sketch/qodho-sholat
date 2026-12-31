@@ -1,9 +1,9 @@
 {
-  "kode": 28,
-  "nama": "1.27",
+  "kode": 29,
+  "nama": "1.28",
   "baru": [
-    "Tulisan Created by NaufalDrumeo with AI di menu Lainnya"
+    "Statistik: tiap judul punya kartu sendiri dan lebih ringkas"
   ],
-  "apk": "rilis/QodhoSholat-1.27.apk",
-  "sha256": "75211364ae241363594358740f17d233d076ef5b65e89ee86b56e4b4b09764d3"
+  "apk": "rilis/QodhoSholat-1.28.apk",
+  "sha256": "3cdde0c66d01a2607187c75493c691da788967eb3856ce89994d02c5661bc660"
 }
