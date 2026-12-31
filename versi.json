@@ -1,9 +1,9 @@
 {
-  "kode": 34,
-  "nama": "1.33",
+  "kode": 35,
+  "nama": "1.34",
   "baru": [
-    "Icon aplikasi tanpa tulisan, supaya namanya tidak dobel"
+    "Nomor ayat ratusan sekarang pas di dalam lingkarannya"
   ],
-  "apk": "rilis/QodhoSholat-1.33.apk",
-  "sha256": "3d3897428afe3102b27b7fcebfbad910bebb6d295cc540a03d61269795c5b2cb"
+  "apk": "rilis/QodhoSholat-1.34.apk",
+  "sha256": "700a48f151ec35d5324fe5597a4bd6bfda463135c15674018829e57cfc855157"
 }
