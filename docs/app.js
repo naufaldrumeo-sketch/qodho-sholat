@@ -599,7 +599,19 @@ function lembarUbah(id) {
   buka(`<form id="fubah" data-id="${esc(id)}"><h2>${NAMA[m.p]}, ${tgl(day(m.d))}</h2><label for="ur">Alasan<input id="ur" maxlength="60" value="${esc(m.r)}"></label>${m.q ? pilihTgl('uq', 'Kapan diqodho', inputWaktu(new Date(m.q)), key(new Date())) : ''}<button class="main">Simpan</button>${m.q ? `<button type="button" data-a="belum" data-v="${esc(id)}">Tandai belum diqodho</button>` : `<button type="button" data-a="qodho" data-v="${esc(id)}">Sudah diqodho</button>`}<button type="button" data-a="hapus" data-v="${esc(id)}">Hapus catatan</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
 }
 function lembarLama() {
-  buka(`<form id="flama"><div><h2>Utang lama</h2><p class="mut">Perkiraan jumlah hari yang tertinggal untuk tiap waktu sholat, termasuk yang sudah kamu qodho di sini</p></div><label for="l-semua">Samakan semua (hari)<input type="number" inputmode="numeric" min="0" max="99999" id="l-semua"></label>${P.map(([p, n]) => `<label for="l-${p}">${n} (hari)<input type="number" inputmode="numeric" min="0" max="99999" id="l-${p}" value="${S.old.total[p] || 0}"></label>`).join('')}<button class="main">Simpan</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
+  const T = P.map(([p]) => S.old.total[p] || 0), sama = T.every(n => n === T[0]), ket = S.old.log.length ? '<p class="mut">Termasuk yang sudah kamu qodho di sini.</p>' : '';
+  buka(`<form id="flama" data-mode="${sama ? 'hari' : 'sholat'}"><h2>Utang lama</h2><div class="seg" role="group">${[['hari', 'Per hari'], ['sholat', 'Per sholat']].map(([k, t]) => `<button type="button" data-a="modelama" data-v="${k}" aria-pressed="${(k === 'hari') === sama}">${t}</button>`).join('')}</div>
+<div class="sb2" data-isi="hari" ${sama ? '' : 'hidden'}><p>Berapa hari penuh yang tertinggal?</p><div class="bsr"><button type="button" data-a="geserlama" data-v="-1" aria-label="Kurangi satu hari">−</button><input type="number" inputmode="numeric" min="0" max="99999" id="l-semua" placeholder="0" value="${sama && T[0] ? T[0] : ''}" aria-label="Jumlah hari"><button type="button" data-a="geserlama" data-v="1" aria-label="Tambah satu hari">+</button></div><p class="mut" id="l-ket"></p>${ket}</div>
+<div class="sb2" data-isi="sholat" ${sama ? 'hidden' : ''}><p>Berapa hari yang tertinggal di tiap sholat?</p><div class="gr5">${P.map(([p, n], k) => `<label for="l-${p}">${n}<input type="number" inputmode="numeric" min="0" max="99999" id="l-${p}" value="${T[k]}"></label>`).join('')}</div>${ket}</div>
+<button class="main">Simpan</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
+  ketLama();
+}
+const angkaLama = id => Math.min(99999, Math.max(0, Math.floor(Number($('#l-' + id).value) || 0)));
+/** Keterangan di tab Per hari, dan huruf yang mengecil kalau angkanya panjang. */
+function ketLama() {
+  const v = $('#l-semua').value, ada = P.filter(([p]) => S.old.total[p]), beda = v !== '' && ada.length && P.some(([p]) => (S.old.total[p] || 0) !== angkaLama('semua'));
+  $('#l-ket').textContent = (v === '' ? 'Subuh, Dzuhur, Ashar, Maghrib, dan Isya langsung terisi jumlah yang sama.' : `Subuh, Dzuhur, Ashar, Maghrib, dan Isya langsung terisi ${angkaLama('semua')} hari.`) + (beda ? ` Isian sebelumnya (${ada.map(([p, n]) => n + ' ' + S.old.total[p]).join(', ')}) akan diganti.` : '');
+  for (const [p] of P) { const e = $('#l-' + p); e.dataset.n = Math.min(5, e.value.length); }
 }
 let suaraOn = false; const au = N ? null : new Audio('azan.mp3'); if (au) au.preload = 'none';
 function lembarSet() {
@@ -701,6 +713,8 @@ const aksi = {
   tutuplembar: () => { const p = dlg.querySelector('[data-a=nantipasang],[data-a=nantiingat],[data-a=nanti]'); p ? aksi[p.dataset.a]() : tutup(); },
   pasang: lembarPasang, nantipasang: () => { ingat('pasang-nanti', Date.now()); tutup(); }, unduhapk: () => { location.href = 'https://raw.githubusercontent.com/naufaldrumeo-sketch/qodho-sholat/main/QodhoSholat.apk'; },
   pasangweb: async () => { const e = undangan; undangan = null; tutup(); await e.prompt(); }, salinlink: async () => { try { await navigator.clipboard.writeText(location.href.split('#')[0]); toast('Link disalin. Tempel di Safari.'); } catch { toast(location.href); } },
+  modelama: v => { const f = $('#flama'); f.dataset.mode = v; f.querySelectorAll('[data-a=modelama]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); f.querySelectorAll('[data-isi]').forEach(e => { e.hidden = e.dataset.isi !== v; }); ketLama(); },
+  geserlama: v => { $('#l-semua').value = Math.min(99999, Math.max(0, angkaLama('semua') + Number(v))); isiSama(); },
   ingatkan: lembarIngat, nantiingat: () => { ingat('ingat-nanti', Date.now()); tutup(); },
   mintanotif: async (v, b) => {
     if (await Notification.requestPermission() !== 'granted') return lembarIngat();
@@ -776,9 +790,13 @@ dlg.addEventListener('submit', e => {
   if (f.id === 'fqhari') { const v = $('#qh'), q = v.value === v.dataset.awal ? Date.now() : new Date(v.value).getTime(), x = S.missed.filter(m => m.d === f.dataset.d && !m.q); x.forEach(m => m.q = q); tutup(); save(); toast(`Alhamdulillah, ${x.length} qodho dicatat`); }
   if (f.id === 'fagenda') { const t = $('#at').value.trim(); if (!t) return; pilih = $('#ad').value; bln = new Date(day(pilih).getFullYear(), day(pilih).getMonth(), 1); S.agenda.push({ id: String(Date.now()), d: pilih, t }); tutup(); save(); }
   if (f.id === 'fubah') { const m = S.missed.find(x => x.id === f.dataset.id), q = $('#uq'); m.r = $('#ur').value.trim(); if (q && q.value !== q.dataset.awal) m.q = new Date(q.value).getTime(); tutup(); save(); }
-  if (f.id === 'flama') { for (const [p] of P) S.old.total[p] = Math.max(0, Math.floor(Number($('#l-' + p).value) || 0)); tutup(); save(); }
+  if (f.id === 'flama') {
+    const hari = f.dataset.mode === 'hari'; if (hari && $('#l-semua').value === '') return toast('Isi jumlah harinya dulu');
+    for (const [p] of P) S.old.total[p] = angkaLama(hari ? 'semua' : p); tutup(); save();
+  }
 });
-dlg.addEventListener('input', e => { if (e.target.id === 'vol') { $('#volt').textContent = e.target.value + '%'; e.target.style.setProperty('--p', e.target.value + '%'); } if (e.target.id === 'l-semua') for (const [p] of P) $('#l-' + p).value = e.target.value; });
+dlg.addEventListener('input', e => { if (e.target.id === 'vol') { $('#volt').textContent = e.target.value + '%'; e.target.style.setProperty('--p', e.target.value + '%'); } if (e.target.id === 'l-semua') isiSama(); else if (e.target.closest('#flama')) ketLama(); });
+const isiSama = () => { for (const [p] of P) $('#l-' + p).value = angkaLama('semua'); ketLama(); };
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'nama') { S.nama = t.value.trim().slice(0, 30); save(); }

@@ -1,9 +1,9 @@
 {
-  "kode": 44,
-  "nama": "1.43",
+  "kode": 45,
+  "nama": "1.44",
   "baru": [
-    "Halaman bacaan Al-Qur'an sekarang terang secara bawaan"
+    "Isian utang lama dipisah: Per hari dan Per sholat"
   ],
-  "apk": "rilis/QodhoSholat-1.43.apk",
-  "sha256": "b72b5b77eb3befdbb8980783708c567e0d5cc39ed5f053513cafac74d45e7f5b"
+  "apk": "rilis/QodhoSholat-1.44.apk",
+  "sha256": "5fc80df040c5dab1b49591557f5d31babf5284a527249804f8550160910729b8"
 }
