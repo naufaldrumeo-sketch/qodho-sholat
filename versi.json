@@ -1,11 +1,10 @@
 {
-  "kode": 30,
-  "nama": "1.29",
+  "kode": 31,
+  "nama": "1.30",
   "baru": [
-    "Al-Qur'an per halaman: garis tiap baris, layar lebih lega, geser untuk ganti halaman",
-    "Huruf IndoPak baru yang lebih tebal dan mudah dibaca",
-    "Perbaikan kata yang terpotong dan tanda iqlab di sejumlah ayat"
+    "Judul surah kaligrafi dengan bingkai hias",
+    "Terakhir dibaca tersimpan sendiri dan tampil di sampul Al-Qur'an"
   ],
-  "apk": "rilis/QodhoSholat-1.29.apk",
-  "sha256": "c5d9886da17b4d55dcb04d3b4b62eea62a4747f1ee776eff1b5e40a027e01e7d"
+  "apk": "rilis/QodhoSholat-1.30.apk",
+  "sha256": "f5ae80c1b53f822404c7fab6bd313512650ee50619d1cebd97e2571cf816dcd7"
 }

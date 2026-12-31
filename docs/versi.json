@@ -1,9 +1,8 @@
 {
- "kode": 30,
- "nama": "1.29",
+ "kode": 31,
+ "nama": "1.30",
  "baru": [
-  "Al-Qur'an per halaman: garis tiap baris, layar lebih lega, geser untuk ganti halaman",
-  "Huruf IndoPak baru yang lebih tebal dan mudah dibaca",
-  "Perbaikan kata yang terpotong dan tanda iqlab di sejumlah ayat"
+  "Judul surah kaligrafi dengan bingkai hias",
+  "Terakhir dibaca tersimpan sendiri dan tampil di sampul Al-Qur'an"
  ]
 }
