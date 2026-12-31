@@ -236,7 +236,7 @@ function riwayat() {
   const judul = (d, ket) => `${tgl(day(d)).replace(/ \d+$/, '')}<small>${d.slice(0, 4)}${ket ? ', ' + esc(ket) : ''}</small>`;
   const tabel = isi => `<div class="tbr"><div class="kp" aria-hidden="true"><span></span>${P.map(([, n]) => `<span>${n}</span>`).join('')}</div>${isi}</div>`;
   const a = Object.keys(hari).filter(d => hari[d].some(cocok)).sort().reverse().slice(0, 366).map(d => {
-    const x = hari[d], t = judul(d, [...new Set(x.filter(cocok).map(m => m.r).filter(Boolean))].join(', ').replace(SIBUK, 'Aktivitas lain'));
+    const x = hari[d], t = judul(d);
     return `<div>${x.some(m => !m.q) ? `<button class="hr" data-a="ubahhari" data-v="${d}" aria-label="Ubah ${tgl(day(d))}">${t}</button>` : `<b class="hr">${t}</b>`}${P.map(([p, n]) => {
       const m = x.find(y => y.p === p && cocok(y));
       return m ? `<button data-a="ubah" data-v="${esc(m.id)}" aria-label="${n} ${tgl(day(d))}, ${m.q ? 'sudah' : 'belum'} diqodho"><i class="${m.q ? 'ok' : ''}">${m.q ? cek : ''}</i></button>` : kosong; }).join('')}</div>`;
