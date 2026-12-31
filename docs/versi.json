@@ -1,7 +1,8 @@
 {
- "kode": 51,
- "nama": "1.50",
+ "kode": 52,
+ "nama": "1.51",
  "baru": [
-  "Pengingat waktu sholat hampir habis sekarang 15 menit sebelumnya"
+  "Pilihan alasan lebih ringkas, tanpa kotak-kotak",
+  "Alasan Sibuk (aktivitas lain) dan Lainnya"
  ]
 }

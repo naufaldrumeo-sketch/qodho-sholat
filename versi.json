@@ -1,9 +1,10 @@
 {
-  "kode": 51,
-  "nama": "1.50",
+  "kode": 52,
+  "nama": "1.51",
   "baru": [
-    "Pengingat waktu sholat hampir habis sekarang 15 menit sebelumnya"
+    "Pilihan alasan lebih ringkas, tanpa kotak-kotak",
+    "Alasan Sibuk (aktivitas lain) dan Lainnya"
   ],
-  "apk": "rilis/QodhoSholat-1.50.apk",
-  "sha256": "d86a5b7a671ee2a349b7cdaa56ecbf8c694f6da3026fcb78d84b98089c214660"
+  "apk": "rilis/QodhoSholat-1.51.apk",
+  "sha256": "c30f004e99ba897050493f485b9455ec503f91b3b8c30dd92d0a99c37bf0b9d3"
 }

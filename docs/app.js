@@ -12,7 +12,7 @@ const BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const tgl = d => `${HARI[d.getDay()]} ${d.getDate()} ${BLN[d.getMonth()]}`+ ' ' + d.getFullYear();
 const jam = d => pad(d.getHours()) + '.' + pad(d.getMinutes());
-const ALASAN = ['Ketiduran', 'Perjalanan', 'Sakit', 'Pekerjaan', 'Sibuk', 'Malas', 'Lupa'];
+const SIBUK = 'Sibuk (aktivitas lain)', ALASAN = ['Ketiduran', 'Perjalanan', 'Sakit', 'Pekerjaan', SIBUK, 'Malas', 'Lupa'];
 const NIAT = {
   subuh: ['الصُّبْحِ رَكْعَتَيْنِ', "subhi rak'ataini", 'Subuh dua rakaat'],
   dzuhur: ['الظُّهْرِ أَرْبَعَ رَكَعَاتٍ', "dzuhri arba'a raka'atin", 'Dzuhur empat rakaat'],
@@ -83,7 +83,7 @@ const rapikan = o => {
   if (Array.isArray(o.agenda)) s.agenda = o.agenda.filter(a => a && isDay(a.d) && a.t).map(a => ({ id: String(a.id || a.d + a.t), d: a.d, t: String(a.t).slice(0, 80) }));
   for (const [k] of P) { s.adj[k] = Math.max(-30, Math.min(30, Math.round(Number(o.adj?.[k]) || 0))); s.on[k] = o.on?.[k] !== false; s.snd[k] = o.snd?.[k] !== false; s.old.total[k] = num(o.old?.total?.[k]); }
   for (const k in o.done || {}) if (isDay(k)) { s.done[k] = {}; for (const [q] of P) if (o.done[k][q]) s.done[k][q] = 1; }
-  if (Array.isArray(o.missed)) s.missed = o.missed.filter(m => m && isDay(m.d) && p(m.p)).map(m => ({ id: String(m.id || m.d + m.p), d: m.d, p: m.p, r: String(m.r || ''), q: Number(m.q) || null }));
+  if (Array.isArray(o.missed)) s.missed = o.missed.filter(m => m && isDay(m.d) && p(m.p)).map(m => ({ id: String(m.id || m.d + m.p), d: m.d, p: m.p, r: m.r === 'Sibuk' ? SIBUK : String(m.r || ''), q: Number(m.q) || null }));
   if (Array.isArray(o.old?.log)) s.old.log = o.old.log.filter(m => m && p(m.p)).map(m => ({ p: m.p, at: Number(m.at) || Date.now() }));
   return s;
 };
@@ -236,7 +236,7 @@ function riwayat() {
   const judul = (d, ket) => `${tgl(day(d)).replace(/ \d+$/, '')}<small>${d.slice(0, 4)}${ket ? ', ' + esc(ket) : ''}</small>`;
   const tabel = isi => `<div class="tbr"><div class="kp" aria-hidden="true"><span></span>${P.map(([, n]) => `<span>${n}</span>`).join('')}</div>${isi}</div>`;
   const a = Object.keys(hari).filter(d => hari[d].some(cocok)).sort().reverse().slice(0, 366).map(d => {
-    const x = hari[d], t = judul(d, [...new Set(x.filter(cocok).map(m => m.r).filter(Boolean))].join(', '));
+    const x = hari[d], t = judul(d, [...new Set(x.filter(cocok).map(m => m.r).filter(Boolean))].join(', ').replace(SIBUK, 'Sibuk'));
     return `<div>${x.some(m => !m.q) ? `<button class="hr" data-a="ubahhari" data-v="${d}" aria-label="Ubah ${tgl(day(d))}">${t}</button>` : `<b class="hr">${t}</b>`}${P.map(([p, n]) => {
       const m = x.find(y => y.p === p && cocok(y));
       return m ? `<button data-a="ubah" data-v="${esc(m.id)}" aria-label="${n} ${tgl(day(d))}, ${m.q ? 'sudah' : 'belum'} diqodho"><i class="${m.q ? 'ok' : ''}">${m.q ? cek : ''}</i></button>` : kosong; }).join('')}</div>`;
@@ -578,8 +578,14 @@ function gambarTgl(t) {
   t.querySelector('.pop').innerHTML = `<div class="row"><button type="button" class="plain" data-a="gbln" data-v="-1" aria-label="Bulan sebelumnya">${svg('M15 5l-7 7 7 7')}</button><b style="text-align:center">${BULAN[b.getMonth()]} ${b.getFullYear()}<small>${h ? BH[h.m] + ' ' + h.y + ' H' : ''}</small></b><button type="button" class="plain" data-a="gbln" data-v="1" aria-label="Bulan berikutnya" ${maju ? '' : 'disabled'}>${svg('M9 5l7 7-7 7')}</button></div><div class="kal">${['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].map(x => `<span>${x}</span>`).join('')}${'<i></i>'.repeat(b.getDay())}${[...Array(jml)].map((_, n) => { const x = new Date(b.getFullYear(), b.getMonth(), n + 1), k = key(x); return `<button type="button" data-a="gtgl" data-v="${k}" aria-pressed="${k === d}" ${max && k > max ? 'disabled' : ''} aria-label="${tgl(x)}">${n + 1}<small>${hijri(x)?.d ?? ''}</small></button>`; }).join('')}</div>${j ? `<div class="jam">${setel('jam', 1, j.slice(0, 2))}<b class="ttk">.</b>${setel('menit', 5, j.slice(3))}</div><button type="button" data-a="bukatgl">Selesai</button>` : ''}`;
 }
 const segmen = (nama, nilai, o) => `<div class="seg" role="group">${o.map(([v, t]) => `<button type="button" data-a="${nama}" data-v="${v}" aria-pressed="${v === nilai}">${t}</button>`).join('')}</div>`;
+/** Pilihan alasan; "Lainnya" membuka kolom ketik. */
+function pilihAlasan(r, ket = '') {
+  const lain = !!r && !ALASAN.includes(r);
+  return `<div class="lab">Alasan<div class="als" role="group" aria-label="Alasan">${[...ALASAN.map(x => [x, x, x === r]), ['*', 'Lainnya', lain]].map(([v, t, y]) => `<button type="button" data-a="alasan" data-v="${v}" aria-pressed="${y}"><i></i>${t}</button>`).join('')}</div>${ket}<input id="cr" maxlength="60" autocomplete="off" placeholder="Tulis alasannya" aria-label="Alasan lainnya" value="${lain && r !== 'Lainnya' ? esc(r) : ''}" ${lain ? '' : 'hidden'}></div>`;
+}
+const ambilAlasan = f => { const v = f.querySelector('[data-a=alasan][aria-pressed=true]')?.dataset.v || ''; return v === '*' ? $('#cr').value.trim() || 'Lainnya' : v; };
 function lembarCatat(d, p) {
-  buka(`<form id="fcatat"><h2>Catat sholat tertinggal</h2>${pilihTgl('cd', 'Hari', d || key(new Date()), key(new Date()))}<div class="lab">Sholat<label class="check penuh" for="penuh">Satu hari penuh, 5 waktu<input type="checkbox" id="penuh"></label><div class="chips">${P.map(([k, n]) => `<button type="button" data-a="pilih" data-v="${k}" aria-pressed="${k === p}">${n}</button>`).join('')}</div></div><div class="lab">Alasan<div class="chips">${ALASAN.map(a => `<button type="button" data-a="alasan" data-v="${a}" aria-pressed="false">${a}</button>`).join('')}</div></div><label for="cr">Alasan lain (boleh kosong)<input id="cr" maxlength="60" autocomplete="off"></label><button class="main">Simpan</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
+  buka(`<form id="fcatat"><h2>Catat sholat tertinggal</h2>${pilihTgl('cd', 'Hari', d || key(new Date()), key(new Date()))}<div class="lab">Sholat<label class="check penuh" for="penuh">Satu hari penuh, 5 waktu<input type="checkbox" id="penuh"></label><div class="chips">${P.map(([k, n]) => `<button type="button" data-a="pilih" data-v="${k}" aria-pressed="${k === p}">${n}</button>`).join('')}</div></div>${pilihAlasan('')}<button class="main">Simpan</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
 }
 function lembarQodho(id) {
   const m = S.missed.find(x => x.id === id); if (!m) return;
@@ -591,12 +597,12 @@ function lembarQodhoHari(h) {
 }
 function lembarUbahHari(h) {
   const x = S.missed.filter(m => m.d === h), blm = x.filter(m => !m.q), sdh = x.filter(m => m.q), al = [...new Set(blm.map(m => m.r))], satu = al.length === 1 ? al[0] : '', pil = P.filter(([k]) => !sdh.some(m => m.p === k));
-  buka(`<form id="fuhari" data-d="${h}" data-r="${esc(satu)}"><h2>Ubah ${tgl(day(h))}</h2>${pilihTgl('cd', 'Hari', h, key(new Date()))}<div class="lab">Sholat yang tertinggal${sdh.length ? '' : `<label class="check penuh" for="penuh">Satu hari penuh, 5 waktu<input type="checkbox" id="penuh" ${blm.length === 5 ? 'checked' : ''}></label>`}<div class="chips">${pil.map(([k, n]) => `<button type="button" data-a="pilih" data-v="${k}" aria-pressed="${blm.some(m => m.p === k)}">${n}</button>`).join('')}</div>${sdh.length ? `<span class="mut">${sdh.map(m => NAMA[m.p]).join(', ')} sudah diqodho. Untuk mengubahnya, ketuk bulatannya di Riwayat.</span>` : ''}</div><div class="lab">Alasan<div class="chips">${ALASAN.map(a => `<button type="button" data-a="alasan" data-v="${a}" aria-pressed="${a === satu}">${a}</button>`).join('')}</div>${al.length > 1 ? '<span class="mut">Alasannya berbeda-beda. Pilih satu kalau mau disamakan.</span>' : ''}</div><label for="cr">Alasan lain (boleh kosong)<input id="cr" maxlength="60" autocomplete="off" value="${ALASAN.includes(satu) ? '' : esc(satu)}"></label><button class="main">Simpan perubahan</button><button type="button" data-a="hapushari" data-v="${h}">Hapus catatan hari ini</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
+  buka(`<form id="fuhari" data-d="${h}" data-r="${esc(satu)}"><h2>Ubah ${tgl(day(h))}</h2>${pilihTgl('cd', 'Hari', h, key(new Date()))}<div class="lab">Sholat yang tertinggal${sdh.length ? '' : `<label class="check penuh" for="penuh">Satu hari penuh, 5 waktu<input type="checkbox" id="penuh" ${blm.length === 5 ? 'checked' : ''}></label>`}<div class="chips">${pil.map(([k, n]) => `<button type="button" data-a="pilih" data-v="${k}" aria-pressed="${blm.some(m => m.p === k)}">${n}</button>`).join('')}</div>${sdh.length ? `<span class="mut">${sdh.map(m => NAMA[m.p]).join(', ')} sudah diqodho. Untuk mengubahnya, ketuk bulatannya di Riwayat.</span>` : ''}</div>${pilihAlasan(satu, al.length > 1 ? '<span class="mut">Alasannya berbeda-beda. Pilih satu kalau mau disamakan.</span>' : '')}<button class="main">Simpan perubahan</button><button type="button" data-a="hapushari" data-v="${h}">Hapus catatan hari ini</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
   $('[data-a=hapushari]').textContent = 'Hapus catatan ' + tgl(day(h));
 }
 function lembarUbah(id) {
   const m = S.missed.find(x => x.id === id); if (!m) return;
-  buka(`<form id="fubah" data-id="${esc(id)}"><h2>${NAMA[m.p]}, ${tgl(day(m.d))}</h2><label for="ur">Alasan<input id="ur" maxlength="60" value="${esc(m.r)}"></label>${m.q ? pilihTgl('uq', 'Kapan diqodho', inputWaktu(new Date(m.q)), key(new Date())) : ''}<button class="main">Simpan</button>${m.q ? `<button type="button" data-a="belum" data-v="${esc(id)}">Tandai belum diqodho</button>` : `<button type="button" data-a="qodho" data-v="${esc(id)}">Sudah diqodho</button>`}<button type="button" data-a="hapus" data-v="${esc(id)}">Hapus catatan</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
+  buka(`<form id="fubah" data-id="${esc(id)}"><h2>${NAMA[m.p]}, ${tgl(day(m.d))}</h2>${pilihAlasan(m.r)}${m.q ? pilihTgl('uq', 'Kapan diqodho', inputWaktu(new Date(m.q)), key(new Date())) : ''}<button class="main">Simpan</button>${m.q ? `<button type="button" data-a="belum" data-v="${esc(id)}">Tandai belum diqodho</button>` : `<button type="button" data-a="qodho" data-v="${esc(id)}">Sudah diqodho</button>`}<button type="button" data-a="hapus" data-v="${esc(id)}">Hapus catatan</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
 }
 function lembarLama() {
   const T = P.map(([p]) => S.old.total[p] || 0), sama = T.every(n => n === T[0]), ket = S.old.log.length ? '<p class="mut">Termasuk yang sudah kamu qodho di sini.</p>' : '';
@@ -740,7 +746,7 @@ const aksi = {
   hapusagenda: (id, e) => { if (!e.dataset.y) { e.dataset.y = 1; e.textContent = 'Yakin?'; return; } S.agenda = S.agenda.filter(a => a.id !== id); save(); },
   qodhohari: h => lembarQodhoHari(h), ubahhari: lembarUbahHari,
   hapushari: (h, e) => { if (!e.dataset.y) { e.dataset.y = 1; e.textContent = 'Ketuk sekali lagi untuk menghapus'; return; } S.missed = S.missed.filter(m => m.d !== h || m.q); tutup(); save(); toast('Catatan ' + tgl(day(h)) + ' dihapus'); },
-  alasan: (v, e) => { const a = e.getAttribute('aria-pressed') !== 'true'; dlg.querySelectorAll('[data-a=alasan]').forEach(b => b.setAttribute('aria-pressed', false)); e.setAttribute('aria-pressed', a); },
+  alasan: (v, e) => { const a = e.getAttribute('aria-pressed') !== 'true'; dlg.querySelectorAll('[data-a=alasan]').forEach(b => b.setAttribute('aria-pressed', false)); e.setAttribute('aria-pressed', a); const c = $('#cr'); c.hidden = !(a && v === '*'); if (!c.hidden) c.focus(); },
   qodho: lembarQodho, ubah: lembarUbah,
   belum: id => { S.missed.find(m => m.id === id).q = null; tutup(); save(); },
   hapus: (id, e) => { if (!e.dataset.y) { e.dataset.y = 1; e.textContent = 'Ketuk sekali lagi untuk menghapus'; return; } S.missed = S.missed.filter(m => m.id !== id); tutup(); save(); toast('Catatan dihapus'); },
@@ -771,7 +777,7 @@ dlg.addEventListener('submit', e => {
   if (e.target.id === 'fhal') { e.preventDefault(); const n = Number($('#nohal').value); if (!(n >= 1 && n <= 604)) return toast('Isi angka 1 sampai 604.'); tutup(); return bukaSub('hal:' + n); }
   e.preventDefault(); const f = e.target;
   if (f.id === 'fcatat') {
-    const d = $('#cd').value, ps = [...f.querySelectorAll('[data-a=pilih][aria-pressed=true]')].map(b => b.dataset.v), r = $('#cr').value.trim() || f.querySelector('[data-a=alasan][aria-pressed=true]')?.dataset.v || '';
+    const d = $('#cd').value, ps = [...f.querySelectorAll('[data-a=pilih][aria-pressed=true]')].map(b => b.dataset.v), r = ambilAlasan(f);
     if (!ps.length) return toast('Pilih dulu sholatnya.');
     const baru = ps.filter(p => !S.missed.some(m => m.d === d && m.p === p));
     baru.forEach(p => { S.missed.push({ id: d + '-' + p, d, p, r, q: null }); if (S.done[d]) delete S.done[d][p]; });
@@ -779,7 +785,7 @@ dlg.addEventListener('submit', e => {
   }
   if (f.id === 'fqodho') { const m = S.missed.find(x => x.id === f.dataset.id), v = $('#qw'); m.q = v.value === v.dataset.awal ? Date.now() : new Date(v.value).getTime(); tutup(); save(); toast(`Alhamdulillah, qodho ${NAMA[m.p]} dicatat`); }
   if (f.id === 'fuhari') {
-    const h = f.dataset.d, d = $('#cd').value, ps = [...f.querySelectorAll('[data-a=pilih][aria-pressed=true]')].map(b => b.dataset.v), r = $('#cr').value.trim() || f.querySelector('[data-a=alasan][aria-pressed=true]')?.dataset.v || '';
+    const h = f.dataset.d, d = $('#cd').value, ps = [...f.querySelectorAll('[data-a=pilih][aria-pressed=true]')].map(b => b.dataset.v), r = ambilAlasan(f);
     if (!ps.length) return toast('Pilih minimal satu sholat, atau hapus catatannya.');
     const lama = S.missed.filter(m => m.d === h && !m.q), sisa = S.missed.filter(m => m.d !== h || m.q), bentrok = ps.filter(p => sisa.some(m => m.d === d && m.p === p));
     if (bentrok.length) return toast(`${bentrok.map(p => NAMA[p]).join(', ')} di ${tgl(day(d))} sudah tercatat.`);
@@ -789,7 +795,7 @@ dlg.addEventListener('submit', e => {
   }
   if (f.id === 'fqhari') { const v = $('#qh'), q = v.value === v.dataset.awal ? Date.now() : new Date(v.value).getTime(), x = S.missed.filter(m => m.d === f.dataset.d && !m.q); x.forEach(m => m.q = q); tutup(); save(); toast(`Alhamdulillah, ${x.length} qodho dicatat`); }
   if (f.id === 'fagenda') { const t = $('#at').value.trim(); if (!t) return; pilih = $('#ad').value; bln = new Date(day(pilih).getFullYear(), day(pilih).getMonth(), 1); S.agenda.push({ id: String(Date.now()), d: pilih, t }); tutup(); save(); }
-  if (f.id === 'fubah') { const m = S.missed.find(x => x.id === f.dataset.id), q = $('#uq'); m.r = $('#ur').value.trim(); if (q && q.value !== q.dataset.awal) m.q = new Date(q.value).getTime(); tutup(); save(); }
+  if (f.id === 'fubah') { const m = S.missed.find(x => x.id === f.dataset.id), q = $('#uq'); m.r = ambilAlasan(f); if (q && q.value !== q.dataset.awal) m.q = new Date(q.value).getTime(); tutup(); save(); }
   if (f.id === 'flama') {
     const hari = f.dataset.mode === 'hari'; if (hari && $('#l-semua').value === '') return toast('Isi jumlah harinya dulu');
     for (const [p] of P) S.old.total[p] = angkaLama(hari ? 'semua' : p); tutup(); save();
