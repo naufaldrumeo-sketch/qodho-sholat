@@ -1,9 +1,10 @@
 {
-  "kode": 23,
-  "nama": "1.22",
+  "kode": 24,
+  "nama": "1.23",
   "baru": [
+    "Riwayat lebih ringkas, satu kartu untuk satu hari",
     "Pengaturan tidak lagi terbuka sendiri saat kembali ke aplikasi"
   ],
-  "apk": "rilis/QodhoSholat-1.22.apk",
-  "sha256": "df92f314d5219886ed503411fccde90ee93809a4001c099b0e0763b6a94326aa"
+  "apk": "rilis/QodhoSholat-1.23.apk",
+  "sha256": "6a24355f1c4d95e4fe4139a2c73bb40cabb3e3a3be742e6ae7a473476e862d83"
 }
