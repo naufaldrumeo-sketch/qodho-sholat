@@ -67,7 +67,7 @@ function agendaPada(d) {
 }
 
 // ---------- data ----------
-const kosong = () => ({ v: 1, since: Date.now(), loc: null, auto: false, adj: {}, on: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, snd: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, vol: 100, nama: '', ask: true, bar: true, siap: true, wkt: true, hbs: true, hadj: 0, baca: null, qf: 30, qt: true, ql: false, pen: [], riw: [], qs: 'indopak', qw: '', qj: true, qm: '', qn: true, qo: 'Alafasy_128kbps', lf: 16, af: 16, agenda: [], done: {}, missed: [], old: { total: {}, log: [] } });
+const kosong = () => ({ v: 1, since: Date.now(), loc: null, auto: false, adj: {}, on: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, snd: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, vol: 100, nama: '', ask: true, bar: true, siap: true, wkt: true, hbs: true, hadj: 0, baca: null, qf: 30, qt: true, ql: false, pen: [], riw: [], qs: 'indopak', qw: 'terang', qj: true, qm: '', qn: true, qo: 'Alafasy_128kbps', lf: 16, af: 16, agenda: [], done: {}, missed: [], old: { total: {}, log: [] } });
 const rapikan = o => {
   const s = kosong(); if (!o || typeof o !== 'object') return s;
   const p = k => k in NAMA, isDay = k => /^\d{4}-\d{2}-\d{2}$/.test(k), num = x => Math.max(0, Math.min(99999, Math.floor(Number(x) || 0)));
@@ -75,7 +75,7 @@ const rapikan = o => {
   if (o.loc && isFinite(o.loc.lat) && isFinite(o.loc.lng)) s.loc = { name: String(o.loc.name || 'Lokasi saya'), lat: Number(o.loc.lat), lng: Number(o.loc.lng) };
   s.nama = String(o.nama || '').trim().slice(0, 30); s.auto = !!o.auto; s.vol = o.vol == null ? 100 : Math.max(0, Math.min(100, Number(o.vol) || 0)); s.ask = o.ask !== false; s.bar = o.bar !== false; s.siap = o.siap !== false; s.wkt = o.wkt !== false; s.hbs = o.hbs !== false; if (o.bs === false) s.bs = false; s.hadj = Math.max(-2, Math.min(2, Math.round(Number(o.hadj) || 0)));
   if (o.baca && o.baca.s >= 1 && o.baca.s <= 114 && o.baca.a >= 1) s.baca = { s: Number(o.baca.s), a: Math.min(SURAH[o.baca.s - 1][3], Number(o.baca.a)) };
-  s.qf = Math.max(21, Math.min(51, Number(o.qf) || 30)); s.qt = o.qt !== false; s.ql = !!o.ql; s.qs = o.qs === 'utsmani' ? 'utsmani' : 'indopak'; s.qw = ['terang', 'gelap'].includes(o.qw) ? o.qw : ''; s.qj = o.qj !== false; s.qn = o.qn !== false; s.qm = ['ayat', 'hal'].includes(o.qm) ? o.qm : ''; if (QORI.some(k => k[0] === o.qo)) s.qo = o.qo;
+  s.qf = Math.max(21, Math.min(51, Number(o.qf) || 30)); s.qt = o.qt !== false; s.ql = !!o.ql; s.qs = o.qs === 'utsmani' ? 'utsmani' : 'indopak'; s.qw = ['gelap', 'ikut'].includes(o.qw) ? o.qw : 'terang'; s.qj = o.qj !== false; s.qn = o.qn !== false; s.qm = ['ayat', 'hal'].includes(o.qm) ? o.qm : ''; if (QORI.some(k => k[0] === o.qo)) s.qo = o.qo;
   for (const k of ['lf', 'af']) s[k] = Math.max(13, Math.min(26, Number(o[k]) || 16));
   const ay = t => t && t.s >= 1 && t.s <= 114 && t.a >= 1 && t.a <= SURAH[t.s - 1][3];
   if (ay(o.buka)) s.buka = { s: Number(o.buka.s), a: Number(o.buka.a) };
@@ -189,7 +189,7 @@ function pegas(b) {
 }
 function draw() {
   const w = sekarang(); document.documentElement.dataset.w = w;
-  const hal = tab === 'lainnya' && sub.startsWith('hal:'), kertas = tab === 'lainnya' && /^(hal|surah):/.test(sub) ? S.qw : '', c = kertas ? kertas === 'terang' ? ['#F4F4F2', hal ? '#FFFFFF' : '#F4F4F2', true] : ['#1B1E1C', hal ? '#121413' : '#1B1E1C', false] : { pagi: [hal ? '#2F6148' : '#DCE8DA', '#FFFDF7', true], siang: ['#0A2E24', '#0A2E24', false], sore: ['#35141B', '#35141B', false], malam: ['#0B1230', '#0B1230', false] }[w];
+  const hal = tab === 'lainnya' && sub.startsWith('hal:'), kertas = tab === 'lainnya' && /^(hal|surah):/.test(sub) && S.qw !== 'ikut' ? S.qw : '', c = kertas ? kertas === 'terang' ? ['#F4F4F2', hal ? '#FFFFFF' : '#F4F4F2', true] : ['#1B1E1C', hal ? '#121413' : '#1B1E1C', false] : { pagi: [hal ? '#2F6148' : '#DCE8DA', '#FFFDF7', true], siang: ['#0A2E24', '#0A2E24', false], sore: ['#35141B', '#35141B', false], malam: ['#0B1230', '#0B1230', false] }[w];
   document.body.classList.toggle('bacahal', hal); document.body.classList.toggle('bacaan', !!kertas); document.body.dataset.k = kertas;
   if (W) $('meta[name=theme-color]').content = c[0];
   temaNow = w; if (barNow !== c[0] + c[1]) { barNow = c[0] + c[1]; N?.bars(...c); }
@@ -368,7 +368,7 @@ function vAtur() {
   const cek = (k, t, d = '') => `<label class="check" for="${k}"><span>${t}${d ? `<small class="mut" style="display:block;font-weight:400">${d}</small>` : ''}</span><input type="checkbox" id="${k}" ${S[k] ? 'checked' : ''}></label>`;
   return naik('Pengaturan bacaan', 'x') .replace('data-a="ke" data-v="x"', 'data-a="mundur"') + `<main class="aturq" style="${ukuran()}">
 <section><h2>Cara membaca</h2>${segmen('qmode', S.qm, [['', 'Selalu tanya'], ['ayat', 'Per ayat'], ['hal', 'Per halaman']])}${cek('qn', 'Biarkan layar menyala', "Selama membaca Al-Qur'an")}</section>
-<section><h2>Warna halaman</h2>${segmen('qwarna', S.qw, [['terang', 'Terang'], ['gelap', 'Gelap'], ['', 'Ikut tema']])}<p class="mut">Hanya untuk halaman bacaan Al-Qur'an.</p></section>
+<section><h2>Warna halaman</h2>${segmen('qwarna', S.qw, [['terang', 'Terang'], ['gelap', 'Gelap'], ['ikut', 'Ikut tema']])}<p class="mut">Hanya untuk halaman bacaan Al-Qur'an.</p></section>
 <section><h2>Tulisan Arab</h2><p class="qr contoh ${S.qs}" lang="ar" style="font-size:var(--h)">${S.qs === 'indopak' ? (S.qj ? tajwidHtml('فَمَنۡ خَافَ مِنۡ مُّوۡصٍ جَنَفًا اَوۡ اِثۡمًا فَاَصۡلَحَ بَيۡنَهُمۡ') : 'فَمَنۡ خَافَ مِنۡ مُّوۡصٍ جَنَفًا اَوۡ اِثۡمًا فَاَصۡلَحَ بَيۡنَهُمۡ') : 'فَمَنۡ خَافَ مِن مُّوصٖ جَنَفًا أَوۡ إِثۡمٗا فَأَصۡلَحَ بَيۡنَهُمۡ'}</p>${segmen('qtulis', S.qs, [['indopak', 'IndoPak'], ['utsmani', 'Utsmani']])}${atur('qf', 'Ukuran huruf Arab', 3, 21, 51)}${S.qs === 'indopak' ? cek('qj', 'Tajwid berwarna') + (S.qj ? `<ul class="tj">${Object.entries(TJ).map(([k, t]) => `<li><u class="t-${k}">●</u> ${t}</li>`).join('')}</ul>` : '') : '<p class="mut">Tajwid berwarna tersedia untuk tulisan IndoPak.</p>'}</section>
 <section><h2>Latin</h2>${cek('ql', 'Tampilkan latin', 'Ejaan Inggris: sh dibaca sy, th dibaca ts atau dz')}${S.ql ? atur('lf', 'Ukuran latin', 1, 13, 26) : ''}</section>
 <section><h2>Terjemahan</h2>${cek('qt', 'Tampilkan arti', 'Kementerian Agama RI')}${S.qt ? atur('af', 'Ukuran arti', 1, 13, 26) : ''}<p class="mut">Latin dan arti tampil di mode per ayat.</p></section>

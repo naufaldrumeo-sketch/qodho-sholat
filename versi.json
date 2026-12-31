@@ -1,10 +1,9 @@
 {
-  "kode": 43,
-  "nama": "1.42",
+  "kode": 44,
+  "nama": "1.43",
   "baru": [
-    "iPhone: pengingat sholat muncul walau aplikasi tertutup",
-    "Aktifkan di Lainnya, Pengingat"
+    "Halaman bacaan Al-Qur'an sekarang terang secara bawaan"
   ],
-  "apk": "rilis/QodhoSholat-1.42.apk",
-  "sha256": "85a2b50aaceebbeee6ecde3f33a70d45422429478817add7a8cd4557c8cf3765"
+  "apk": "rilis/QodhoSholat-1.43.apk",
+  "sha256": "b72b5b77eb3befdbb8980783708c567e0d5cc39ed5f053513cafac74d45e7f5b"
 }
