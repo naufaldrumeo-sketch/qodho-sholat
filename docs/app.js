@@ -189,7 +189,7 @@ function pegas(b) {
 }
 function draw() {
   const w = sekarang(); document.documentElement.dataset.w = w;
-  const hal = tab === 'lainnya' && sub.startsWith('hal:'), kertas = tab === 'lainnya' && /^(hal|surah|doa):/.test(sub) && S.qw !== 'ikut' ? S.qw : '', atas = sub.startsWith('doa:'), c = kertas ? kertas === 'terang' ? [atas ? '#FFFFFF' : '#F4F4F2', hal ? '#FFFFFF' : '#F4F4F2', true] : [atas ? '#121413' : '#1B1E1C', hal ? '#121413' : '#1B1E1C', false] : { pagi: [hal ? '#2F6148' : '#DCE8DA', '#FFFDF7', true], siang: ['#0A2E24', '#0A2E24', false], sore: ['#35141B', '#35141B', false], malam: ['#0B1230', '#0B1230', false] }[w];
+  const hal = tab === 'lainnya' && sub.startsWith('hal:'), kertas = tab === 'lainnya' && /^((hal|surah|doa):|niat$)/.test(sub) && S.qw !== 'ikut' ? S.qw : '', atas = /^(doa|niat)/.test(sub), c = kertas ? kertas === 'terang' ? [atas ? '#FFFFFF' : '#F4F4F2', hal ? '#FFFFFF' : '#F4F4F2', true] : [atas ? '#121413' : '#1B1E1C', hal ? '#121413' : '#1B1E1C', false] : { pagi: [hal ? '#2F6148' : '#DCE8DA', '#FFFDF7', true], siang: ['#0A2E24', '#0A2E24', false], sore: ['#35141B', '#35141B', false], malam: ['#0B1230', '#0B1230', false] }[w];
   document.body.classList.toggle('bacahal', hal); document.body.classList.toggle('bacaan', !!kertas); document.body.dataset.k = kertas;
   if (W) $('meta[name=theme-color]').content = c[0];
   temaNow = w; if (barNow !== c[0] + c[1]) { barNow = c[0] + c[1]; N?.bars(...c); }
@@ -368,7 +368,7 @@ function vAtur() {
   const cek = (k, t, d = '') => `<label class="check" for="${k}"><span>${t}${d ? `<small class="mut" style="display:block;font-weight:400">${d}</small>` : ''}</span><input type="checkbox" id="${k}" ${S[k] ? 'checked' : ''}></label>`;
   return naik('Pengaturan bacaan', 'x') .replace('data-a="ke" data-v="x"', 'data-a="mundur"') + `<main class="aturq" style="${ukuran()}">
 <section><h2>Cara membaca</h2>${segmen('qmode', S.qm, [['', 'Selalu tanya'], ['ayat', 'Per ayat'], ['hal', 'Per halaman']])}${cek('qn', 'Biarkan layar menyala', "Selama membaca Al-Qur'an")}</section>
-<section><h2>Warna halaman</h2>${segmen('qwarna', S.qw, [['terang', 'Terang'], ['gelap', 'Gelap'], ['ikut', 'Ikut tema']])}<p class="mut">Untuk halaman bacaan Al-Qur'an dan doa.</p></section>
+<section><h2>Warna halaman</h2>${segmen('qwarna', S.qw, [['terang', 'Terang'], ['gelap', 'Gelap'], ['ikut', 'Ikut tema']])}<p class="mut">Untuk halaman bacaan Al-Qur'an, doa, dan niat qodho.</p></section>
 <section><h2>Tulisan Arab</h2><p class="qr contoh ${S.qs}" lang="ar" style="font-size:var(--h)">${S.qs === 'indopak' ? (S.qj ? tajwidHtml('فَمَنۡ خَافَ مِنۡ مُّوۡصٍ جَنَفًا اَوۡ اِثۡمًا فَاَصۡلَحَ بَيۡنَهُمۡ') : 'فَمَنۡ خَافَ مِنۡ مُّوۡصٍ جَنَفًا اَوۡ اِثۡمًا فَاَصۡلَحَ بَيۡنَهُمۡ') : 'فَمَنۡ خَافَ مِن مُّوصٖ جَنَفًا أَوۡ إِثۡمٗا فَأَصۡلَحَ بَيۡنَهُمۡ'}</p>${segmen('qtulis', S.qs, [['indopak', 'IndoPak'], ['utsmani', 'Utsmani']])}${atur('qf', 'Ukuran huruf Arab', 3, 21, 51)}${S.qs === 'indopak' ? cek('qj', 'Tajwid berwarna') + (S.qj ? `<ul class="tj">${Object.entries(TJ).map(([k, t]) => `<li><u class="t-${k}">●</u> ${t}</li>`).join('')}</ul>` : '') : '<p class="mut">Tajwid berwarna tersedia untuk tulisan IndoPak.</p>'}</section>
 <section><h2>Latin</h2>${cek('ql', 'Tampilkan latin', 'Ejaan Inggris: sh dibaca sy, th dibaca ts atau dz')}${S.ql ? atur('lf', 'Ukuran latin', 1, 13, 26) : ''}</section>
 <section><h2>Terjemahan</h2>${cek('qt', 'Tampilkan arti', 'Kementerian Agama RI')}${S.qt ? atur('af', 'Ukuran arti', 1, 13, 26) : ''}<p class="mut">Latin dan arti tampil di mode per ayat.</p></section>

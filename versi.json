@@ -1,9 +1,9 @@
 {
-  "kode": 46,
-  "nama": "1.45",
+  "kode": 47,
+  "nama": "1.46",
   "baru": [
-    "Halaman doa ikut warna halaman bacaan: Terang, Gelap, atau Ikut tema"
+    "Niat qodho ikut warna halaman bacaan"
   ],
-  "apk": "rilis/QodhoSholat-1.45.apk",
-  "sha256": "c72019c66c91197cd377da11669aea0b921d0ebca039a79d0499e1fd8a45467d"
+  "apk": "rilis/QodhoSholat-1.46.apk",
+  "sha256": "a5a949ba2a56b67ac2801c8dcef46aa8d4d904bb65da8d1881a37a61ab746ac3"
 }
