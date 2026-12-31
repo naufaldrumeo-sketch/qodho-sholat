@@ -585,7 +585,7 @@ function lembarSet() {
 <section><b>Azan</b>${P.map(([p, n]) => `<div class="row"><span>${n}</span>${segmen('mode-' + p, !S.on[p] ? 'x' : S.snd[p] ? 'a' : 'l', [['a', 'Suara'], ['l', 'Layar'], ['x', 'Mati']])}</div>`).join('')}<p class="mut">Layar: azan tampil penuh tanpa suara</p>
 <label for="vol"><span class="row"><span>Volume azan</span><span id="volt">${S.vol}%</span></span><input type="range" id="vol" min="0" max="100" step="5" style="--p:${S.vol}%" value="${S.vol}"></label>
 ${N ? `<p class="mut">Volume 100% mengikuti volume alarm HP. Saat azan tampil, tombol volume HP juga bisa dipakai.</p><p>Suara: <b>${esc(N.soundName() || 'Azan Irama Takbir')}</b></p><button data-a="uji">Coba azan 10 detik lagi</button><button data-a="suara">Pakai suara lain dari HP</button>${N.soundName() ? '<button data-a="bawaan">Pakai Azan Irama Takbir lagi</button>' : ''}` : `<button data-a="suaraweb">${suaraOn ? 'Suara aktif, ketuk untuk mematikan' : 'Aktifkan suara azan'}</button><button data-a="ujiweb">Coba azan sekarang</button>${IOS ? '<p class="mut">Di iPhone, volume mengikuti tombol volume di samping HP</p>' : ''}<p class="mut">Di versi web, azan hanya muncul selama halaman ini terbuka, dan suara perlu diaktifkan setiap kali halaman dibuka</p>`}</section>
-${N ? `<section><b>Izin supaya azan tampil penuh</b>${[['notif', 'Notifikasi'], ['full', 'Notifikasi layar penuh'], ['overlay', 'Tampil di atas aplikasi lain'], ['alarm', 'Alarm tepat waktu'], ['battery', 'Tanpa batasan baterai']].map(([k, n]) => `<div class="row"><span>${n}</span>${iz[k] ? '<b>✓ Aktif</b>' : `<button data-a="izin" data-v="${k}">Izinkan</button>`}</div>`).join('')}${iz.battery ? '' : '<p class="mut">Kalau yang terbuka halaman info aplikasi, pilih Baterai, lalu pilih Tidak dibatasi.</p>'}</section>` : ''}
+${N ? `<section><b>Izin supaya azan tampil penuh</b>${[['notif', 'Notifikasi'], ['full', 'Notifikasi layar penuh'], ['overlay', 'Tampil di atas aplikasi lain'], ['alarm', 'Alarm tepat waktu'], ['battery', 'Tanpa batasan baterai'], ['dnd', 'Azan saat Jangan ganggu']].map(([k, n]) => `<div class="row"><span>${n}</span>${iz[k] ? '<b>✓ Aktif</b>' : `<button data-a="izin" data-v="${k}">${k === 'dnd' ? 'Atur' : 'Izinkan'}</button>`}</div>`).join('')}${iz.dnd !== false ? '' : '<p class="mut">Jangan ganggu di HP-mu membisukan alarm, jadi azan tidak terdengar. Ketuk Atur, buka pengecualian suara, lalu nyalakan Alarm.</p>'}${iz.battery ? '' : '<p class="mut">Kalau yang terbuka halaman info aplikasi, pilih Baterai, lalu pilih Tidak dibatasi.</p>'}</section>` : ''}
 <section><b>Koreksi jadwal (menit)</b><p class="mut">Kalau berbeda dengan masjid di dekatmu</p><div class="five">${P.map(([p, n]) => `<label for="adj-${p}" style="font-size:13px">${n}<input style="padding:0 4px;text-align:center" type="number" min="-30" max="30" id="adj-${p}" data-adj="${p}" value="${S.adj[p] || 0}"></label>`).join('')}</div></section>
 <section><label class="check" for="ask">${N ? 'Tanya sholat yang belum ditandai, juga lewat notifikasi' : 'Tanya sholat yang belum ditandai'}<input type="checkbox" id="ask" ${S.ask ? 'checked' : ''}></label>${N ? `<label class="check" for="bar">Tampilkan sisa qodho di bar notifikasi<input type="checkbox" id="bar" ${S.bar ? 'checked' : ''}></label><label class="check" for="siap">Ingatkan 20 menit sebelum waktu sholat<input type="checkbox" id="siap" ${S.siap ? 'checked' : ''}></label><label class="check" for="wkt">Beri tahu saat waktu sholat masuk<input type="checkbox" id="wkt" ${S.wkt ? 'checked' : ''}></label><label class="check" for="hbs">Ingatkan 30 menit sebelum waktu sholat habis<input type="checkbox" id="hbs" ${S.hbs ? 'checked' : ''}></label>` : ''}</section>
 <section><b>Geser tanggal Hijriah (hari)</b>${segmen('hadj', String(S.hadj), [['-2', '−2'], ['-1', '−1'], ['0', '0'], ['1', '+1'], ['2', '+2']])}<p class="mut">Hari ini ${tglH(new Date())}</p></section>
@@ -628,9 +628,12 @@ function layarAzan(p, at) {
   clearInterval(ikut); ikuti(); ikut = setInterval(ikuti, 200);
 }
 function ikuti() {
-  const ms = posisi(), i = ms >= 0 ? LAFAZ.findLastIndex(l => l[0] * 1000 <= ms) : 6, [, ar, arti] = LAFAZ[i], tulis = ejaan(ar), [a, m] = $('#lafaz').children;
+  let ms = posisi(); const diam = ms === -1 || ms === -3, gagal = ms === -3;
+  // Tanpa suara, kalimat azan tetap berjalan mengikuti jam.
+  if (ms >= 0) azanNow.ms = ms, azanNow.t0 = 0; else if (diam) ms = Date.now() - (azanNow.t0 ||= Date.now() - (azanNow.ms || 0));
+  const i = ms >= 0 ? LAFAZ.findLastIndex(l => l[0] * 1000 <= ms) : 6, [, ar, arti] = LAFAZ[i], tulis = ejaan(ar), [a, m] = $('#lafaz').children;
   if (a.textContent !== tulis) { a.textContent = tulis; m.textContent = arti; }
-  const b = $('#senyap'), diam = ms === -1; if (b.disabled !== diam) { b.disabled = diam; b.textContent = diam ? 'Suara mati' : 'Matikan suara'; }
+  const b = $('#senyap'), tx = gagal ? 'Suara gagal, coba lagi' : diam ? 'Nyalakan suara' : 'Matikan suara'; if (b.textContent !== tx) { b.textContent = tx; b.dataset.v = diam ? 'nyala' : 'stop'; }
 }
 function tutupAzan(v) {
   const a = azanNow;
@@ -713,7 +716,7 @@ const aksi = {
     if (N) return N.exportFile(f, t);
     try { const d = await window.claude?.use?.('downloads'); if (d) { await d.save({ filename: f, data: t }); return; } if (window.claude) return toast('Unduhan tidak tersedia di sini.'); const fl = new File([t], f, { type: 'application/json' }); if (IOS && navigator.canShare?.({ files: [fl] })) { await navigator.share({ files: [fl] }).catch(e => { if (e.name !== 'AbortError') throw e; }); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t])); a.download = f; a.click(); } catch { toast('Cadangan belum tersimpan.'); }
   },
-  azan: tutupAzan
+  azan: v => v === 'nyala' ? N ? N.azan(v) : bunyikan(azanNow.p, true) : tutupAzan(v)
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const k = b.getBoundingClientRect(); ketuk = { x: k.left + k.width / 2, y: k.top + k.height / 2, t: Date.now(), balik: b.matches('.kembali') }; aksi[b.dataset.a](b.dataset.v, b); pegas(b); });
 // Dikosongkan saat ditutup, supaya reload dan onLocation tidak mengira lembarnya masih terbuka.

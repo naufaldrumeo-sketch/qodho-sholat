@@ -1,10 +1,9 @@
 {
- "kode": 40,
- "nama": "1.39",
+ "kode": 41,
+ "nama": "1.40",
  "baru": [
-  "Pembatas baru di Beranda",
-  "Pengingat 30 menit sebelum waktu sholat habis, kalau belum ditandai",
-  "Notifikasi terbaru sekarang paling atas",
-  "Tulisan latin dibuat miring"
+  "Teks azan tetap berjalan walau suaranya mati",
+  "Tombol Nyalakan suara di layar azan",
+  "Pengaturan baru: Azan saat Jangan ganggu"
  ]
 }

@@ -1,12 +1,11 @@
 {
-  "kode": 40,
-  "nama": "1.39",
+  "kode": 41,
+  "nama": "1.40",
   "baru": [
-    "Pembatas baru di Beranda",
-    "Pengingat 30 menit sebelum waktu sholat habis, kalau belum ditandai",
-    "Notifikasi terbaru sekarang paling atas",
-    "Tulisan latin dibuat miring"
+    "Teks azan tetap berjalan walau suaranya mati",
+    "Tombol Nyalakan suara di layar azan",
+    "Pengaturan baru: Azan saat Jangan ganggu"
   ],
-  "apk": "rilis/QodhoSholat-1.39.apk",
-  "sha256": "fb2d81557f2959d6dafbfff99cbdf6cc81906877f050f37e8c9cf71a241c6dec"
+  "apk": "rilis/QodhoSholat-1.40.apk",
+  "sha256": "71d79dc63f4cb84203b1b991fe6287ca38ec853bd0b35e6d742a389f030bf36f"
 }
