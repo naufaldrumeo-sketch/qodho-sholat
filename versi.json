@@ -1,9 +1,12 @@
 {
-  "kode": 39,
-  "nama": "1.38",
+  "kode": 40,
+  "nama": "1.39",
   "baru": [
-    "Latin dan arti untuk Doa Salamah dan Doa mohon kesehatan dan istiqomah"
+    "Pembatas baru di Beranda",
+    "Pengingat 30 menit sebelum waktu sholat habis, kalau belum ditandai",
+    "Notifikasi terbaru sekarang paling atas",
+    "Tulisan latin dibuat miring"
   ],
-  "apk": "rilis/QodhoSholat-1.38.apk",
-  "sha256": "4ce6cd5279caee954935a012ab912a1f7d203bc6bacbd8e825f7134e3df27876"
+  "apk": "rilis/QodhoSholat-1.39.apk",
+  "sha256": "fb2d81557f2959d6dafbfff99cbdf6cc81906877f050f37e8c9cf71a241c6dec"
 }

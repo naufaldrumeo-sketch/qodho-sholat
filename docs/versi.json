@@ -1,7 +1,10 @@
 {
- "kode": 39,
- "nama": "1.38",
+ "kode": 40,
+ "nama": "1.39",
  "baru": [
-  "Latin dan arti untuk Doa Salamah dan Doa mohon kesehatan dan istiqomah"
+  "Pembatas baru di Beranda",
+  "Pengingat 30 menit sebelum waktu sholat habis, kalau belum ditandai",
+  "Notifikasi terbaru sekarang paling atas",
+  "Tulisan latin dibuat miring"
  ]
 }
