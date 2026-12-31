@@ -1,10 +1,7 @@
 {
- "kode": 33,
- "nama": "1.32",
+ "kode": 34,
+ "nama": "1.33",
  "baru": [
-  "Icon aplikasi baru",
-  "Icon di setiap waktu sholat",
-  "Kaligrafi di sampul Al-Qur'an",
-  "Niat, doa, dan azan memakai huruf Al-Qur'an"
+  "Icon aplikasi tanpa tulisan, supaya namanya tidak dobel"
  ]
 }

@@ -1,12 +1,9 @@
 {
-  "kode": 33,
-  "nama": "1.32",
+  "kode": 34,
+  "nama": "1.33",
   "baru": [
-    "Icon aplikasi baru",
-    "Icon di setiap waktu sholat",
-    "Kaligrafi di sampul Al-Qur'an",
-    "Niat, doa, dan azan memakai huruf Al-Qur'an"
+    "Icon aplikasi tanpa tulisan, supaya namanya tidak dobel"
   ],
-  "apk": "rilis/QodhoSholat-1.32.apk",
-  "sha256": "59c7d35a332a76197f52bc384d3cb927104355e624d3bf0d47cb2af62e8507ec"
+  "apk": "rilis/QodhoSholat-1.33.apk",
+  "sha256": "3d3897428afe3102b27b7fcebfbad910bebb6d295cc540a03d61269795c5b2cb"
 }
