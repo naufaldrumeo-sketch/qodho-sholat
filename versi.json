@@ -1,10 +1,9 @@
 {
-  "kode": 38,
-  "nama": "1.37",
+  "kode": 39,
+  "nama": "1.38",
   "baru": [
-    "Dua doa dari Wirid Harian pindah ke Doa pilihan, hurufnya lebih jelas",
-    "Kata yang dibetulkan dari cetakan diberi garis titik halus"
+    "Latin dan arti untuk Doa Salamah dan Doa mohon kesehatan dan istiqomah"
   ],
-  "apk": "rilis/QodhoSholat-1.37.apk",
-  "sha256": "6279604bcae950abbdaf55e39de19879a0ee4c37a072b299693d01e4f58c6972"
+  "apk": "rilis/QodhoSholat-1.38.apk",
+  "sha256": "4ce6cd5279caee954935a012ab912a1f7d203bc6bacbd8e825f7134e3df27876"
 }
