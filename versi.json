@@ -1,9 +1,12 @@
 {
-  "kode": 32,
-  "nama": "1.31",
+  "kode": 33,
+  "nama": "1.32",
   "baru": [
-    "Bismillah kaligrafi panjang di awal setiap surah"
+    "Icon aplikasi baru",
+    "Icon di setiap waktu sholat",
+    "Kaligrafi di sampul Al-Qur'an",
+    "Niat, doa, dan azan memakai huruf Al-Qur'an"
   ],
-  "apk": "rilis/QodhoSholat-1.31.apk",
-  "sha256": "00dac9bc7cf3408b9f6a7f996f046c5e1438b68564e139838fa31e7ae33a0b14"
+  "apk": "rilis/QodhoSholat-1.32.apk",
+  "sha256": "59c7d35a332a76197f52bc384d3cb927104355e624d3bf0d47cb2af62e8507ec"
 }

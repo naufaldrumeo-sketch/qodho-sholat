@@ -1,7 +1,10 @@
 {
- "kode": 32,
- "nama": "1.31",
+ "kode": 33,
+ "nama": "1.32",
  "baru": [
-  "Bismillah kaligrafi panjang di awal setiap surah"
+  "Icon aplikasi baru",
+  "Icon di setiap waktu sholat",
+  "Kaligrafi di sampul Al-Qur'an",
+  "Niat, doa, dan azan memakai huruf Al-Qur'an"
  ]
 }
