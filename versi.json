@@ -1,9 +1,9 @@
 {
-  "kode": 54,
-  "nama": "1.53",
+  "kode": 55,
+  "nama": "1.54",
   "baru": [
-    "Alasan sekarang tertulis di tiap sholat pada kartu hari di Beranda"
+    "Riwayat: alasan Aktivitas lain, dan alasan lebih dari satu terbaca utuh"
   ],
-  "apk": "rilis/QodhoSholat-1.53.apk",
-  "sha256": "47f1c6e166babcb8f9e746e6745725333ff673430a5f5c81eed92c2b93d4b154"
+  "apk": "rilis/QodhoSholat-1.54.apk",
+  "sha256": "13e0f82749c1c53c02c046034fe36a1d58dcd64bf3de0603b11a37d48ff9d7ee"
 }
