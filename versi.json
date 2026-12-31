@@ -1,10 +1,9 @@
 {
-  "kode": 22,
-  "nama": "1.21",
+  "kode": 23,
+  "nama": "1.22",
   "baru": [
-    "Tombol Ubah sekarang ikon pensil",
-    "Ikon lokasi di samping nama kota"
+    "Pengaturan tidak lagi terbuka sendiri saat kembali ke aplikasi"
   ],
-  "apk": "rilis/QodhoSholat-1.21.apk",
-  "sha256": "30e008700e869312918e201dbf5af115640948486e380f6e840b48cf85e10391"
+  "apk": "rilis/QodhoSholat-1.22.apk",
+  "sha256": "df92f314d5219886ed503411fccde90ee93809a4001c099b0e0763b6a94326aa"
 }

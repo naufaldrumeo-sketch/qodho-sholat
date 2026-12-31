@@ -522,13 +522,13 @@ const daftarK = () => { const jr = k => S.loc ? Math.hypot(k.lat - S.loc.lat, k.
 function lembarKota() { cariK = ''; buka(`<div class="in kota"><div class="row"><h2>Pilih lokasi</h2><button class="plain" data-a="set">Kembali</button></div><input type="search" id="carik" placeholder="Cari kota atau kecamatan" aria-label="Cari kota atau kecamatan" autocomplete="off"><button class="main" data-a="gps">Deteksi lokasi otomatis</button><div id="daftark">${daftarK()}</div><p class="mut">Data tempat: GeoNames (CC BY 4.0)</p></div>`); }
 let calon = null;
 window.onImport = terima; window.pesan = toast;
-window.reload = () => { if (N) { muatNative(); if (dlg.querySelector('[data-a=izin],[data-a=uji]')) { const y = dlg.scrollTop; lembarSet(); dlg.scrollTop = y; } if (S.auto) N.requestLocation(); cekOtomatis(6e4); } };
+window.reload = () => { if (N) { muatNative(); if (dlg.open && dlg.querySelector('[data-a=izin],[data-a=uji]')) { const y = dlg.scrollTop; lembarSet(); dlg.scrollTop = y; } if (S.auto) N.requestLocation(); cekOtomatis(6e4); } };
 document.addEventListener('visibilitychange', () => { if (W && !document.hidden) cekOtomatis(6e4); });
-window.onSound = () => { if (dlg.open) lembarSet(); };
+window.onSound = () => { if (dlg.open && dlg.querySelector('[data-a=uji]')) lembarSet(); };
 window.onLocation = (lat, lng) => {
   if (lat == null) return toast('Lokasi tidak didapat. Nyalakan GPS dan izinkan lokasi, atau pilih kota.');
   const jauh = KOTA.map(k => ({ k, j: Math.hypot(k.lat - lat, (k.lng - lng) * Math.cos(lat * Math.PI / 180)) * 111 })).sort((a, b) => a.j - b.j), dekat = jauh.find(x => x.k.besar && x.j < 12) || jauh[0];
-  const nama = dekat.j < 12 ? dekat.k.name : dekat.j < 60 ? 'Sekitar ' + dekat.k.name : 'Lokasi saya', diam = S.auto && S.loc, form = dlg.querySelector('[data-a=gps]');
+  const nama = dekat.j < 12 ? dekat.k.name : dekat.j < 60 ? 'Sekitar ' + dekat.k.name : 'Lokasi saya', diam = S.auto && S.loc, form = dlg.open && dlg.querySelector('[data-a=gps]');
   if (diam && S.loc.name === nama && Math.abs(S.loc.lat - lat) < .01 && Math.abs(S.loc.lng - lng) < .01) { if (form) { lembarSet(); toast('Lokasi sudah sesuai: ' + nama); } return; }
   S.loc = { name: nama, lat, lng }; S.auto = true; save(); if (form) lembarSet(); if (!diam || form) toast('Lokasi diatur: ' + nama);
 };
@@ -633,7 +633,8 @@ const aksi = {
   azan: tutupAzan
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) aksi[b.dataset.a](b.dataset.v, b); });
-dlg.addEventListener('close', () => { if (!azanNow) draw(); });
+// Dikosongkan saat ditutup, supaya reload dan onLocation tidak mengira lembarnya masih terbuka.
+dlg.addEventListener('close', () => { if (!dlg.open) { if (dlg.contains(toast.e)) document.body.append(toast.e); dlg.innerHTML = ''; } if (!azanNow) draw(); });
 dlg.addEventListener('submit', e => {
   if (e.target.id === 'fhal') { e.preventDefault(); const n = Number($('#nohal').value); if (!(n >= 1 && n <= 604)) return toast('Isi angka 1 sampai 604.'); tutup(); return bukaSub('hal:' + n); }
   e.preventDefault(); const f = e.target;

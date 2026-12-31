@@ -1,8 +1,7 @@
 {
- "kode": 22,
- "nama": "1.21",
+ "kode": 23,
+ "nama": "1.22",
  "baru": [
-  "Tombol Ubah sekarang ikon pensil",
-  "Ikon lokasi di samping nama kota"
+  "Pengaturan tidak lagi terbuka sendiri saat kembali ke aplikasi"
  ]
 }
