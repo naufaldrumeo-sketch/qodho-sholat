@@ -1,9 +1,9 @@
 {
-  "kode": 26,
-  "nama": "1.25",
+  "kode": 27,
+  "nama": "1.26",
   "baru": [
-    "Riwayat langsung membuka yang sudah diqodho"
+    "Riwayat langsung membuka semua catatan"
   ],
-  "apk": "rilis/QodhoSholat-1.25.apk",
-  "sha256": "60e4a9a2d0ac1a334f55128789eab7705a3e210ba49b1be867d1bf5e96916c37"
+  "apk": "rilis/QodhoSholat-1.26.apk",
+  "sha256": "6e0f0967ce42f948a8fcf5238d553dba37b33a089e56059249b645aa3ec8acb2"
 }
