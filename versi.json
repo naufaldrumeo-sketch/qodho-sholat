@@ -1,11 +1,10 @@
 {
-  "kode": 37,
-  "nama": "1.36",
+  "kode": 38,
+  "nama": "1.37",
   "baru": [
-    "Gerak lebih halus: lembar, halaman, dan daftar muncul berurutan",
-    "Tombol terasa ditekan",
-    "Halaman tumbuh dari tombol yang kamu ketuk"
+    "Dua doa dari Wirid Harian pindah ke Doa pilihan, hurufnya lebih jelas",
+    "Kata yang dibetulkan dari cetakan diberi garis titik halus"
   ],
-  "apk": "rilis/QodhoSholat-1.36.apk",
-  "sha256": "80ed3fcb4ac42dce33b00d7c9f34d24fcb451b1dfaf6ed6ed38cae4adbab2ccb"
+  "apk": "rilis/QodhoSholat-1.37.apk",
+  "sha256": "6279604bcae950abbdaf55e39de19879a0ee4c37a072b299693d01e4f58c6972"
 }

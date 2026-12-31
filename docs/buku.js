@@ -1,6 +1,6 @@
 // Buku wirid: dibuka dari kiri ke kanan seperti kitab, lembarannya melipat mengikuti jari.
 let hb = 1, bk = null;
-const RAK3 = [6, 10, 90, 103, 111, 117, 139, 154, 168, 194, 187, 181, 205, 209, 210]; // urutan gambar rak di halaman 3
+const RAK3 = [6, 10, 90, 103, 111, 117, 139, 154, 168, 194, 187, 181, 205, 'doa:salamah', 'doa:sehat']; // urutan gambar rak di halaman 3
 function pasangBuku() {
   const e = document.getElementById('buku');
   if (!e) { bk = null; return; }
@@ -10,11 +10,11 @@ function buatBuku(e) {
   const q = s => e.querySelector(s), st = q('.lembar'), bawah = q('.bawah'), atas = q('.atas'), lipat = q('.lipat'), gB = q('.bawah img'), gA = q('.atas img'), gL = q('.lipat img'), sB = q('.bawah i'), sL = q('.lipat i');
   const kn = q('.kanan'), gK = q('.kanan img');
   let W = 0, H = 0, u = 0, dua = false, geser = [0, 0], sibuk = false, tarik = null, suara;
-  const ada = n => n > 0 && n < 213;
+  const ada = n => n > 0 && n < 211;
   const muat = (g, n) => { g.parentNode.style.visibility = ada(n) ? '' : 'hidden'; if (!ada(n)) { g.dataset.n = ''; g.removeAttribute('src'); return Promise.resolve(); } if (g.dataset.n !== String(n)) { g.dataset.n = n; g.src = BK.hw(n); } return Promise.race([g.decode().catch(() => { }), new Promise(r => setTimeout(r, 1500))]); };
   // Dua halaman: kanan 2s, kiri 2s+1 (sampul depan sendirian). Satu halaman: kiri saja.
-  const kiri = n => dua ? (n >> 1) * 2 + 1 : n, tengah = n => !dua ? 0 : kiri(n) === 1 ? W / 2 : kiri(n) > 212 ? -W / 2 : 0;
-  const tuju = arah => { if (!dua) return hb + arah; const s = (hb >> 1) + arah; if (s < 0 || s > 106) return 0; return s === 0 || BK.WIRID.some(w => w[1] === 2 * s + 1) ? 2 * s + 1 : 2 * s; };
+  const kiri = n => dua ? (n >> 1) * 2 + 1 : n, tengah = n => !dua ? 0 : kiri(n) === 1 ? W / 2 : kiri(n) > 210 ? -W / 2 : 0;
+  const tuju = arah => { if (!dua) return hb + arah; const s = (hb >> 1) + arah; if (s < 0 || s > 105) return 0; return s === 0 || BK.WIRID.some(w => w[1] === 2 * s + 1) ? 2 * s + 1 : 2 * s; };
   const info = () => {
     const w = BK.WIRID.find(([, a, b]) => hb >= a && hb <= b); q('.nama').textContent = w ? w[0] : 'Wirid Harian'; q('.ke').textContent = w ? `${hb - w[1] + 1} dari ${w[2] - w[1] + 1}` : '';
     q('[data-b=lanjut]').disabled = !ada(tuju(1)); q('[data-b=balik]').disabled = !ada(tuju(-1)); gA.alt = `Halaman ${kiri(hb)}`;
@@ -65,7 +65,7 @@ function buatBuku(e) {
   const DAFTAR = { 4: [.25, .0591, [1, 12, 51, 53, 56, 57, 58, 60, 62, 64, 65]], 5: [.232, .0594, [68, 70, 74, 75, 76, 78]] };
   function ketuk(v) {
     const k = st.getBoundingClientRect(), X = v.clientX - k.left - st.clientLeft, x = (X % W) / W, y = (v.clientY - k.top - st.clientTop) / H, n = dua && X > W ? kiri(hb) - 1 : kiri(hb), d = DAFTAR[n];
-    if (n === 3 && x > .12 && x < .88 && y > .09 && y < .94) return ke(RAK3[Math.min(4, Math.floor((y - .09) / .17)) * 3 + Math.min(2, Math.floor((x - .12) / .2534))]);
+    if (n === 3 && x > .12 && x < .88 && y > .09 && y < .94) { const t = RAK3[Math.min(4, Math.floor((y - .09) / .17)) * 3 + Math.min(2, Math.floor((x - .12) / .2534))]; return t > 0 ? ke(t) : BK.ke(t); }
     if (d && x > .08 && x < .92) { const b = d[2][Math.round((y - d[0]) / d[1])]; if (b) return ke(b + 9); }
     const z = X / (W * (dua ? 2 : 1)); if (z < .3) ke(tuju(1)); else if (z > .7) ke(tuju(-1));
   }
