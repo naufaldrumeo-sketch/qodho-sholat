@@ -163,15 +163,39 @@ const ikon = { beranda: 'M4 21V12c0-4 5-5 8-9 3 4 8 5 8 9v9zM9.500 21v-5c0-1.500
 const svg = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const PENSIL = svg('M4 20l1-4.200L16.300 4.500a1.900 1.900 0 012.700 0l.5.5a1.900 1.900 0 010 2.700L8.200 19zM14.300 6.500l3.200 3.200');
 let tab = 'beranda', filter = 'semua', temaNow = '', barNow = '', htmlLama = '';
+/* Gerak: ease-out, 250 ms, jeda 50 ms per item, tombol memegas, halaman tumbuh dari tombol yang diketuk. */
+const HALUS = 'cubic-bezier(.22,1,.36,1)', tenang = matchMedia('(prefers-reduced-motion:reduce)');
+let gerak = 'isi', ketuk = { t: 0 };
+const anim = (e, k, o) => { if (!tenang.matches) return e.animate?.(k, { duration: 250, easing: HALUS, fill: 'backwards', ...o }); };
+function berurutan() {
+  const luar = [...document.querySelectorAll('#view>main:last-of-type>*')].flatMap(e => e.matches('section:not(.card),.menu,.rak') ? [...e.children] : e.matches('.tbr') ? [...e.children] : [e]);
+  luar.filter(e => { const b = e.getBoundingClientRect(); return b.height && b.top < innerHeight; }).slice(0, 12).forEach((e, i) => anim(e, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { delay: i * 50 }));
+}
+function gerakkan() {
+  const g = gerak; gerak = ''; if (!g || sub === 'buku' && tab === 'lainnya') return;
+  if (g === 'isi') return berurutan();
+  const maju = Date.now() - ketuk.t < 600 && !ketuk.balik;
+  document.querySelectorAll('#view>:not(.bilah,#mur,style)').forEach(e => {
+    const b = e.getBoundingClientRect(); if (maju) e.style.transformOrigin = `${ketuk.x - b.left}px ${ketuk.y - b.top}px`;
+    anim(e, [maju ? { opacity: 0, transform: 'scale(.88)' } : { opacity: 0, transform: 'translateX(-18px)' }, { opacity: 1, transform: 'none' }]);
+  });
+}
+function pegas(b) {
+  if (b.closest('#buku')) return; const { a, v } = b.dataset;
+  if (!b.isConnected) b = [...document.querySelectorAll('button[data-a]')].find(e => e.dataset.a === a && e.dataset.v === v);
+  if (b?.tagName === 'BUTTON') anim(b, [{ scale: .96 }, { scale: 1.015, offset: .6 }, { scale: 1 }], { fill: 'none' });
+}
 function draw() {
   const w = sekarang(); document.documentElement.dataset.w = w;
   const hal = tab === 'lainnya' && sub.startsWith('hal:'), c = { pagi: [hal ? '#2F6148' : '#DCE8DA', '#FFFDF7', true], siang: ['#0A2E24', '#0A2E24', false], sore: ['#35141B', '#35141B', false], malam: ['#0B1230', '#0B1230', false] }[w];
   document.body.classList.toggle('bacahal', hal);
   if (W) $('meta[name=theme-color]').content = c[0];
   temaNow = w; if (barNow !== c[0] + c[1]) { barNow = c[0] + c[1]; N?.bars(...c); }
-  $('#nav').innerHTML = Object.keys(ikon).map(k => `<button data-a="tab" data-v="${k}" ${k === tab ? 'aria-current="page"' : ''}>${svg(ikon[k])}${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
+  if (!$('#nav').firstChild) $('#nav').innerHTML = Object.keys(ikon).map(k => `<button data-a="tab" data-v="${k}">${svg(ikon[k])}${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
+  for (const b of $('#nav').children) b.toggleAttribute('aria-current', b.dataset.v === tab), b.dataset.v === tab && b.setAttribute('aria-current', 'page');
   const html = !ready ? `<main><h1>Qodho Sholat</h1><p>${gagal ? 'Catatan tidak bisa dimuat. Periksa internet, lalu buka lagi halaman ini.' : 'Memuat catatanmu…'}</p></main>` : ({ beranda, agenda: vAgenda, riwayat, statistik, lainnya })[tab]();
   if (html !== htmlLama) { $('#view').innerHTML = htmlLama = html; sorot(); pasangBuku(); }
+  if (ready) gerakkan();
   jagaLayar(); catatRiwayat(); if (antre) setTimeout(tampilAntre, 400);
 }
 const gear = '<button id="gear" data-a="set" aria-label="Pengaturan">' + svg('M4 7h9M19 7h1M4 17h1M11 17h9M16 4.500v5M8 14.500v5') + '</button>';
@@ -395,7 +419,7 @@ window.QS = {}; window.QT = null;
 const muatJs = u => new Promise((ok, no) => { const e = document.createElement('script'); e.src = u; e.onload = ok; e.onerror = () => { e.remove(); no(); }; document.head.append(e); });
 async function bukaSub(v) {
   if (v.startsWith('buku:')) { hb = Number(v.slice(5)); v = 'buku'; }
-  const [h, n, a, b] = v.split(':'); if (h === 'atur' && sub !== 'atur') asal = sub; sub = h === 'surah' || h === 'hal' ? h + ':' + n : v; tab = 'lainnya'; draw(); scrollTo(0, 0);
+  const [h, n, a, b] = v.split(':'); if (h === 'atur' && sub !== 'atur') asal = sub; sub = h === 'surah' || h === 'hal' ? h + ':' + n : v; tab = 'lainnya'; scrollTo(0, 0); gerak = 'sub'; draw(); scrollTo(0, 0);
   if (h !== 'surah' && h !== 'hal') return; modeKini = h === 'hal' ? 'hal' : 'ayat';
   const perlu = (h === 'hal' ? isiHal(Number(n)).map(x => x[0]) : [Number(n)]).filter(x => !QS[x]);
   if (perlu.length) try { if (N) await Promise.all(perlu.map(x => muatJs('quran/' + x + '.js'))); else await muatJs('quran/semua.js'); } catch { return toast('Surah tidak bisa dimuat. Coba lagi.'); }
@@ -496,7 +520,16 @@ window.onProgress = (p, gagal, kode) => {
 const dlg = $('#dlg');
 const buka = h => { dlg.innerHTML = '<button type="button" class="silang" data-a="tutuplembar" aria-label="Tutup">' + svg('M6 6l12 12M18 6L6 18') + '</button>' + h; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; catatRiwayat(); };
 const tutup = () => dlg.close();
-const toast = t => { const e = toast.e ||= $('#toast'); (document.querySelector('dialog[open]') || document.body).append(e); e.textContent = t; e.hidden = false; clearTimeout(toast.x); toast.x = setTimeout(() => e.hidden = true, 3500); };
+/* Lembar yang ditutup turun halus lewat salinannya, jadi alur penutupan tetap seketika. */
+dlg.close = () => {
+  if (dlg.open && !tenang.matches && dlg.animate) {
+    const k = document.createElement('div'), s = dlg.cloneNode(true), y = dlg.scrollTop; k.className = 'bayang'; k.inert = true; k.append(s);
+    s.removeAttribute('id'); s.querySelectorAll('[id]').forEach(e => e.id === 'toast' ? e.remove() : e.id !== 'popbaru' && e.removeAttribute('id')); document.body.append(k); s.scrollTop = y;
+    anim(k, [{ background: '#000a' }, { background: '#0000' }], { duration: 200, fill: 'both' }); anim(s, [{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 200, easing: 'cubic-bezier(.4,0,1,1)', fill: 'both' }); setTimeout(() => k.remove(), 200);
+  }
+  HTMLDialogElement.prototype.close.call(dlg);
+};
+const toast = t => { const e = toast.e ||= $('#toast'); (dlg.open ? dlg : document.body).append(e); e.textContent = t; e.hidden = false; clearTimeout(toast.x); toast.x = setTimeout(() => e.hidden = true, 3500); };
 const inputWaktu = d => key(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
 // Pemilih tanggal dan jam buatan sendiri. Nilai disimpan di input tersembunyi: YYYY-MM-DD atau YYYY-MM-DDTHH:MM.
 const isiTgl = v => { const [d, j] = v.split('T'); return `<span>${tgl(day(d))}${j ? ', ' + j.replace(':', '.') : ''}<small>${tglH(day(d))}</small></span>${svg('M6 5h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2zM4 10h16M8 3v4M16 3v4')}`; };
@@ -619,7 +652,7 @@ const aksi = {
   qmode: v => { S.qm = v; save(); }, qtulis: v => { S.qs = v; save(); }, qori: v => { S.qo = v; save(); if (main) putar(main.s, main.a); }, ukur: v => { const [k, n] = v.split(':'), [a, b] = k === 'qf' ? [21, 51] : [13, 26]; S[k] = Math.max(a, Math.min(b, S[k] + Number(n))); save(); },
   dengar: v => { tutup(); putar(...v.split(':').map(Number)); }, mur: v => { if (v === 'x') stopMur(); else if (v === '0') mur.paused ? mur.play().catch(() => { }) : mur.pause(); else majuMur(Number(v)); },
   huruf: v => { S.qf = Math.max(21, Math.min(51, S.qf + Number(v))); save(); },
-  tabq: v => { tabQ = v; draw(); }, ayat: lembarAyat, lompat: lembarLompat, keayat: v => { tutup(); document.getElementById('ayat-' + v)?.scrollIntoView(); },
+  tabq: v => { if (tabQ !== v) gerak = 'isi'; tabQ = v; draw(); }, ayat: lembarAyat, lompat: lembarLompat, keayat: v => { tutup(); document.getElementById('ayat-' + v)?.scrollIntoView(); },
   penanda: v => { const [s, a] = v.split(':').map(Number), i = S.pen.findIndex(t => t.s === s && t.a === a); i < 0 ? S.pen.push({ s, a }) : S.pen.splice(i, 1); tutup(); save(); toast(i < 0 ? 'Penanda ditambahkan' : 'Penanda dihapus'); },
   salin: v => { const [s, a] = v.split(':').map(Number), q = QS[s][a - 1]; salin(`${q[0]}\n\n${q[1]}\n(QS. ${SURAH[s - 1][0]}: ${a})`); },
   tanda: v => { const [s, a] = v.split(':').map(Number); clearTimeout(bukaT); S.baca = { s, a }; S.buka = { s, a }; S.riw = [{ s, a, t: Date.now() }, ...S.riw.filter(t => t.s !== s || t.a !== a)].slice(0, 20); if (dlg.open) tutup(); save(); toast(`${SURAH[s - 1][0]} ayat ${a} ditandai`); },
@@ -635,7 +668,7 @@ const aksi = {
     try { if (IOS && navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); } ingat('ingat-beres', 1); toast('Pilih Kalender, lalu Tambah Semua'); } catch (e) { if (e.name !== 'AbortError') toast('Jadwal belum bisa dibuka di Kalender.'); }
   },
   nanti: () => { try { localStorage.setItem('nanti-' + baru.kode, Date.now()); } catch { } tutup(); },
-  tab: v => { tab = v; sub = ''; draw(); scrollTo(0, 0); }, filter: v => { filter = v; draw(); }, set: lembarSet, tutup, catat: () => lembarCatat(), lama: lembarLama,
+  tab: v => { if (tab !== v || sub) gerak = 'isi'; tab = v; sub = ''; scrollTo(0, 0); draw(); scrollTo(0, 0); }, filter: v => { if (filter !== v) gerak = 'isi'; filter = v; draw(); }, set: lembarSet, tutup, catat: () => lembarCatat(), lama: lembarLama,
   done: p => { const k = key(new Date()), o = S.done[k] ||= {}; o[p] ? delete o[p] : o[p] = 1; save(); },
   sudah: (p, e) => { tandai(e.dataset.d, p); save(); }, lewat: (p, e) => lembarCatat(e.dataset.d, p),
   semuasudah: () => { belumDitandai().forEach(b => tandai(b.d, b.p)); save(); },
@@ -670,7 +703,7 @@ const aksi = {
   },
   azan: tutupAzan
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) aksi[b.dataset.a](b.dataset.v, b); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const k = b.getBoundingClientRect(); ketuk = { x: k.left + k.width / 2, y: k.top + k.height / 2, t: Date.now(), balik: b.matches('.kembali') }; aksi[b.dataset.a](b.dataset.v, b); pegas(b); });
 // Dikosongkan saat ditutup, supaya reload dan onLocation tidak mengira lembarnya masih terbuka.
 dlg.addEventListener('close', () => { if (!dlg.open) { if (dlg.contains(toast.e)) document.body.append(toast.e); dlg.innerHTML = ''; } if (!azanNow) draw(); });
 dlg.addEventListener('submit', e => {

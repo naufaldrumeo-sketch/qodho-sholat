@@ -1,11 +1,11 @@
 {
-  "kode": 36,
-  "nama": "1.35",
+  "kode": 37,
+  "nama": "1.36",
   "baru": [
-    "Pengingat 20 menit sebelum waktu sholat",
-    "Notifikasi saat waktu sholat masuk",
-    "Perbaikan: terakhir dibaca tidak hilang setelah aplikasi ditutup"
+    "Gerak lebih halus: lembar, halaman, dan daftar muncul berurutan",
+    "Tombol terasa ditekan",
+    "Halaman tumbuh dari tombol yang kamu ketuk"
   ],
-  "apk": "rilis/QodhoSholat-1.35.apk",
-  "sha256": "84e64af402437c1e4d7d5035f2f53881744d402bdc5dcf83c12937d924ab0a81"
+  "apk": "rilis/QodhoSholat-1.36.apk",
+  "sha256": "80ed3fcb4ac42dce33b00d7c9f34d24fcb451b1dfaf6ed6ed38cae4adbab2ccb"
 }

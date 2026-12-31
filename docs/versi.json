@@ -1,9 +1,9 @@
 {
- "kode": 36,
- "nama": "1.35",
+ "kode": 37,
+ "nama": "1.36",
  "baru": [
-  "Pengingat 20 menit sebelum waktu sholat",
-  "Notifikasi saat waktu sholat masuk",
-  "Perbaikan: terakhir dibaca tidak hilang setelah aplikasi ditutup"
+  "Gerak lebih halus: lembar, halaman, dan daftar muncul berurutan",
+  "Tombol terasa ditekan",
+  "Halaman tumbuh dari tombol yang kamu ketuk"
  ]
 }

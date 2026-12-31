@@ -131,7 +131,7 @@ u{text-decoration:none}.t-g{color:var(--g)}.t-i{color:var(--i)}.t-q{color:var(--
 .langkah{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}.langkah li{display:flex;align-items:center;gap:14px}.langkah small{display:block;color:var(--mut);font-size:14px}.gb{width:48px;height:48px;flex:none;fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;border-radius:11px;background:var(--card);padding:6px}img.gb{padding:0}
 .penuh{background:var(--card);border-radius:12px;padding:0 14px;min-height:52px}
 .check{flex-direction:row;align-items:center;justify-content:space-between;min-height:44px;font-weight:500}
-.check input{appearance:none;-webkit-appearance:none;position:relative;width:48px;height:28px;min-height:0;border:1.5px solid var(--mut);border-radius:14px;padding:0;flex:none;background:none}.check input::after{content:'';position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:var(--mut);transition:left .15s}.check input:checked{background:var(--acc);border-color:var(--acc)}.check input:checked::after{left:23px;background:var(--on)}
+.check input{appearance:none;-webkit-appearance:none;position:relative;width:48px;height:28px;min-height:0;border:1.5px solid var(--mut);border-radius:14px;padding:0;flex:none;background:none}.check input::after{content:'';position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:var(--mut);transition:left .25s cubic-bezier(.22,1,.36,1),background .2s}.check input:checked{background:var(--acc);border-color:var(--acc)}.check input:checked::after{left:23px;background:var(--on)}
 .ar{font-family:noorehuda,'Scheherazade New',serif;font-size:29px;line-height:1.8;word-spacing:.14em;text-align:right;direction:rtl}
 #azan{position:fixed;inset:0;max-width:440px;margin:auto;container-type:inline-size;z-index:9;background:var(--deep);display:flex;flex-direction:column}
 #azan[hidden]{display:none}
@@ -160,7 +160,11 @@ input::placeholder{color:var(--mut);opacity:1}
 .menu .lebar{grid-column:1/-1;flex-direction:row;justify-content:flex-start;gap:18px;padding:0 20px;text-align:left}.menu .lebar svg{width:78px;height:78px}.menu .lebar b{font-size:18px}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:8;width:max-content;max-width:90vw}
 #toast[hidden]{display:none}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@keyframes naik{from{transform:translateY(100%)}}@keyframes redup{from{background:#0000}}@keyframes muncul{from{opacity:0;transform:translate(-50%,16px)}}
+dialog[open]{animation:naik .28s cubic-bezier(.22,1,.36,1)}dialog[open]::backdrop{animation:redup .25s ease-out}#toast{animation:muncul .25s cubic-bezier(.22,1,.36,1)}
+.bayang{position:fixed;inset:0;z-index:7;pointer-events:none}.bayang dialog{position:fixed;inset:auto 0 0;animation:none}
+button{transition:scale .25s cubic-bezier(.22,1,.36,1)}button:active:not(:disabled){scale:.96;transition-duration:.08s}#buku button:active{scale:none}
+@media(prefers-reduced-motion:reduce){*,::backdrop{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -169,6 +173,6 @@ input::placeholder{color:var(--mut);opacity:1}
 <dialog id="dlg"></dialog>
 <div id="azan" hidden></div>
 <div id="toast" role="status" hidden></div>
-<script>window.VERSI_WEB={"kode": 36, "nama": "1.35"}</script><script src="art.js"></script><script src="hijri-data.js"></script><script src="kota.js"></script><script src="quran/daftar.js"></script><script src="tajwid.js"></script><script src="calc.js"></script><script src="buku.js"></script><script src="app.js"></script>
+<script>window.VERSI_WEB={"kode": 37, "nama": "1.36"}</script><script src="art.js"></script><script src="hijri-data.js"></script><script src="kota.js"></script><script src="quran/daftar.js"></script><script src="tajwid.js"></script><script src="calc.js"></script><script src="buku.js"></script><script src="app.js"></script>
 </body>
 </html>
