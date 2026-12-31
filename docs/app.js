@@ -92,6 +92,7 @@ function save() {
   const batas = key(new Date(Date.now() - 12 * 864e5));
   for (const k in S.done) if (k < batas) delete S.done[k];
   const j = JSON.stringify(S);
+  sinkronPush();
   if (N) N.save(j);
   else if (doc) saving = saving.then(() => doc.set(JSON.parse(j))).catch(() => toast('Belum tersimpan. Periksa internet, lalu coba lagi.'));
   else try { localStorage.setItem('qodho', j); } catch { toast('Browser ini tidak bisa menyimpan catatan.'); }
@@ -468,11 +469,34 @@ ${IOS ? (DALAM ? '<p>Kamu membuka ini dari dalam aplikasi lain. Buka dulu di <b>
 <button class="plain" data-a="nantipasang">Nanti saja</button></div>`);
 }
 const izinNotif = () => 'Notification' in window ? Notification.permission : 'tidak';
+/* Notifikasi yang tetap muncul saat aplikasi ditutup (versi web/iPhone). Pengirimnya server/Kode.gs, ketiga nilai ini memang publik. */
+const PUSH = { url: 'https://script.google.com/macros/s/AKfycbwnYbsJYM_khGiQQTX960qGwcnwD4HnFzL48A5d1wQ69l0qsDFANZMhLfj6n_X3D0YrjA/exec', vapid: 'BJYsilmI_QCKC1H6ZPXKU0Rs404z5YjyVhu_KuDd2sBvlxSnYH6qQQ3WNDCfYY7McVRjAGWAQmQrleKU_TLOV8M',
+  fb: { apiKey: 'AIzaSyABmAvY_pvehOGxxyNLprI--vl7NAsw63U', projectId: 'qodho-sholat', messagingSenderId: '567088624360', appId: '1:567088624360:web:71473d3ef4b9a330da8f5d' } };
+const pushBisa = () => !!W && 'PushManager' in window && 'serviceWorker' in navigator && 'Notification' in window;
+const pushAktif = () => { if (!pushBisa() || izinNotif() !== 'granted') return null; try { return JSON.parse(ingat('push')); } catch { return null; } };
+const bulat = x => Math.round(x * 100) / 100; // sekitar 1 km, cukup untuk jadwal
+function isiPush() {
+  const sudah = {}; for (const d of [key(geser(new Date(), -1)), key(new Date())]) sudah[d] = P.map(([p]) => p).filter(p => S.done[d]?.[p] || S.missed.some(m => m.d === d && m.p === p));
+  return { lat: bulat(S.loc.lat), lng: bulat(S.loc.lng), tz: -new Date().getTimezoneOffset(), adj: S.adj, sudah, siap: S.siap, wkt: S.wkt, hbs: S.hbs };
+}
+const kirimPush = async (aksi, token, isi) => { const j = await (await fetch(PUSH.url, { method: 'POST', body: JSON.stringify({ aksi, token, ...isi }), keepalive: true })).json(); if (!j.ok) throw new Error(j.salah || 'server'); };
+async function tokenPush() {
+  if (!window.firebase) { await muatJs('firebase/firebase-app-compat.js'); await muatJs('firebase/firebase-messaging-compat.js'); }
+  if (!firebase.apps.length) firebase.initializeApp(PUSH.fb);
+  return firebase.messaging().getToken({ vapidKey: PUSH.vapid, serviceWorkerRegistration: await navigator.serviceWorker.ready });
+}
+async function daftarPush(aksi) { const token = await tokenPush(), isi = isiPush(); await kirimPush(aksi, token, isi); ingat('push', JSON.stringify({ token, isi: JSON.stringify(isi), at: Date.now() })); }
+let pushT = 0;
+/** Memberi tahu server kalau lokasi, setelan, atau tanda sholat berubah; paling lama sehari sekali tokennya diperbarui. */
+function sinkronPush() {
+  const p = pushAktif(); if (!p || !S.loc) return; clearTimeout(pushT);
+  if (p.isi !== JSON.stringify(isiPush()) || Date.now() - p.at > 864e5) pushT = setTimeout(() => daftarPush('daftar').catch(e => console.warn('push', e)), 800);
+}
 function lembarIngat() {
-  const z = izinNotif();
+  const z = izinNotif(), p = pushAktif(), bisa = pushBisa() && !(IOS && !TERPASANG);
   buka(`<div class="in" id="popingat"><h2>Aktifkan pengingat sholat</h2>${S.loc ? '' : '<p>Atur lokasi dulu supaya jamnya tepat.</p><button class="main" data-a="set">Atur lokasi</button>'}
-<section><b>Lewat Kalender</b><p class="mut">Pengingat muncul tepat waktu walau aplikasi tertutup dan HP terkunci. Berlaku 60 hari, lalu bisa ditambah lagi.</p><button ${S.loc ? 'class="main"' : 'disabled'} data-a="kalender">Tambahkan jadwal ke Kalender</button></section>
-<section><b>Lewat notifikasi</b><p class="mut">${z === 'denied' ? 'Izin notifikasi ditolak. Nyalakan lewat Pengaturan HP, Notifikasi, Qodho Sholat.' : z === 'tidak' ? 'Pasang dulu ke layar utama, lalu buka dari ikonnya.' : 'Hanya muncul selama aplikasi ini masih terbuka.'}</p>${z === 'granted' ? '<b>✓ Diizinkan</b>' : z === 'default' ? '<button data-a="mintanotif">Izinkan notifikasi</button>' : ''}</section><button class="plain" data-a="nantiingat">Tutup</button></div>`);
+<section><b>Lewat notifikasi</b><p class="mut">${z === 'denied' ? 'Izin notifikasi ditolak. Nyalakan lewat Pengaturan HP, Notifikasi, Qodho Sholat.' : !bisa ? IOS && !TERPASANG ? 'Pasang dulu ke layar utama, lalu buka dari ikonnya.' : 'Browser ini belum mendukung. Pakai Kalender di bawah.' : 'Muncul 20 menit sebelum waktu sholat, saat waktunya masuk, dan saat hampir habis, walau aplikasi tertutup.'}</p>${!bisa || z === 'denied' ? '' : p ? '<b>✓ Aktif</b><div class="chips"><button data-a="ujipush">Kirim percobaan</button><button data-a="matipush">Matikan</button></div>' : `<button ${S.loc ? 'class="main"' : 'disabled'} data-a="mintanotif">Aktifkan notifikasi</button><p class="mut">Perkiraan lokasi dan tanda sudah sholat dikirim ke server pengingat supaya jamnya tepat. Catatan qodho dan alasannya tidak ikut dikirim.</p>`}</section>
+<section><b>Lewat Kalender</b><p class="mut">Cadangan kalau notifikasi tidak bisa dipakai. Berlaku 60 hari, lalu bisa ditambah lagi.</p><button ${S.loc ? bisa && z !== 'denied' ? '' : 'class="main"' : 'disabled'} data-a="kalender">Tambahkan jadwal ke Kalender</button></section><button class="plain" data-a="nantiingat">Tutup</button></div>`);
 }
 function kalenderSholat(hari = 60) {
   const u = d => d.toISOString().replace(/[-:]|\.\d{3}/g, ''), k = u(new Date()), o = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Qodho Sholat//ID', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Jadwal Sholat'];
@@ -588,7 +612,7 @@ function lembarSet() {
 ${N ? `<p class="mut">Volume 100% mengikuti volume alarm HP. Saat azan tampil, tombol volume HP juga bisa dipakai.</p><p>Suara: <b>${esc(N.soundName() || 'Azan Irama Takbir')}</b></p><button data-a="uji">Coba azan 10 detik lagi</button><button data-a="suara">Pakai suara lain dari HP</button>${N.soundName() ? '<button data-a="bawaan">Pakai Azan Irama Takbir lagi</button>' : ''}` : `<button data-a="suaraweb">${suaraOn ? 'Suara aktif, ketuk untuk mematikan' : 'Aktifkan suara azan'}</button><button data-a="ujiweb">Coba azan sekarang</button>${IOS ? '<p class="mut">Di iPhone, volume mengikuti tombol volume di samping HP</p>' : ''}<p class="mut">Di versi web, azan hanya muncul selama halaman ini terbuka, dan suara perlu diaktifkan setiap kali halaman dibuka</p>`}</section>
 ${N ? `<section><b>Izin supaya azan tampil penuh</b>${[['notif', 'Notifikasi'], ['full', 'Notifikasi layar penuh'], ['overlay', 'Tampil di atas aplikasi lain'], ['alarm', 'Alarm tepat waktu'], ['battery', 'Tanpa batasan baterai'], ['dnd', 'Azan saat Jangan ganggu']].map(([k, n]) => `<div class="row"><span>${n}</span>${iz[k] ? '<b>✓ Aktif</b>' : `<button data-a="izin" data-v="${k}">${k === 'dnd' ? 'Atur' : 'Izinkan'}</button>`}</div>`).join('')}${iz.dnd !== false ? '' : '<p class="mut">Jangan ganggu di HP-mu membisukan alarm, jadi azan tidak terdengar. Ketuk Atur, buka pengecualian suara, lalu nyalakan Alarm.</p>'}${iz.battery ? '' : '<p class="mut">Kalau yang terbuka halaman info aplikasi, pilih Baterai, lalu pilih Tidak dibatasi.</p>'}</section>` : ''}
 <section><b>Koreksi jadwal (menit)</b><p class="mut">Kalau berbeda dengan masjid di dekatmu</p><div class="five">${P.map(([p, n]) => `<label for="adj-${p}" style="font-size:13px">${n}<input style="padding:0 4px;text-align:center" type="number" min="-30" max="30" id="adj-${p}" data-adj="${p}" value="${S.adj[p] || 0}"></label>`).join('')}</div></section>
-<section><label class="check" for="ask">${N ? 'Tanya sholat yang belum ditandai, juga lewat notifikasi' : 'Tanya sholat yang belum ditandai'}<input type="checkbox" id="ask" ${S.ask ? 'checked' : ''}></label>${N ? `<label class="check" for="bar">Tampilkan sisa qodho di bar notifikasi<input type="checkbox" id="bar" ${S.bar ? 'checked' : ''}></label><label class="check" for="siap">Ingatkan 20 menit sebelum waktu sholat<input type="checkbox" id="siap" ${S.siap ? 'checked' : ''}></label><label class="check" for="wkt">Beri tahu saat waktu sholat masuk<input type="checkbox" id="wkt" ${S.wkt ? 'checked' : ''}></label><label class="check" for="hbs">Ingatkan 30 menit sebelum waktu sholat habis<input type="checkbox" id="hbs" ${S.hbs ? 'checked' : ''}></label>` : ''}</section>
+<section><label class="check" for="ask">${N ? 'Tanya sholat yang belum ditandai, juga lewat notifikasi' : 'Tanya sholat yang belum ditandai'}<input type="checkbox" id="ask" ${S.ask ? 'checked' : ''}></label>${N ? `<label class="check" for="bar">Tampilkan sisa qodho di bar notifikasi<input type="checkbox" id="bar" ${S.bar ? 'checked' : ''}></label>` : ''}${N || pushAktif() ? `<label class="check" for="siap">Ingatkan 20 menit sebelum waktu sholat<input type="checkbox" id="siap" ${S.siap ? 'checked' : ''}></label><label class="check" for="wkt">Beri tahu saat waktu sholat masuk<input type="checkbox" id="wkt" ${S.wkt ? 'checked' : ''}></label><label class="check" for="hbs">Ingatkan 30 menit sebelum waktu sholat habis<input type="checkbox" id="hbs" ${S.hbs ? 'checked' : ''}></label>` : ''}</section>
 <section><b>Geser tanggal Hijriah (hari)</b>${segmen('hadj', String(S.hadj), [['-2', '−2'], ['-1', '−1'], ['0', '0'], ['1', '+1'], ['2', '+2']])}<p class="mut">Hari ini ${tglH(new Date())}</p></section>
 <section><b>Cadangan data</b><button data-a="ekspor">Simpan cadangan ke file</button><button data-a="imporklik">Pulihkan dari file</button><input type="file" id="impor" accept=".json,application/json,text/plain" hidden></section>
 <button class="plain" data-a="tutup">Tutup</button></div>`);
@@ -652,7 +676,7 @@ function detik() {
   const n = Date.now();
   if (!N && ready && S.loc && !azanNow) {
     if (tunda && n >= tunda.t) { const x = tunda; tunda = null; bunyikan(x.p); layarAzan(x.p, x.at); }
-    else { const t = waktu(new Date()); for (const [p] of P) if (S.on[p] && t[p] && t[p] > cek && t[p] <= n && n - t[p] < 12e4) { if (dlg.open) dlg.close(); bunyikan(p); layarAzan(p, t[p]); if (W && izinNotif() === 'granted') navigator.serviceWorker.ready.then(g => g.showNotification('Telah masuk waktu ' + NAMA[p], { body: jam(t[p]) + ', marilah mendirikan sholat', icon: 'ikon-192.png', tag: 'azan' })).catch(() => { }); } }
+    else { const t = waktu(new Date()); for (const [p] of P) if (S.on[p] && t[p] && t[p] > cek && t[p] <= n && n - t[p] < 12e4) { if (dlg.open) dlg.close(); bunyikan(p); layarAzan(p, t[p]); if (W && izinNotif() === 'granted' && !pushAktif()) navigator.serviceWorker.ready.then(g => g.showNotification('Telah masuk waktu ' + NAMA[p], { body: jam(t[p]) + ', marilah mendirikan sholat', icon: 'ikon-192.png', tag: 'azan' })).catch(() => { }); } }
   }
   cek = n;
   if (!azanNow && ready && tab === 'beranda' && !dlg.open) draw();
@@ -678,7 +702,14 @@ const aksi = {
   pasang: lembarPasang, nantipasang: () => { ingat('pasang-nanti', Date.now()); tutup(); }, unduhapk: () => { location.href = 'https://raw.githubusercontent.com/naufaldrumeo-sketch/qodho-sholat/main/QodhoSholat.apk'; },
   pasangweb: async () => { const e = undangan; undangan = null; tutup(); await e.prompt(); }, salinlink: async () => { try { await navigator.clipboard.writeText(location.href.split('#')[0]); toast('Link disalin. Tempel di Safari.'); } catch { toast(location.href); } },
   ingatkan: lembarIngat, nantiingat: () => { ingat('ingat-nanti', Date.now()); tutup(); },
-  mintanotif: async () => { const z = await Notification.requestPermission(); if (z === 'granted') { ingat('ingat-beres', 1); toast('Notifikasi diizinkan'); } lembarIngat(); },
+  mintanotif: async (v, b) => {
+    if (await Notification.requestPermission() !== 'granted') return lembarIngat();
+    b.disabled = true; b.textContent = 'Menyambungkan…';
+    try { await daftarPush('uji'); ingat('ingat-beres', 1); toast('Notifikasi aktif. Percobaan sudah dikirim.'); } catch (e) { console.warn('push', e); toast('Belum tersambung. Periksa internet, lalu coba lagi. (' + String(e.code || e.message).slice(0, 60) + ')'); }
+    if ($('#popingat')) lembarIngat();
+  },
+  ujipush: async (v, b) => { b.disabled = true; try { await daftarPush('uji'); toast('Percobaan dikirim. Tutup aplikasi untuk melihatnya.'); } catch (e) { toast('Belum terkirim. (' + String(e.code || e.message).slice(0, 60) + ')'); } b.disabled = false; },
+  matipush: async (v, b) => { b.disabled = true; const p = pushAktif(); try { if (p) await kirimPush('hapus', p.token); ingat('push', ''); toast('Notifikasi dimatikan'); } catch { toast('Belum bisa dimatikan. Periksa internet, lalu coba lagi.'); } lembarIngat(); },
   kalender: async () => {
     const f = new File([kalenderSholat()], 'jadwal-sholat.ics', { type: 'text/calendar' });
     try { if (IOS && navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); } ingat('ingat-beres', 1); toast('Pilih Kalender, lalu Tambah Semua'); } catch (e) { if (e.name !== 'AbortError') toast('Jadwal belum bisa dibuka di Kalender.'); }
@@ -774,5 +805,5 @@ boot().then?.(() => { });
 const h = location.hash.split(',');
 window.ikuti = ikuti;
 if (N && h[0] === '#azan') { layarAzan(h[1], new Date(Number(h[2]))); azanNow.uji = h[3] === 'uji'; }
-else { if (W) { navigator.serviceWorker?.register('sw.js').catch(() => { }); navigator.storage?.persist?.(); cekOtomatis(0); if (S.auto) mintaLokasi(); setTimeout(ajak, 1200); } if (N) { if (S.auto) N.requestLocation(); cekOtomatis(0); } setInterval(() => { detik(); if (!document.hidden) { cekOtomatis(18e5); tampilAntre(); } }, 15000); }
+else { if (W) { navigator.serviceWorker?.register('sw.js').catch(() => { }); navigator.storage?.persist?.(); cekOtomatis(0); if (S.auto) mintaLokasi(); setTimeout(ajak, 1200); setTimeout(sinkronPush, 4000); } if (N) { if (S.auto) N.requestLocation(); cekOtomatis(0); } setInterval(() => { detik(); if (!document.hidden) { cekOtomatis(18e5); tampilAntre(); } }, 15000); }
 }
