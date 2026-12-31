@@ -159,7 +159,7 @@ const sisaLama = p => Math.max(0, (S.old.total[p] || 0) - S.old.log.filter(l => 
 const ikon = { beranda: 'M4 21V12c0-4 5-5 8-9 3 4 8 5 8 9v9zM9.500 21v-5c0-1.500 1.500-2 2.500-3 1 1 2.500 1.500 2.500 3v5', agenda: 'M6 5h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2zM4 10h16M8 3v4M16 3v4', riwayat: 'M4 12a8 8 0 108-8 8 8 0 00-6.500 3.300M4 4v4h4M12 8v4l3 2', statistik: 'M4 20h16M7 16v-4M12 16V6M17 16v-7', lainnya: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z' };
 const svg = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const PENSIL = svg('M4 20l1-4.200L16.300 4.500a1.900 1.900 0 012.700 0l.5.5a1.900 1.900 0 010 2.700L8.200 19zM14.300 6.500l3.200 3.200');
-let tab = 'beranda', filter = 'semua', temaNow = '', htmlLama = '';
+let tab = 'beranda', filter = 'belum', temaNow = '', htmlLama = '';
 function draw() {
   const w = sekarang(); document.documentElement.dataset.w = w;
   if (W) $('meta[name=theme-color]').content = { pagi: '#DCE8DA', siang: '#0A2E24', sore: '#35141B', malam: '#0B1230' }[w];
@@ -191,18 +191,19 @@ ${beres.length ? `<section><h2>Sudah diqodho</h2>${beres.map(m => `<div><b>${NAM
 ${lokal ? '<p class="mut">Catatan ini hanya tersimpan di perangkat ini. Buat cadangan lewat Pengaturan.</p>' : ''}</main>`;
 }
 function riwayat() {
-  const cocok = m => filter === 'semua' || (filter === 'belum' ? !m.q : !!m.q), hari = {}, lama = {};
+  const cocok = m => filter === 'semua' || (filter === 'belum' ? !m.q : !!m.q), hari = {}, lama = {}, cek = svg('M5 12.500l4.500 4.500L19 7.500'), kosong = '<i class="no"></i>';
   S.missed.forEach(m => (hari[m.d] ||= []).push(m));
   if (filter !== 'belum') S.old.log.forEach(l => { const k = key(new Date(l.at)), o = lama[k] ||= {}; o[l.p] = (o[l.p] || 0) + 1; });
-  const kartu = (d, ket, ed, isi) => `<div class="hr1"><div class="hd"><b>${tgl(day(d))}</b><span>${ket}</span>${ed}</div><div class="wk5">${isi}</div></div>`;
+  const judul = (d, ket) => `${tgl(day(d)).replace(/ \d+$/, '')}<small>${d.slice(0, 4)}${ket ? ', ' + esc(ket) : ''}</small>`;
+  const tabel = isi => `<div class="tbr"><div class="kp" aria-hidden="true"><span></span>${P.map(([, n]) => `<span>${n}</span>`).join('')}</div>${isi}</div>`;
   const a = Object.keys(hari).filter(d => hari[d].some(cocok)).sort().reverse().slice(0, 366).map(d => {
-    const x = hari[d], ada = x.some(m => !m.q);
-    return kartu(d, esc([...new Set(x.filter(cocok).map(m => m.r).filter(Boolean))].join(', ')), ada ? `<button class="ed1" data-a="ubahhari" data-v="${d}" aria-label="Ubah ${tgl(day(d))}">${PENSIL}</button>` : '', P.map(([p, n]) => {
+    const x = hari[d], t = judul(d, [...new Set(x.filter(cocok).map(m => m.r).filter(Boolean))].join(', '));
+    return `<div>${x.some(m => !m.q) ? `<button class="hr" data-a="ubahhari" data-v="${d}" aria-label="Ubah ${tgl(day(d))}">${t}</button>` : `<b class="hr">${t}</b>`}${P.map(([p, n]) => {
       const m = x.find(y => y.p === p && cocok(y));
-      return m ? `<button class="${m.q ? 'ok' : ''}" data-a="ubah" data-v="${esc(m.id)}" aria-label="${n} ${tgl(day(d))}, ${m.q ? 'sudah' : 'belum'} diqodho">${n}</button>` : `<i aria-hidden="true">${n}</i>`; }).join(''));
+      return m ? `<button data-a="ubah" data-v="${esc(m.id)}" aria-label="${n} ${tgl(day(d))}, ${m.q ? 'sudah' : 'belum'} diqodho"><i class="${m.q ? 'ok' : ''}">${m.q ? cek : ''}</i></button>` : kosong; }).join('')}</div>`;
   }).join('');
-  const b = Object.keys(lama).sort().reverse().slice(0, 366).map(d => kartu(d, 'Tanggal diqodho', '', P.map(([p, n]) => lama[d][p] ? `<i class="ok">${n}${lama[d][p] > 1 ? ' ' + lama[d][p] : ''}</i>` : `<i aria-hidden="true">${n}</i>`).join(''))).join('');
-  return kepala('Riwayat') + `<main class="riw">${segmen('filter', filter, [['semua', 'Semua'], ['belum', 'Belum'], ['sudah', 'Sudah']])}${a || b ? a + (b ? `<h2>Utang lama yang sudah diqodho</h2>${b}` : '') : '<p class="mut">Belum ada catatan di sini.</p>'}</main>`;
+  const b = Object.keys(lama).sort().reverse().slice(0, 366).map(d => `<div><b class="hr">${judul(d, 'diqodho')}</b>${P.map(([p, n]) => lama[d][p] ? `<i class="ok" role="img" aria-label="${n} ${lama[d][p]} kali">${lama[d][p] > 1 ? lama[d][p] : cek}</i>` : kosong).join('')}</div>`).join('');
+  return kepala('Riwayat') + `<main class="riw">${segmen('filter', filter, [['semua', 'Semua'], ['belum', 'Belum'], ['sudah', 'Sudah']])}${a ? tabel(a) + '<div class="lgr"><span><i></i>Belum diqodho</span><span><i class="ok"></i>Sudah diqodho</span></div>' : b ? '' : '<p class="mut">Belum ada catatan di sini.</p>'}${b ? `<h2>Utang lama yang sudah diqodho</h2>${tabel(b)}` : ''}</main>`;
 }
 function statistik() {
   const M = S.missed, q = M.filter(m => m.q).length, bl = key(new Date()).slice(0, 7), al = {};
@@ -493,7 +494,7 @@ function lembarQodhoHari(h) {
 }
 function lembarUbahHari(h) {
   const x = S.missed.filter(m => m.d === h), blm = x.filter(m => !m.q), sdh = x.filter(m => m.q), al = [...new Set(blm.map(m => m.r))], satu = al.length === 1 ? al[0] : '', pil = P.filter(([k]) => !sdh.some(m => m.p === k));
-  buka(`<form id="fuhari" data-d="${h}" data-r="${esc(satu)}"><h2>Ubah ${tgl(day(h))}</h2>${pilihTgl('cd', 'Hari', h, key(new Date()))}<div class="lab">Sholat yang tertinggal${sdh.length ? '' : `<label class="check penuh" for="penuh">Satu hari penuh, 5 waktu<input type="checkbox" id="penuh" ${blm.length === 5 ? 'checked' : ''}></label>`}<div class="chips">${pil.map(([k, n]) => `<button type="button" data-a="pilih" data-v="${k}" aria-pressed="${blm.some(m => m.p === k)}">${n}</button>`).join('')}</div>${sdh.length ? `<span class="mut">${sdh.map(m => NAMA[m.p]).join(', ')} sudah diqodho. Untuk mengubahnya, ketuk nama sholatnya di Riwayat.</span>` : ''}</div><div class="lab">Alasan<div class="chips">${ALASAN.map(a => `<button type="button" data-a="alasan" data-v="${a}" aria-pressed="${a === satu}">${a}</button>`).join('')}</div>${al.length > 1 ? '<span class="mut">Alasannya berbeda-beda. Pilih satu kalau mau disamakan.</span>' : ''}</div><label for="cr">Alasan lain (boleh kosong)<input id="cr" maxlength="60" autocomplete="off" value="${ALASAN.includes(satu) ? '' : esc(satu)}"></label><button class="main">Simpan perubahan</button><button type="button" data-a="hapushari" data-v="${h}">Hapus catatan hari ini</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
+  buka(`<form id="fuhari" data-d="${h}" data-r="${esc(satu)}"><h2>Ubah ${tgl(day(h))}</h2>${pilihTgl('cd', 'Hari', h, key(new Date()))}<div class="lab">Sholat yang tertinggal${sdh.length ? '' : `<label class="check penuh" for="penuh">Satu hari penuh, 5 waktu<input type="checkbox" id="penuh" ${blm.length === 5 ? 'checked' : ''}></label>`}<div class="chips">${pil.map(([k, n]) => `<button type="button" data-a="pilih" data-v="${k}" aria-pressed="${blm.some(m => m.p === k)}">${n}</button>`).join('')}</div>${sdh.length ? `<span class="mut">${sdh.map(m => NAMA[m.p]).join(', ')} sudah diqodho. Untuk mengubahnya, ketuk bulatannya di Riwayat.</span>` : ''}</div><div class="lab">Alasan<div class="chips">${ALASAN.map(a => `<button type="button" data-a="alasan" data-v="${a}" aria-pressed="${a === satu}">${a}</button>`).join('')}</div>${al.length > 1 ? '<span class="mut">Alasannya berbeda-beda. Pilih satu kalau mau disamakan.</span>' : ''}</div><label for="cr">Alasan lain (boleh kosong)<input id="cr" maxlength="60" autocomplete="off" value="${ALASAN.includes(satu) ? '' : esc(satu)}"></label><button class="main">Simpan perubahan</button><button type="button" data-a="hapushari" data-v="${h}">Hapus catatan hari ini</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`);
   $('[data-a=hapushari]').textContent = 'Hapus catatan ' + tgl(day(h));
 }
 function lembarUbah(id) {

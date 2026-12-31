@@ -1,10 +1,11 @@
 {
-  "kode": 24,
-  "nama": "1.23",
+  "kode": 25,
+  "nama": "1.24",
   "baru": [
-    "Riwayat lebih ringkas, satu kartu untuk satu hari",
-    "Pengaturan tidak lagi terbuka sendiri saat kembali ke aplikasi"
+    "Riwayat sekarang satu tabel: satu baris per hari, lima bulatan sholat",
+    "Riwayat langsung membuka yang belum diqodho",
+    "Ketuk bulatan untuk satu sholat, ketuk tanggal untuk mengubah sehari"
   ],
-  "apk": "rilis/QodhoSholat-1.23.apk",
-  "sha256": "6a24355f1c4d95e4fe4139a2c73bb40cabb3e3a3be742e6ae7a473476e862d83"
+  "apk": "rilis/QodhoSholat-1.24.apk",
+  "sha256": "6f774221164062b1a45a20e18dfa6d4a0b09c2643a5a80d2a769b38bf921509c"
 }

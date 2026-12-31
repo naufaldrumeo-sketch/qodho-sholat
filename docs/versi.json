@@ -1,8 +1,9 @@
 {
- "kode": 24,
- "nama": "1.23",
+ "kode": 25,
+ "nama": "1.24",
  "baru": [
-  "Riwayat lebih ringkas, satu kartu untuk satu hari",
-  "Pengaturan tidak lagi terbuka sendiri saat kembali ke aplikasi"
+  "Riwayat sekarang satu tabel: satu baris per hari, lima bulatan sholat",
+  "Riwayat langsung membuka yang belum diqodho",
+  "Ketuk bulatan untuk satu sholat, ketuk tanggal untuk mengubah sehari"
  ]
 }
