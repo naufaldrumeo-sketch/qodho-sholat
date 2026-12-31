@@ -1,11 +1,9 @@
 {
-  "kode": 41,
-  "nama": "1.40",
+  "kode": 42,
+  "nama": "1.41",
   "baru": [
-    "Teks azan tetap berjalan walau suaranya mati",
-    "Tombol Nyalakan suara di layar azan",
-    "Pengaturan baru: Azan saat Jangan ganggu"
+    "Warna halaman Al-Qur'an: Terang, Gelap, atau Ikut tema"
   ],
-  "apk": "rilis/QodhoSholat-1.40.apk",
-  "sha256": "71d79dc63f4cb84203b1b991fe6287ca38ec853bd0b35e6d742a389f030bf36f"
+  "apk": "rilis/QodhoSholat-1.41.apk",
+  "sha256": "36fe9ee5ba923aa7153c88b10b6055f3f489e4a4785a10030d1b5565a6f57f0c"
 }

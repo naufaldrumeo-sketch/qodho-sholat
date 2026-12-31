@@ -1,9 +1,7 @@
 {
- "kode": 41,
- "nama": "1.40",
+ "kode": 42,
+ "nama": "1.41",
  "baru": [
-  "Teks azan tetap berjalan walau suaranya mati",
-  "Tombol Nyalakan suara di layar azan",
-  "Pengaturan baru: Azan saat Jangan ganggu"
+  "Warna halaman Al-Qur'an: Terang, Gelap, atau Ikut tema"
  ]
 }
