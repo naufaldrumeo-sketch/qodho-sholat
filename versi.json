@@ -1,9 +1,9 @@
 {
- "kode": 68,
- "nama": "1.67",
+ "kode": 69,
+ "nama": "1.68",
  "baru": [
-  "Tombol Tertinggal di bar notifikasi kini membuka pilihan alasan dulu sebelum tersimpan"
+  "Kartu hitung mundur kini paling atas di bar notifikasi"
  ],
- "apk": "rilis/QodhoSholat-1.67.apk",
- "sha256": "9f7057fc3b244a7461f387f4e61193c02b3ac4d10c565f6c56253008729d3000"
+ "apk": "rilis/QodhoSholat-1.68.apk",
+ "sha256": "bbc4c4837c44ca916658bd017c5e5fc69a83f679caa5044f29bbf61004933de5"
 }
