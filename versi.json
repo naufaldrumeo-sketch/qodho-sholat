@@ -1,11 +1,9 @@
 {
-  "kode": 60,
-  "nama": "1.59",
+  "kode": 61,
+  "nama": "1.60",
   "baru": [
-    "Pengingat sholat tampil layar penuh, langsung bisa dijawab",
-    "Pintasan Doa pilihan di halaman Al-Qur'an",
-    "Gambar masjid seragam di layar azan"
+    "Isya tadi malam punya kartu sendiri sampai Subuh"
   ],
-  "apk": "rilis/QodhoSholat-1.59.apk",
-  "sha256": "1c9d18ef557e8f90b9ca8d2741848ec9bfa23d46da1af580c5860603d391a266"
+  "apk": "rilis/QodhoSholat-1.60.apk",
+  "sha256": "ed13c64b8723fb4eddf39f88a1498d41e3774db1413a9f3de7db84ea8ac4fda6"
 }
