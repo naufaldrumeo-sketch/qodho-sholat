@@ -1,8 +1,7 @@
 {
- "kode": 62,
- "nama": "1.61",
+ "kode": 63,
+ "nama": "1.62",
  "baru": [
-  "Sholat lainnya yang belum ditandai bisa dibuka semua",
-  "Di iPhone, isi halaman tidak lagi bertabrakan dengan jam"
+  "Alasan bisa dipilih sekali untuk semua sholat"
  ]
 }

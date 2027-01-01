@@ -1,9 +1,10 @@
 {
-  "kode": 62,
-  "nama": "1.61",
+  "kode": 63,
+  "nama": "1.62",
   "baru": [
-    "Sholat lainnya yang belum ditandai bisa dibuka semua"
+    "Alasan bisa dipilih sekali untuk semua sholat",
+    "Perbaikan: pengingat layar penuh tidak lagi mati sendiri"
   ],
-  "apk": "rilis/QodhoSholat-1.61.apk",
-  "sha256": "c527565c4e35f77ff30c5c0cf23987024c4f1d5b5497a3b0e10c43f6576507f4"
+  "apk": "rilis/QodhoSholat-1.62.apk",
+  "sha256": "87cd128e098f0ce2f22009e8237501fd956a643208ae07b416c25d8dd2d37356"
 }

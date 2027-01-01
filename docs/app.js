@@ -67,13 +67,13 @@ function agendaPada(d) {
 }
 
 // ---------- data ----------
-const kosong = () => ({ v: 1, since: Date.now(), loc: null, auto: false, adj: {}, on: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, snd: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, vol: 100, nama: '', ask: true, bar: true, siap: true, wkt: true, hbs: true, penuh: true, hadj: 0, baca: null, qf: 30, qt: true, ql: false, pen: [], riw: [], qs: 'indopak', qw: 'terang', qj: true, qm: '', qn: true, qo: 'Alafasy_128kbps', lf: 16, af: 16, agenda: [], done: {}, missed: [], old: { total: {}, log: [] } });
+const kosong = () => ({ v: 1, since: Date.now(), loc: null, auto: false, adj: {}, on: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, snd: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, vol: 100, nama: '', ask: true, bar: true, siap: true, wkt: true, hbs: true, penuh: true, penuhv: 2, hadj: 0, baca: null, qf: 30, qt: true, ql: false, pen: [], riw: [], qs: 'indopak', qw: 'terang', qj: true, qm: '', qn: true, qo: 'Alafasy_128kbps', lf: 16, af: 16, agenda: [], done: {}, missed: [], old: { total: {}, log: [] } });
 const rapikan = o => {
   const s = kosong(); if (!o || typeof o !== 'object') return s;
   const p = k => k in NAMA, isDay = k => /^\d{4}-\d{2}-\d{2}$/.test(k), num = x => Math.max(0, Math.min(99999, Math.floor(Number(x) || 0)));
   if (Number(o.since)) s.since = Number(o.since);
   if (o.loc && isFinite(o.loc.lat) && isFinite(o.loc.lng)) s.loc = { name: String(o.loc.name || 'Lokasi saya'), lat: Number(o.loc.lat), lng: Number(o.loc.lng) };
-  s.nama = String(o.nama || '').trim().slice(0, 30); s.auto = !!o.auto; s.vol = o.vol == null ? 100 : Math.max(0, Math.min(100, Number(o.vol) || 0)); s.ask = o.ask !== false; s.bar = o.bar !== false; s.siap = o.siap !== false; s.wkt = o.wkt !== false; s.hbs = o.hbs !== false; s.penuh = o.penuh !== false; if (o.bs === false) s.bs = false; s.hadj = Math.max(-2, Math.min(2, Math.round(Number(o.hadj) || 0)));
+  s.nama = String(o.nama || '').trim().slice(0, 30); s.auto = !!o.auto; s.vol = o.vol == null ? 100 : Math.max(0, Math.min(100, Number(o.vol) || 0)); s.ask = o.ask !== false; s.bar = o.bar !== false; s.siap = o.siap !== false; s.wkt = o.wkt !== false; s.hbs = o.hbs !== false; s.penuh = o.penuhv !== 2 || o.penuh !== false; /* 1.59 sampai 1.61 bisa mematikannya tanpa sengaja */ if (o.bs === false) s.bs = false; s.hadj = Math.max(-2, Math.min(2, Math.round(Number(o.hadj) || 0)));
   if (o.baca && o.baca.s >= 1 && o.baca.s <= 114 && o.baca.a >= 1) s.baca = { s: Number(o.baca.s), a: Math.min(SURAH[o.baca.s - 1][3], Number(o.baca.a)) };
   s.qf = Math.max(21, Math.min(51, Number(o.qf) || 30)); s.qt = o.qt !== false; s.ql = !!o.ql; s.qs = o.qs === 'utsmani' ? 'utsmani' : 'indopak'; s.qw = ['gelap', 'ikut'].includes(o.qw) ? o.qw : 'terang'; s.qj = o.qj !== false; s.qn = o.qn !== false; s.qm = ['ayat', 'hal'].includes(o.qm) ? o.qm : ''; if (QORI.some(k => k[0] === o.qo)) s.qo = o.qo;
   for (const k of ['lf', 'af']) s[k] = Math.max(13, Math.min(26, Number(o[k]) || 16));
@@ -122,7 +122,7 @@ async function boot() {
   ready = true; draw();
 }
 let gagal = false;
-function muatNative() { try { S = rapikan(JSON.parse(N.load() || 'null')); } catch { S = kosong(); } ready = true; draw(); }
+function muatNative() { let o; try { o = JSON.parse(N.load() || 'null'); S = rapikan(o); } catch { S = kosong(); } ready = true; if (o && o.penuhv !== 2) save(); else draw(); } // Layar.java membaca S.penuh dari simpanan
 
 // ---------- waktu ----------
 const cache = {};
@@ -643,10 +643,13 @@ const ambilAlasan = f => { const v = f.querySelector('[data-a=alasan][aria-press
 let DS = { pil: [], isi: {}, lama: {}, buka: '' };
 const gbr = (d, w, s) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="${s}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const daftarSholat = (pil, isi, d) => { DS = { pil, isi, lama: {}, buka: '', d }; return `<div class="gab" id="gab">${isiGab()}</div>`; };
+// Baris "Alasan untuk semua" (DS.buka = '@') muncul kalau yang dicentang lebih dari satu.
 function isiGab() {
-  return DS.pil.map(([k]) => {
+  const al = Object.values(DS.isi), ms = al.length > 1, sama = al.every(x => x === al[0]) ? al[0] : '', o = DS.buka === '@' && ms, t = sama || (al.every(Boolean) ? 'Berbeda-beda' : 'Pilih alasan');
+  if (!ms && DS.buka === '@') DS.buka = '';
+  return (ms ? `<div><div class="br"><b class="smw">Alasan untuk semua</b><button type="button" class="sb${t === 'Pilih alasan' ? ' ks' : ''}" data-a="bukaalasan" data-v="@" aria-expanded="${o}" aria-label="Alasan untuk semua: ${esc(t)}"><span>${esc(t)}</span>${gbr(o ? 'M6 14.500l6-6 6 6' : 'M6 9.500l6 6 6-6', 18, 2)}</button></div>${o ? tombolAlasan(sama) + kolomAlasan(sama) : ''}</div>` : '') + DS.pil.map(([k]) => {
     const n = nama(k, day(DS.d)), y = k in DS.isi, r = DS.isi[k], b = DS.buka === k;
-    return `<div><div class="br"><button type="button" class="ct" data-a="pilih" data-v="${k}" aria-pressed="${y}"><i>${gbr('M5 12.500l4.500 4.500L19 7.500', 16, 3)}</i>${n}</button>${y ? `<button type="button" class="sb${r ? '' : ' ks'}" data-a="bukaalasan" data-v="${k}" aria-expanded="${b}" aria-label="Alasan ${n}: ${esc(r || 'belum dipilih')}"><span>${esc(r || 'Pilih alasan')}</span>${gbr(b ? 'M6 14.500l6-6 6 6' : 'M6 9.500l6 6 6-6', 18, 2)}</button>` : ''}</div>${b ? tombolAlasan(r) + kolomAlasan(r) + (r && Object.keys(DS.isi).length > 1 ? '<button type="button" class="sm" data-a="samakan">Pakai alasan ini untuk semua</button>' : '') : ''}</div>`;
+    return `<div><div class="br"><button type="button" class="ct" data-a="pilih" data-v="${k}" aria-pressed="${y}"><i>${gbr('M5 12.500l4.500 4.500L19 7.500', 16, 3)}</i>${n}</button>${y ? `<button type="button" class="sb${r ? '' : ' ks'}" data-a="bukaalasan" data-v="${k}" aria-expanded="${b}" aria-label="Alasan ${n}: ${esc(r || 'belum dipilih')}"><span>${esc(r || 'Pilih alasan')}</span>${gbr(b ? 'M6 14.500l6-6 6 6' : 'M6 9.500l6 6 6-6', 18, 2)}</button>` : ''}</div>${b ? tombolAlasan(r) + kolomAlasan(r) : ''}</div>`;
   }).join('');
 }
 function segarGab() { $('#gab').innerHTML = isiGab(); const f = $('#penuh'); if (f) f.checked = DS.pil.every(([k]) => k in DS.isi); }
@@ -697,7 +700,7 @@ function lembarSet() {
 ${N ? `<p class="mut">Volume 100% mengikuti volume alarm HP. Saat azan tampil, tombol volume HP juga bisa dipakai.</p><p>Suara: <b>${esc(N.soundName() || 'Azan Irama Takbir')}</b></p><button data-a="uji">Coba azan 10 detik lagi</button><button data-a="suara">Pakai suara lain dari HP</button>${N.soundName() ? '<button data-a="bawaan">Pakai Azan Irama Takbir lagi</button>' : ''}` : `<button data-a="suaraweb">${suaraOn ? 'Suara aktif, ketuk untuk mematikan' : 'Aktifkan suara azan'}</button><button data-a="ujiweb">Coba azan sekarang</button>${IOS ? '<p class="mut">Di iPhone, volume mengikuti tombol volume di samping HP</p>' : ''}<p class="mut">Di versi web, azan hanya muncul selama halaman ini terbuka, dan suara perlu diaktifkan setiap kali halaman dibuka</p>`}</section>
 ${N ? `<section><b>Izin supaya azan tampil penuh</b>${[['notif', 'Notifikasi'], ['full', 'Notifikasi layar penuh'], ['overlay', 'Tampil di atas aplikasi lain'], ['alarm', 'Alarm tepat waktu'], ['battery', 'Tanpa batasan baterai'], ['dnd', 'Azan saat Jangan ganggu']].map(([k, n]) => `<div class="row"><span>${n}</span>${iz[k] ? '<b>✓ Aktif</b>' : `<button data-a="izin" data-v="${k}">${k === 'dnd' ? 'Atur' : 'Izinkan'}</button>`}</div>`).join('')}${iz.dnd !== false ? '' : '<p class="mut">Jangan ganggu di HP-mu membisukan alarm, jadi azan tidak terdengar. Ketuk Atur, buka pengecualian suara, lalu nyalakan Alarm.</p>'}${iz.battery ? '' : '<p class="mut">Kalau yang terbuka halaman info aplikasi, pilih Baterai, lalu pilih Tidak dibatasi.</p>'}</section>` : ''}
 <section><b>Koreksi jadwal (menit)</b><p class="mut">Kalau berbeda dengan masjid di dekatmu</p><div class="five">${P.map(([p, n]) => `<label for="adj-${p}" style="font-size:13px">${n}<input style="padding:0 4px;text-align:center" type="number" min="-30" max="30" id="adj-${p}" data-adj="${p}" value="${S.adj[p] || 0}"></label>`).join('')}</div></section>
-<section><label class="check" for="ask">${N ? 'Tanya sholat yang belum ditandai, juga lewat notifikasi' : 'Tanya sholat yang belum ditandai'}<input type="checkbox" id="ask" ${S.ask ? 'checked' : ''}></label>${N ? `<label class="check" for="bar">Tampilkan sisa qodho di bar notifikasi<input type="checkbox" id="bar" ${S.bar ? 'checked' : ''}></label>` : ''}${N || pushAktif() ? `<label class="check" for="siap">Ingatkan 20 menit sebelum waktu sholat<input type="checkbox" id="siap" ${S.siap ? 'checked' : ''}></label><label class="check" for="wkt">Beri tahu saat waktu sholat masuk<input type="checkbox" id="wkt" ${S.wkt ? 'checked' : ''}></label><label class="check" for="hbs">Ingatkan 15 menit sebelum waktu sholat habis<input type="checkbox" id="hbs" ${S.hbs ? 'checked' : ''}></label>${N ? `<label class="check" for="penuh">Tampilkan pengingat sholat layar penuh<input type="checkbox" id="penuh" ${S.penuh ? 'checked' : ''}></label>` : ''}` : ''}</section>
+<section><label class="check" for="ask">${N ? 'Tanya sholat yang belum ditandai, juga lewat notifikasi' : 'Tanya sholat yang belum ditandai'}<input type="checkbox" id="ask" ${S.ask ? 'checked' : ''}></label>${N ? `<label class="check" for="bar">Tampilkan sisa qodho di bar notifikasi<input type="checkbox" id="bar" ${S.bar ? 'checked' : ''}></label>` : ''}${N || pushAktif() ? `<label class="check" for="siap">Ingatkan 20 menit sebelum waktu sholat<input type="checkbox" id="siap" ${S.siap ? 'checked' : ''}></label><label class="check" for="wkt">Beri tahu saat waktu sholat masuk<input type="checkbox" id="wkt" ${S.wkt ? 'checked' : ''}></label><label class="check" for="hbs">Ingatkan 15 menit sebelum waktu sholat habis<input type="checkbox" id="hbs" ${S.hbs ? 'checked' : ''}></label>${N ? `<label class="check" for="lyr">Tampilkan pengingat sholat layar penuh<input type="checkbox" id="lyr" ${S.penuh ? 'checked' : ''}></label>` : ''}` : ''}</section>
 <section><b>Geser tanggal Hijriah (hari)</b>${segmen('hadj', String(S.hadj), [['-2', '−2'], ['-1', '−1'], ['0', '0'], ['1', '+1'], ['2', '+2']])}<p class="mut">Hari ini ${tglH(new Date())}</p></section>
 <section><b>Cadangan data</b><button data-a="ekspor">Simpan cadangan ke file</button><button data-a="imporklik">Pulihkan dari file</button><input type="file" id="impor" accept=".json,application/json,text/plain" hidden></section>
 <button class="plain" data-a="tutup">Tutup</button></div>`);
@@ -824,7 +827,6 @@ const aksi = {
   lihatblm: () => { semuaBlm = !semuaBlm; draw(); }, semuasudah: () => { belumDitandai().forEach(b => tandai(b.d, b.p)); save(); },
   pilih: v => { if (v in DS.isi) { DS.lama[v] = DS.isi[v]; delete DS.isi[v]; if (DS.buka === v) DS.buka = ''; } else DS.isi[v] = DS.lama[v] || ''; segarGab(); },
   bukaalasan: v => { DS.buka = DS.buka === v ? '' : v; segarGab(); },
-  samakan: () => { const r = DS.isi[DS.buka]; for (const k in DS.isi) DS.isi[k] = r; DS.buka = ''; segarGab(); },
   hari: v => { pilih = v; draw(); }, lihat: v => { pilih = v; bln = new Date(day(v).getFullYear(), day(v).getMonth(), 1); draw(); scrollTo(0, 0); },
   bulan: v => { bln = new Date(bln.getFullYear(), bln.getMonth() + Number(v), 1); draw(); }, catathari: () => lembarCatat(pilih),
   tambahagenda: () => buka(`<form id="fagenda"><h2>Tambah agenda</h2><label for="at">Nama agenda<input id="at" maxlength="80" required autocomplete="off" placeholder="Misalnya kajian Ahad pagi"></label>${pilihTgl('ad', 'Tanggal', pilih)}<button class="main">Simpan</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`),
@@ -832,6 +834,7 @@ const aksi = {
   qodhohari: h => lembarQodhoHari(h), ubahhari: lembarUbahHari,
   hapushari: (h, e) => { if (!e.dataset.y) { e.dataset.y = 1; e.textContent = 'Ketuk sekali lagi untuk menghapus'; return; } S.missed = S.missed.filter(m => m.d !== h || m.q); tutup(); save(); toast('Catatan ' + tgl(day(h)) + ' dihapus'); },
   alasan: (v, e) => {
+    if ($('#gab') && DS.buka === '@') { const al = Object.values(DS.isi), lain = v === '*'; if (!(lain && al.every(x => x === al[0] && alasanLain(x)))) for (const k in DS.isi) DS.isi[k] = lain ? 'Lainnya' : v; if (!lain) DS.buka = ''; segarGab(); if (lain) $('#cr').focus(); return; }
     if ($('#gab')) { const r = DS.isi[DS.buka], x = v === '*' ? 'Lainnya' : v; DS.isi[DS.buka] = r === v || v === '*' && alasanLain(r) ? '' : x; segarGab(); const c = $('#cr'); if (!c.hidden) c.focus(); return; }
     const a = e.getAttribute('aria-pressed') !== 'true'; dlg.querySelectorAll('[data-a=alasan]').forEach(b => b.setAttribute('aria-pressed', false)); e.setAttribute('aria-pressed', a); const c = $('#cr'); c.hidden = !(a && v === '*'); if (!c.hidden) c.focus(); },
   qodho: lembarQodho, ubah: lembarUbah,
@@ -887,7 +890,7 @@ dlg.addEventListener('submit', e => {
     for (const [p] of P) S.old.total[p] = angkaLama(hari ? 'semua' : p); tutup(); save();
   }
 });
-dlg.addEventListener('input', e => { if (e.target.id === 'cr' && $('#gab')) { const r = DS.isi[DS.buka] = e.target.value.trim() || 'Lainnya'; dlg.querySelector('.sb[aria-expanded=true] span').textContent = r; } if (e.target.id === 'vol') { $('#volt').textContent = e.target.value + '%'; e.target.style.setProperty('--p', e.target.value + '%'); } if (e.target.id === 'l-semua') isiSama(); else if (e.target.closest('#flama')) ketLama(); });
+dlg.addEventListener('input', e => { if (e.target.id === 'cr' && $('#gab') && DS.buka === '@') { const r = e.target.value.trim() || 'Lainnya'; for (const k in DS.isi) DS.isi[k] = r; dlg.querySelectorAll('#gab .sb span').forEach(x => x.textContent = r); } else if (e.target.id === 'cr' && $('#gab')) { const r = DS.isi[DS.buka] = e.target.value.trim() || 'Lainnya'; dlg.querySelector('.sb[aria-expanded=true] span').textContent = r; } if (e.target.id === 'vol') { $('#volt').textContent = e.target.value + '%'; e.target.style.setProperty('--p', e.target.value + '%'); } if (e.target.id === 'l-semua') isiSama(); else if (e.target.closest('#flama')) ketLama(); });
 const isiSama = () => { for (const [p] of P) $('#l-' + p).value = angkaLama('semua'); ketLama(); };
 document.addEventListener('change', async e => {
   const t = e.target;
@@ -895,7 +898,8 @@ document.addEventListener('change', async e => {
   if (t.id === 'vol') { S.vol = Number(t.value); save(); if (au) au.volume = (S.vol / 100) ** 2; }
   if (t.dataset.adj) { S.adj[t.dataset.adj] = Math.max(-30, Math.min(30, Math.round(Number(t.value) || 0))); save(); }
   if (t.id === 'penuh') { const y = t.checked; for (const [k] of DS.pil) if (y !== (k in DS.isi)) aksi.pilih(k); }
-  if (['bar', 'siap', 'wkt', 'hbs', 'penuh'].includes(t.id)) { S[t.id] = t.checked; save(); }
+  if (t.id === 'lyr') { S.penuh = t.checked; save(); } // bukan #penuh: itu "Satu hari penuh" di lembar Catat
+  if (['bar', 'siap', 'wkt', 'hbs'].includes(t.id)) { S[t.id] = t.checked; save(); }
   if (['qt', 'ql', 'qj', 'qn'].includes(t.id)) { S[t.id] = t.checked; save(); }
   if (t.id === 'ask') { S.ask = t.checked; save(); }
   if (t.id === 'impor' && t.files[0]) terima(await t.files[0].text());
