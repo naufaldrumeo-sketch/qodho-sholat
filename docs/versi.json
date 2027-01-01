@@ -1,10 +1,9 @@
 {
- "kode": 66,
- "nama": "1.65",
+ "kode": 67,
+ "nama": "1.66",
  "baru": [
-  "Kartu hitung mundur ke sholat berikutnya selalu tampil di bar notifikasi Android",
-  "Layar pengingat kini punya hitung mundur sampai detik, di semua tema",
-  "Catat otomatis: setiap jam 09.00, sholat kemarin yang belum ditandai masuk daftar tertinggal",
-  "Jeda sementara dan sakelar baru di Pengaturan"
+  "Di layar Sudah sholat belum, ketuk Tertinggal untuk memilih alasannya dulu sebelum tersimpan",
+  "Notifikasi azan tidak lagi muncul sebagai popup yang menutupi layar azan",
+  "Isi kartu di halaman Lainnya kini rata tengah"
  ]
 }

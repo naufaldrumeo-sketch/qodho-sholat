@@ -784,6 +784,11 @@ function layarNotif(jenis, p, at, habis, d) {
     $('#azan .wkt').textContent = besar() || (muat ? '' : t); hm.innerHTML = !muat ? '' : t ? `<small>${ke[1]}</small><b role="timer">${t}</b>` : SERAMBI; };
   isi(); setInterval(isi, 1000);
 }
+/** "Tertinggal" di layar pengingat: alasannya dipilih dulu, baru dicatat. */
+function lembarAlasan() {
+  const n = $('#azan h1').textContent, t = $('#azan .pukul').textContent;
+  buka(`<form id="flay"><div><h2>Kenapa ${n} tertinggal?</h2><p class="mut" style="margin-top:4px">${t}</p></div><div>${tombolAlasan('')}${kolomAlasan('')}</div><button class="main">Simpan</button></form>`);
+}
 function layarAzan(p, at) {
   window.jedaMurattal(); document.body.classList.remove('bacaan');
   azanNow = { p, at }; document.documentElement.dataset.w = masa(p);
@@ -895,7 +900,7 @@ const aksi = {
     if (N) return N.exportFile(f, t);
     try { const d = await window.claude?.use?.('downloads'); if (d) { await d.save({ filename: f, data: t }); return; } if (window.claude) return toast('Unduhan tidak tersedia di sini.'); const fl = new File([t], f, { type: 'application/json' }); if (IOS && navigator.canShare?.({ files: [fl] })) { await navigator.share({ files: [fl] }).catch(e => { if (e.name !== 'AbortError') throw e; }); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t])); a.download = f; a.click(); } catch { toast('Cadangan belum tersimpan.'); }
   },
-  layar: v => N.azan(v), azan: v => v === 'nyala' ? N ? N.azan(v) : bunyikan(azanNow.p, true) : tutupAzan(v)
+  layar: v => v === 'lewat' ? lembarAlasan() : N.azan(v), azan: v => v === 'nyala' ? N ? N.azan(v) : bunyikan(azanNow.p, true) : tutupAzan(v)
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const k = b.getBoundingClientRect(); ketuk = { x: k.left + k.width / 2, y: k.top + k.height / 2, t: Date.now(), balik: b.matches('.kembali') }; aksi[b.dataset.a](b.dataset.v, b); pegas(b); });
 // Dikosongkan saat ditutup, supaya reload dan onLocation tidak mengira lembarnya masih terbuka.
@@ -903,6 +908,7 @@ dlg.addEventListener('close', () => { if (!dlg.open) { if (dlg.contains(toast.e)
 dlg.addEventListener('submit', e => {
   if (e.target.id === 'fhal') { e.preventDefault(); const n = Number($('#nohal').value); if (!(n >= 1 && n <= 604)) return toast('Isi angka 1 sampai 604.'); tutup(); return bukaSub('hal:' + n); }
   e.preventDefault(); const f = e.target;
+  if (f.id === 'flay') { const r = ambilAlasan(f); tutup(); N.azan('lewat:' + r); }
   if (f.id === 'fcatat') {
     const d = $('#cd').value, ps = pilihanDS();
     if (!ps.length) return toast('Pilih dulu sholatnya.');
