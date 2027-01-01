@@ -1,7 +1,8 @@
 {
- "kode": 63,
- "nama": "1.62",
+ "kode": 64,
+ "nama": "1.63",
  "baru": [
-  "Alasan bisa dipilih sekali untuk semua sholat"
+  "Alasan untuk semua menyembunyikan alasan satuan",
+  "Sholat yang belum masuk waktunya tidak bisa dicatat"
  ]
 }
