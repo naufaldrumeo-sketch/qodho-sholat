@@ -67,13 +67,13 @@ function agendaPada(d) {
 }
 
 // ---------- data ----------
-const kosong = () => ({ v: 1, since: Date.now(), loc: null, auto: false, adj: {}, on: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, snd: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, vol: 100, nama: '', ask: true, bar: true, siap: true, wkt: true, hbs: true, penuh: true, penuhv: 2, hadj: 0, baca: null, qf: 30, qt: true, ql: false, pen: [], riw: [], qs: 'indopak', qw: 'terang', qj: true, qm: '', qn: true, qo: 'Alafasy_128kbps', lf: 16, af: 16, agenda: [], done: {}, missed: [], old: { total: {}, log: [] } });
+const kosong = () => ({ v: 1, since: Date.now(), loc: null, auto: false, adj: {}, on: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, snd: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, vol: 100, nama: '', ask: true, bar: true, htg: true, siap: true, wkt: true, hbs: true, penuh: true, penuhv: 2, oto: true, jeda: false, otoSejak: 0, otoK: '', otoTahu: false, hadj: 0, baca: null, qf: 30, qt: true, ql: false, pen: [], riw: [], qs: 'indopak', qw: 'terang', qj: true, qm: '', qn: true, qo: 'Alafasy_128kbps', lf: 16, af: 16, agenda: [], done: {}, missed: [], old: { total: {}, log: [] } });
 const rapikan = o => {
   const s = kosong(); if (!o || typeof o !== 'object') return s;
   const p = k => k in NAMA, isDay = k => /^\d{4}-\d{2}-\d{2}$/.test(k), num = x => Math.max(0, Math.min(99999, Math.floor(Number(x) || 0)));
   if (Number(o.since)) s.since = Number(o.since);
   if (o.loc && isFinite(o.loc.lat) && isFinite(o.loc.lng)) s.loc = { name: String(o.loc.name || 'Lokasi saya'), lat: Number(o.loc.lat), lng: Number(o.loc.lng) };
-  s.nama = String(o.nama || '').trim().slice(0, 30); s.auto = !!o.auto; s.vol = o.vol == null ? 100 : Math.max(0, Math.min(100, Number(o.vol) || 0)); s.ask = o.ask !== false; s.bar = o.bar !== false; s.siap = o.siap !== false; s.wkt = o.wkt !== false; s.hbs = o.hbs !== false; s.penuh = o.penuhv !== 2 || o.penuh !== false; /* 1.59 sampai 1.61 bisa mematikannya tanpa sengaja */ if (o.bs === false) s.bs = false; s.hadj = Math.max(-2, Math.min(2, Math.round(Number(o.hadj) || 0)));
+  s.nama = String(o.nama || '').trim().slice(0, 30); s.auto = !!o.auto; s.vol = o.vol == null ? 100 : Math.max(0, Math.min(100, Number(o.vol) || 0)); s.ask = o.ask !== false; s.bar = o.bar !== false; s.htg = o.htg !== false; s.siap = o.siap !== false; s.wkt = o.wkt !== false; s.hbs = o.hbs !== false; s.penuh = o.penuhv !== 2 || o.penuh !== false; /* 1.59 sampai 1.61 bisa mematikannya tanpa sengaja */ s.oto = o.oto !== false; s.jeda = !!o.jeda; s.otoSejak = Number(o.otoSejak) || 0; s.otoK = isDay(o.otoK) ? o.otoK : ''; s.otoTahu = !!o.otoTahu; if (o.bs === false) s.bs = false; s.hadj = Math.max(-2, Math.min(2, Math.round(Number(o.hadj) || 0)));
   if (o.baca && o.baca.s >= 1 && o.baca.s <= 114 && o.baca.a >= 1) s.baca = { s: Number(o.baca.s), a: Math.min(SURAH[o.baca.s - 1][3], Number(o.baca.a)) };
   s.qf = Math.max(21, Math.min(51, Number(o.qf) || 30)); s.qt = o.qt !== false; s.ql = !!o.ql; s.qs = o.qs === 'utsmani' ? 'utsmani' : 'indopak'; s.qw = ['gelap', 'ikut'].includes(o.qw) ? o.qw : 'terang'; s.qj = o.qj !== false; s.qn = o.qn !== false; s.qm = ['ayat', 'hal'].includes(o.qm) ? o.qm : ''; if (QORI.some(k => k[0] === o.qo)) s.qo = o.qo;
   for (const k of ['lf', 'af']) s[k] = Math.max(13, Math.min(26, Number(o[k]) || 16));
@@ -163,6 +163,29 @@ function belumDitandai() {
   }
   return out;
 }
+// Catat otomatis: tiap jam 09.00 sholat kemarin yang belum ditandai masuk daftar tertinggal. Di Android dikerjakan Otomatis.java;
+// di sana yang ini hanya cadangan kalau alarmnya tidak jalan. Yang dihitung hanya sholat sesudah S.otoSejak.
+const OTO = 'Dicatat otomatis';
+function catatOtomatis() {
+  if (!ready || !S.loc || !S.oto || S.jeda || !S.otoTahu) return;
+  const n = new Date(), baru = []; let batas = '';
+  for (let i = 7; i > 0; i--) {
+    const d = geser(n, -i), k = key(d), jam9 = geser(d, 1); jam9.setHours(9, N ? 10 : 0, 0, 0);
+    if (k <= S.otoK || n < jam9) continue;
+    const t = waktu(d); batas = k;
+    for (const [p] of P) if (t[p] && t[p] >= Math.max(S.since, S.otoSejak) && !S.done[k]?.[p] && !S.missed.some(m => m.d === k && m.p === p)) { const m = { id: k + '-' + p, d: k, p, r: OTO, q: null }; S.missed.push(m); baru.push(m); }
+  }
+  if (!batas) return;
+  S.otoK = batas; save(); if (baru.length) toast(`${baru.length} sholat dicatat tertinggal otomatis`);
+}
+/** Yang dicatat otomatis lalu dihapus lewat edit berarti sebenarnya sudah sholat, jadi tidak ditanyakan lagi. */
+const batalOto = x => x.forEach(m => { if (m.r === OTO && !m.q) tandai(m.d, m.p); });
+/** Pemberitahuan sekali saja; catat otomatis baru berlaku sejak ini tampil. */
+function kabarOtomatis() {
+  if (!ready || !S.loc || S.otoTahu || !S.oto || dlg.open || azanNow || document.hidden || tab !== 'beranda' || sub) return;
+  S.otoTahu = true; S.otoSejak = Date.now(); save();
+  buka('<form><div><h2>Catat otomatis sudah aktif</h2><p class="mut" style="margin-top:6px">Mulai hari ini, sholat yang sampai besok jam 09.00 belum ditandai masuk daftar tertinggal. Kalau ternyata sudah sholat, ubah lewat ikon pensil.</p></div><button type="button" class="main" data-a="tutup">Mengerti</button><button type="button" class="plain" data-a="otomati">Matikan</button></form>');
+}
 const sisaLama = p => Math.max(0, (S.old.total[p] || 0) - S.old.log.filter(l => l.p === p).length);
 
 // ---------- tampilan ----------
@@ -240,7 +263,7 @@ ${W && !TERPASANG ? '<button data-a="pasang">Pasang di HP ini</button>' : ''}${t
 ${blm.length ? `<section><div><h2>Sudah sholat belum?</h2><p class="mut">Waktunya sudah lewat dan belum kamu tandai</p></div>${blm.slice(0, semuaBlm ? undefined : 3).map(b => `<div class="card row tny"><div><b>${nama(b.p, day(b.d))}</b><p class="mut">${b.d === k ? 'Hari ini' : b.d === key(geser(n, -1)) ? 'Kemarin' : tgl(day(b.d)).replace(/^\S+ /, '')}</p></div><div class="chips" style="flex-wrap:nowrap;flex:none"><button data-a="sudah" data-d="${b.d}" data-v="${b.p}">Sudah</button><button data-a="lewat" data-d="${b.d}" data-v="${b.p}">Tertinggal</button></div></div>`).join('')}${blm.length > 3 ? `<div class="row"><button class="plain lht" data-a="lihatblm" aria-expanded="${semuaBlm}">${semuaBlm ? 'Ringkas' : `Lihat ${blm.length - 3} lainnya`}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><button class="plain" data-a="semuasudah">Tandai semua sudah</button></div>` : ''}</section>` : ''}
 <button class="main" data-a="catat">Catat sholat tertinggal</button>
 <section><div class="row"><h2>Sisa per sholat</h2>${buka.length ? `<b class="jml">${buka.length} sholat</b>` : ''}</div><div class="five">${P.map(([p, nm]) => `<div class="tile">${nm}<span class="num">${buka.filter(m => m.p === p).length}</span><small>hari</small></div>`).join('')}</div></section>
-${hari.length ? `<section><div><h2>Hari yang harus diqodho</h2><p class="mut">Ketuk nama sholat kalau sudah diqodho</p></div>${hari.map(h => { const x = buka.filter(m => m.d === h).sort((a, b) => P.findIndex(q => q[0] === a.p) - P.findIndex(q => q[0] === b.p)); const tb = x.map(m => `<button data-a="qodho" data-v="${esc(m.id)}" aria-label="${namaM(m)}, ${esc(m.r || 'tanpa alasan')}">${namaM(m)}<small>${m.r === SIBUK ? 'Aktv. lain' : esc(m.r) || '–'}</small></button>`).join('');
+${hari.length ? `<section><div><h2>Hari yang harus diqodho</h2><p class="mut">Ketuk nama sholat kalau sudah diqodho</p></div>${hari.map(h => { const x = buka.filter(m => m.d === h).sort((a, b) => P.findIndex(q => q[0] === a.p) - P.findIndex(q => q[0] === b.p)); const tb = x.map(m => `<button data-a="qodho" data-v="${esc(m.id)}" aria-label="${namaM(m)}, ${esc(m.r || 'tanpa alasan')}">${namaM(m)}<small>${m.r === SIBUK ? 'Aktv. lain' : m.r === OTO ? 'Otomatis' : esc(m.r) || '–'}</small></button>`).join('');
     return `<div class="kh"><div class="atas"><div><b>${tgl(day(h))}</b><p class="mut">${tglH(day(h))}</p></div><div class="kn"><button class="pn" data-a="ubahhari" data-v="${h}" aria-label="Ubah ${tgl(day(h))}">${PENSIL}</button>${x.length > 1 ? `<button class="sem" data-a="qodhohari" data-v="${h}">Qodho semua</button>` : ''}</div></div><div class="tb">${tb}</div></div>`; }).join('')}</section>` : ''}
 ${beres.length ? `<section><h2>Sudah diqodho</h2>${beres.map(m => `<div><b>${judulM(m)}</b><p class="mut">Diqodho ${tgl(new Date(m.q))}, ${jam(new Date(m.q))}</p></div>`).join('')}</section>` : ''}
 <section><div class="row"><h2 style="margin-right:auto">Utang lama</h2>${lama ? `${sLama ? `<b class="jml">${sLama} sholat</b>` : ''}<button class="plain pensil" data-a="lama" aria-label="Ubah utang lama">${PENSIL}</button>` : '<button class="plain" data-a="lama">Isi</button>'}</div>${lama ? `<div class="bar"><i style="width:${100 * (lama - sLama) / lama}%"></i></div><p class="mut">${sLama ? 'Ketuk sholatnya setiap selesai mengqodho satu hari' : 'Alhamdulillah, utang lama sudah lunas'}</p><div class="five">${P.map(([p, nm]) => `<button class="tile" data-a="bayar" data-v="${p}" ${sisaLama(p) ? '' : 'disabled'}>${nm}<span class="num">${sisaLama(p)}</span><small>hari</small></button>`).join('')}</div>${S.old.log.length ? `<button class="plain" style="align-self:flex-start" data-a="batal">Batalkan ${NAMA[S.old.log.at(-1).p]} yang terakhir dicatat</button>` : ''}` : '<p class="mut">Untuk sholat lama yang tanggalnya sudah lupa. Isi perkiraan jumlah harinya per waktu sholat.</p>'}</section>
@@ -273,7 +296,7 @@ function insight() {
   const pr = hit(m => NAMA[m.p]), pt = pr.filter(x => x[1] === pr[0][1]);
   if (M.length > 4 && pt.length < 4) o.sholat = [`${dan(pt.map(x => x[0]))} paling sering tertinggal`, `${pt.length > 1 ? 'Masing-masing ' : ''}${pr[0][1]} hari. Beri perhatian lebih di ${pt.length > 1 ? 'waktu-waktu ini' : 'waktu ini'}.`];
   if (sisa > 5) o.lima = ['Qodho sehabis sholat wajib', `Tambah satu qodho tiap selesai sholat wajib. ${sisa} sholat selesai dalam ${Math.ceil(sisa / 5)} hari.`];
-  const al = hit(m => m.r);
+  const al = hit(m => m.r === OTO ? '' : m.r);
   if (al[0]?.[1] > 2) o.alasan = [`${al[0][0]} jadi alasan terbanyak`, `${al[0][1]} dari ${M.length} sholat. ${SARAN[al[0][0]] || 'Kenali polanya, lalu siapkan jalan keluarnya.'}`];
   const tua = [...B].sort((a, b) => a.d < b.d ? -1 : 1)[0];
   if (tua) o.tua = ['Mulai dari yang paling lama', `Catatan tertua yang belum diqodho: ${judulM(tua)}.`];
@@ -707,7 +730,7 @@ function lembarSet() {
 ${N ? `<p class="mut">Volume 100% mengikuti volume alarm HP. Saat azan tampil, tombol volume HP juga bisa dipakai.</p><p>Suara: <b>${esc(N.soundName() || 'Azan Irama Takbir')}</b></p><button data-a="uji">Coba azan 10 detik lagi</button><button data-a="suara">Pakai suara lain dari HP</button>${N.soundName() ? '<button data-a="bawaan">Pakai Azan Irama Takbir lagi</button>' : ''}` : `<button data-a="suaraweb">${suaraOn ? 'Suara aktif, ketuk untuk mematikan' : 'Aktifkan suara azan'}</button><button data-a="ujiweb">Coba azan sekarang</button>${IOS ? '<p class="mut">Di iPhone, volume mengikuti tombol volume di samping HP</p>' : ''}<p class="mut">Di versi web, azan hanya muncul selama halaman ini terbuka, dan suara perlu diaktifkan setiap kali halaman dibuka</p>`}</section>
 ${N ? `<section><b>Izin supaya azan tampil penuh</b>${[['notif', 'Notifikasi'], ['full', 'Notifikasi layar penuh'], ['overlay', 'Tampil di atas aplikasi lain'], ['alarm', 'Alarm tepat waktu'], ['battery', 'Tanpa batasan baterai'], ['dnd', 'Azan saat Jangan ganggu']].map(([k, n]) => `<div class="row"><span>${n}</span>${iz[k] ? '<b>✓ Aktif</b>' : `<button data-a="izin" data-v="${k}">${k === 'dnd' ? 'Atur' : 'Izinkan'}</button>`}</div>`).join('')}${iz.dnd !== false ? '' : '<p class="mut">Jangan ganggu di HP-mu membisukan alarm, jadi azan tidak terdengar. Ketuk Atur, buka pengecualian suara, lalu nyalakan Alarm.</p>'}${iz.battery ? '' : '<p class="mut">Kalau yang terbuka halaman info aplikasi, pilih Baterai, lalu pilih Tidak dibatasi.</p>'}</section>` : ''}
 <section><b>Koreksi jadwal (menit)</b><p class="mut">Kalau berbeda dengan masjid di dekatmu</p><div class="five">${P.map(([p, n]) => `<label for="adj-${p}" style="font-size:13px">${n}<input style="padding:0 4px;text-align:center" type="number" min="-30" max="30" id="adj-${p}" data-adj="${p}" value="${S.adj[p] || 0}"></label>`).join('')}</div></section>
-<section><label class="check" for="ask">${N ? 'Tanya sholat yang belum ditandai, juga lewat notifikasi' : 'Tanya sholat yang belum ditandai'}<input type="checkbox" id="ask" ${S.ask ? 'checked' : ''}></label>${N ? `<label class="check" for="bar">Tampilkan sisa qodho di bar notifikasi<input type="checkbox" id="bar" ${S.bar ? 'checked' : ''}></label>` : ''}${N || pushAktif() ? `<label class="check" for="siap">Ingatkan 20 menit sebelum waktu sholat<input type="checkbox" id="siap" ${S.siap ? 'checked' : ''}></label><label class="check" for="wkt">Beri tahu saat waktu sholat masuk<input type="checkbox" id="wkt" ${S.wkt ? 'checked' : ''}></label><label class="check" for="hbs">Ingatkan 15 menit sebelum waktu sholat habis<input type="checkbox" id="hbs" ${S.hbs ? 'checked' : ''}></label>${N ? `<label class="check" for="lyr">Tampilkan pengingat sholat layar penuh<input type="checkbox" id="lyr" ${S.penuh ? 'checked' : ''}></label>` : ''}` : ''}</section>
+<section><label class="check" for="ask">${N ? 'Tanya sholat yang belum ditandai, juga lewat notifikasi' : 'Tanya sholat yang belum ditandai'}<input type="checkbox" id="ask" ${S.ask ? 'checked' : ''}></label><label class="check" for="oto"><span class="dua">Catat otomatis yang belum ditandai<small class="mut">Setiap jam 09.00, sholat kemarin yang belum ditandai masuk daftar tertinggal</small></span><input type="checkbox" id="oto" ${S.oto ? 'checked' : ''}></label><label class="check" for="jeda"><span class="dua">Jeda sementara<small class="mut">Misalnya saat haid. Tidak ada yang dicatat sampai jeda dimatikan</small></span><input type="checkbox" id="jeda" ${S.jeda ? 'checked' : ''}></label>${N ? `<label class="check" for="htg">Tampilkan hitung mundur di bar notifikasi<input type="checkbox" id="htg" ${S.htg ? 'checked' : ''}></label><label class="check" for="bar">Tampilkan sisa qodho di bar notifikasi<input type="checkbox" id="bar" ${S.bar ? 'checked' : ''}></label>` : ''}${N || pushAktif() ? `<label class="check" for="siap">Ingatkan 20 menit sebelum waktu sholat<input type="checkbox" id="siap" ${S.siap ? 'checked' : ''}></label><label class="check" for="wkt">Beri tahu saat waktu sholat masuk<input type="checkbox" id="wkt" ${S.wkt ? 'checked' : ''}></label><label class="check" for="hbs">Ingatkan 15 menit sebelum waktu sholat habis<input type="checkbox" id="hbs" ${S.hbs ? 'checked' : ''}></label>${N ? `<label class="check" for="lyr">Tampilkan pengingat sholat layar penuh<input type="checkbox" id="lyr" ${S.penuh ? 'checked' : ''}></label>` : ''}` : ''}</section>
 <section><b>Geser tanggal Hijriah (hari)</b>${segmen('hadj', String(S.hadj), [['-2', '−2'], ['-1', '−1'], ['0', '0'], ['1', '+1'], ['2', '+2']])}<p class="mut">Hari ini ${tglH(new Date())}</p></section>
 <section><b>Cadangan data</b><button data-a="ekspor">Simpan cadangan ke file</button><button data-a="imporklik">Pulihkan dari file</button><input type="file" id="impor" accept=".json,application/json,text/plain" hidden></section>
 <button class="plain" data-a="tutup">Tutup</button></div>`);
@@ -744,17 +767,22 @@ const posisi = () => N ? N.pos() : au.paused ? -1 : au.currentTime * 1000;   // 
 const MASJID = (a, b) => `<path d="M0 1000V664H58V566H54V558H58V538L68 514L78 538V558H82V566H78V664H104V640C104 610 158 592 195 540C232 592 286 610 286 640V664H312V566H308V558H312V538L322 514L332 538V558H336V566H332V664H390V1000Z" fill="${a}"/><g class="lentera" fill="${b}"><path d="M194 540V526H196V540ZM199 510A8 8 0 1 0 203 522A6.500 6.500 0 1 1 199 510Z"/><path d="M186 664V640Q186 630 195 622Q204 630 204 640V664ZM150 664V648Q150 641 156 636Q162 641 162 648V664ZM228 664V648Q228 641 234 636Q240 641 240 648V664Z" opacity=".85"/><path d="M65 584V576Q65 573 68 570Q71 573 71 576V584ZM319 584V576Q319 573 322 570Q325 573 325 576V584Z" opacity=".85"/></g>`;
 const latarPenuh = m => { const g = ART[m][1].replace(/<path d="M0 1000V610[^>]*>(<\/path>)?/, ''), isi = { pagi: `<g transform="translate(0 22)">${MASJID('#BCD2BB', '#2F6148')}</g>`, siang: `<clipPath id="sM"><path d="M36 1002V302C36 200 126 170 195 80C264 170 354 200 354 302V1002Z"/></clipPath><g clip-path="url(#sM)">${MASJID('#1A5041', '#E3BD62')}</g><g class="lentera" stroke="#E3BD62" stroke-width="1.600" fill="none" stroke-linejoin="round"><path d="M195 80V150"/><circle cx="195" cy="154" r="4"/><path d="M195 158L179 178H211Z" fill="#E3BD62"/><path d="M181 178L176 190V216L184 230H206L214 216V190L209 178Z" fill="#E3BD62" fill-opacity=".22"/><path d="M188 178V230M202 178V230M176 203H214"/><path d="M186 230H204L200 238H190Z" fill="#E3BD62"/><path d="M195 238V248"/></g><circle class="lentera" cx="195" cy="203" r="7" fill="#FFE9A8"/>`, sore: MASJID('#4A1F24', '#F2A65A'), malam: MASJID('#131D42', '#EBC56A') }; return g.replace(/<\/svg>$/, isi[m] + '</svg>'); };
 const BATAS = '<svg class="batas" viewBox="0 0 150 12" aria-hidden="true"><path d="M4 6H62M88 6H146" stroke="currentColor" stroke-linecap="round"/><path d="M75 1L80 6L75 11L70 6Z" fill="currentColor"/></svg>';
+const SERAMBI = '<svg class="serambi" viewBox="0 0 306 52" aria-hidden="true"><g fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2"><path d="M13 46V22Q13 12 27 4Q41 12 41 22V46Z"/><path d="M55 46V22Q55 12 69 4Q83 12 83 22V46Z"/><path d="M97 46V22Q97 12 111 4Q125 12 125 22V46Z"/><path d="M139 46V22Q139 12 153 4Q167 12 167 22V46Z"/><path d="M181 46V22Q181 12 195 4Q209 12 209 22V46Z"/><path d="M223 46V22Q223 12 237 4Q251 12 251 22V46Z"/><path d="M265 46V22Q265 12 279 4Q293 12 293 22V46Z"/></g><path d="M4 50H302" stroke="currentColor" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round"/></svg>';
 /** Notifikasi yang tampil layar penuh (Android). jenis: siap, masuk, habis, lewat. Jawabannya dicatat oleh Layar.java. */
 function layarNotif(jenis, p, at, habis, d) {
   document.documentElement.dataset.w = masa(p); const e = $('#azan'), n = nama(p, d ? day(d) : at), b = (v, t, c = '') => `<button class="${c}" data-a="layar" data-v="${v}">${t}</button>`, sdh = b('done', 'Sudah sholat', 'main');
-  const mnt = t => { const m = Math.ceil((t - Date.now()) / 6e4); return m > 0 ? m + ' menit lagi' : ''; };
+  const ke = { siap: [at, 'Menuju ' + n], masuk: [habis, 'Sisa waktu ' + n], habis: [habis, 'Sisa waktu ' + n] }[jenis], sisa = () => ke ? Math.max(0, Math.ceil((ke[0] - Date.now()) / 1e3)) : 0;
   const [sub, pukul, besar, ket, tombol] = {
-    siap: ['Persiapan sholat', jam(at), () => mnt(at) || 'Sudah masuk waktu', 'Yuk bersiap-siap dan ambil wudhu.', b('close', 'Siap', 'main') + b('snooze', 'Ingatkan 10 menit lagi', 'lebar')],
+    siap: ['Persiapan sholat', jam(at), () => sisa() ? '' : 'Sudah masuk waktu', 'Yuk bersiap-siap dan ambil wudhu.', b('close', 'Siap', 'main') + b('snooze', 'Ingatkan 10 menit lagi', 'lebar')],
     masuk: ['Telah masuk waktu', jam(at), () => 'Mari tunaikan sholat', 'Sholat di awal waktu lebih utama.', sdh + b('snooze', 'Ingatkan lagi') + b('close', 'Tutup')],
-    habis: ['Waktu hampir habis', 'sampai ' + jam(habis), () => mnt(habis) || 'Waktunya sudah lewat', 'Sudah sholat belum? Kalau belum, yuk segera.', sdh + b('snooze', 'Ingatkan lagi') + b('close', 'Tutup')],
+    habis: ['Waktu hampir habis', 'sampai ' + jam(habis), () => sisa() ? '' : 'Waktunya sudah lewat', 'Sudah sholat belum? Kalau belum, yuk segera.', sdh + b('snooze', 'Ingatkan lagi') + b('close', 'Tutup')],
     lewat: ['Sudah sholat belum?', d ? tgl(day(d)) : '', () => 'Waktunya sudah lewat', 'Tandai supaya catatanmu tetap lengkap.', sdh + b('lewat', 'Tertinggal') + b('close', 'Nanti saja')] }[jenis];
-  e.hidden = false; e.innerHTML = latarPenuh(masa(p)) + `<div class="t"><p class="sub">${sub}</p><h1>${n}</h1><p class="pukul">${pukul}</p>${BATAS}<p class="wkt"></p><p class="ket">${ket}</p></div><div class="b">${tombol}</div>`;
-  const isi = () => { $('#azan .wkt').textContent = besar(); }; isi(); setInterval(isi, 5000);
+  e.hidden = false; e.innerHTML = latarPenuh(masa(p)) + `<div class="t"><p class="sub">${sub}</p><h1>${n}</h1><p class="pukul">${pukul}</p>${BATAS}<p class="wkt"></p><p class="ket">${ket}</p></div><div class="hm"></div><div class="b">${tombol}</div>`;
+  // Hitung mundur mengisi tanah lapang di bawah masjid; di layar pendek pindah ke dalam lingkaran.
+  const hm = $('#azan .hm'); hm.style.bottom = $('#azan .b').offsetHeight - 22 + 'px'; const muat = hm.offsetHeight >= 54;
+  const isi = () => { const x = sisa(), z = v => String(v).padStart(2, '0'), t = x ? (x >= 3600 ? Math.floor(x / 3600) + ':' : '') + z(Math.floor(x / 60) % 60) + ':' + z(x % 60) : '';
+    $('#azan .wkt').textContent = besar() || (muat ? '' : t); hm.innerHTML = !muat ? '' : t ? `<small>${ke[1]}</small><b role="timer">${t}</b>` : SERAMBI; };
+  isi(); setInterval(isi, 1000);
 }
 function layarAzan(p, at) {
   window.jedaMurattal(); document.body.classList.remove('bacaan');
@@ -833,6 +861,7 @@ const aksi = {
   sudah: (p, e) => { tandai(e.dataset.d, p); save(); }, lewat: (p, e) => lembarCatat(e.dataset.d, p),
   lihatblm: () => { semuaBlm = !semuaBlm; draw(); }, semuasudah: () => { belumDitandai().forEach(b => tandai(b.d, b.p)); save(); },
   pilih: v => { if (v in DS.isi) { DS.lama[v] = DS.isi[v]; delete DS.isi[v]; if (DS.buka === v) DS.buka = ''; } else { const al = Object.values(DS.isi); DS.isi[v] = !DS.pisah && al[0] && al.every(x => x === al[0]) ? al[0] : DS.lama[v] || ''; } segarGab(); },
+  otomati: () => { S.oto = false; tutup(); save(); toast('Catat otomatis dimatikan. Bisa dinyalakan lagi di Pengaturan.'); },
   bedakan: () => { DS.pisah = true; segarGab(); },
   bukaalasan: v => { DS.buka = DS.buka === v ? '' : v; if (v !== '@') DS.pisah = true; segarGab(); },
   hari: v => { pilih = v; draw(); }, lihat: v => { pilih = v; bln = new Date(day(v).getFullYear(), day(v).getMonth(), 1); draw(); scrollTo(0, 0); },
@@ -840,14 +869,14 @@ const aksi = {
   tambahagenda: () => buka(`<form id="fagenda"><h2>Tambah agenda</h2><label for="at">Nama agenda<input id="at" maxlength="80" required autocomplete="off" placeholder="Misalnya kajian Ahad pagi"></label>${pilihTgl('ad', 'Tanggal', pilih)}<button class="main">Simpan</button><button type="button" class="plain" data-a="tutup">Batal</button></form>`),
   hapusagenda: (id, e) => { if (!e.dataset.y) { e.dataset.y = 1; e.textContent = 'Yakin?'; return; } S.agenda = S.agenda.filter(a => a.id !== id); save(); },
   qodhohari: h => lembarQodhoHari(h), ubahhari: lembarUbahHari,
-  hapushari: (h, e) => { if (!e.dataset.y) { e.dataset.y = 1; e.textContent = 'Ketuk sekali lagi untuk menghapus'; return; } S.missed = S.missed.filter(m => m.d !== h || m.q); tutup(); save(); toast('Catatan ' + tgl(day(h)) + ' dihapus'); },
+  hapushari: (h, e) => { if (!e.dataset.y) { e.dataset.y = 1; e.textContent = 'Ketuk sekali lagi untuk menghapus'; return; } batalOto(S.missed.filter(m => m.d === h)); S.missed = S.missed.filter(m => m.d !== h || m.q); tutup(); save(); toast('Catatan ' + tgl(day(h)) + ' dihapus'); },
   alasan: (v, e) => {
     if ($('#gab') && DS.buka === '@') { const al = Object.values(DS.isi), lain = v === '*'; if (!(lain && al.every(x => x === al[0] && alasanLain(x)))) for (const k in DS.isi) DS.isi[k] = lain ? 'Lainnya' : v; DS.pisah = false; if (!lain) DS.buka = ''; segarGab(); if (lain) $('#cr').focus(); return; }
     if ($('#gab')) { const r = DS.isi[DS.buka], x = v === '*' ? 'Lainnya' : v; DS.isi[DS.buka] = r === v || v === '*' && alasanLain(r) ? '' : x; segarGab(); const c = $('#cr'); if (!c.hidden) c.focus(); return; }
     const a = e.getAttribute('aria-pressed') !== 'true'; dlg.querySelectorAll('[data-a=alasan]').forEach(b => b.setAttribute('aria-pressed', false)); e.setAttribute('aria-pressed', a); const c = $('#cr'); c.hidden = !(a && v === '*'); if (!c.hidden) c.focus(); },
   qodho: lembarQodho, ubah: lembarUbah,
   belum: id => { S.missed.find(m => m.id === id).q = null; tutup(); save(); },
-  hapus: (id, e) => { if (!e.dataset.y) { e.dataset.y = 1; e.textContent = 'Ketuk sekali lagi untuk menghapus'; return; } S.missed = S.missed.filter(m => m.id !== id); tutup(); save(); toast('Catatan dihapus'); },
+  hapus: (id, e) => { if (!e.dataset.y) { e.dataset.y = 1; e.textContent = 'Ketuk sekali lagi untuk menghapus'; return; } batalOto(S.missed.filter(m => m.id === id)); S.missed = S.missed.filter(m => m.id !== id); tutup(); save(); toast('Catatan dihapus'); },
   bayar: p => { S.old.log.push({ p, at: Date.now() }); save(); toast(`Qodho ${NAMA[p]} dicatat, sisa ${sisaLama(p)} hari`); },
   batal: () => { S.old.log.pop(); save(); toast('Dibatalkan'); },
   kota: lembarKota, pilihkota: v => { const k = KOTA[v]; S.loc = { name: k.name, lat: k.lat, lng: k.lng }; S.auto = false; save(); lembarSet(); toast('Lokasi diatur: ' + k.name + (k.prov ? ', ' + k.prov : '')); },
@@ -887,7 +916,7 @@ dlg.addEventListener('submit', e => {
     if (!ps.length) return toast('Pilih minimal satu sholat, atau hapus catatannya.');
     const sisa = S.missed.filter(m => m.d !== h || m.q), bentrok = ps.filter(p => sisa.some(m => m.d === d && m.p === p));
     if (bentrok.length) return toast(`${bentrok.map(p => nama(p, day(d))).join(', ')} di ${tgl(day(d))} sudah tercatat.`);
-    S.missed = [...sisa, ...ps.map(p => ({ id: d + '-' + p, d, p, r: DS.isi[p], q: null }))];
+    batalOto(S.missed.filter(m => m.d === h && !(d === h && ps.includes(m.p)))); S.missed = [...sisa, ...ps.map(p => ({ id: d + '-' + p, d, p, r: DS.isi[p], q: null }))];
     ps.forEach(p => { if (S.done[d]) delete S.done[d][p]; }); tutup(); save(); toast('Perubahan disimpan');
   }
   if (f.id === 'fqhari') { const v = $('#qh'), q = v.value === v.dataset.awal ? Date.now() : new Date(v.value).getTime(), x = S.missed.filter(m => m.d === f.dataset.d && !m.q); x.forEach(m => m.q = q); tutup(); save(); toast(`Alhamdulillah, ${x.length} qodho dicatat`); }
@@ -906,8 +935,9 @@ document.addEventListener('change', async e => {
   if (t.id === 'vol') { S.vol = Number(t.value); save(); if (au) au.volume = (S.vol / 100) ** 2; }
   if (t.dataset.adj) { S.adj[t.dataset.adj] = Math.max(-30, Math.min(30, Math.round(Number(t.value) || 0))); save(); }
   if (t.id === 'penuh') { const y = t.checked; for (const [k] of y ? bisaDicatat() : DS.pil) if (y !== (k in DS.isi)) aksi.pilih(k); }
+  if (t.id === 'oto' || t.id === 'jeda') { S[t.id] = t.checked; S.otoTahu = true; if (S.oto && !S.jeda) S.otoSejak = Date.now(); save(); }
   if (t.id === 'lyr') { S.penuh = t.checked; save(); } // bukan #penuh: itu "Satu hari penuh" di lembar Catat
-  if (['bar', 'siap', 'wkt', 'hbs'].includes(t.id)) { S[t.id] = t.checked; save(); }
+  if (['bar', 'htg', 'siap', 'wkt', 'hbs'].includes(t.id)) { S[t.id] = t.checked; save(); }
   if (['qt', 'ql', 'qj', 'qn'].includes(t.id)) { S[t.id] = t.checked; save(); }
   if (t.id === 'ask') { S.ask = t.checked; save(); }
   if (t.id === 'impor' && t.files[0]) terima(await t.files[0].text());
@@ -928,5 +958,5 @@ const h = location.hash.split(',');
 window.ikuti = ikuti;
 if (N && h[0] === '#azan') { layarAzan(h[1], new Date(Number(h[2]))); azanNow.uji = h[3] === 'uji'; }
 else if (N && h[0] === '#layar') layarNotif(h[1], h[2], new Date(Number(h[3])), new Date(Number(h[4])), h[5]);
-else { if (W) { navigator.serviceWorker?.register('sw.js').catch(() => { }); navigator.storage?.persist?.(); cekOtomatis(0); if (S.auto) mintaLokasi(); setTimeout(ajak, 1200); setTimeout(sinkronPush, 4000); } if (N) { if (S.auto) N.requestLocation(); cekOtomatis(0); } setInterval(() => { detik(); if (!document.hidden) { cekOtomatis(18e5); tampilAntre(); } }, 15000); }
+else { if (W) { navigator.serviceWorker?.register('sw.js').catch(() => { }); navigator.storage?.persist?.(); cekOtomatis(0); if (S.auto) mintaLokasi(); setTimeout(ajak, 1200); setTimeout(sinkronPush, 4000); } if (N) { if (S.auto) N.requestLocation(); cekOtomatis(0); } setTimeout(() => { catatOtomatis(); kabarOtomatis(); }, 2500); setInterval(() => { detik(); catatOtomatis(); if (!document.hidden) { cekOtomatis(18e5); tampilAntre(); kabarOtomatis(); } }, 15000); }
 }

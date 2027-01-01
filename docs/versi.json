@@ -1,7 +1,10 @@
 {
- "kode": 65,
- "nama": "1.64",
+ "kode": 66,
+ "nama": "1.65",
  "baru": [
-  "Jumlah sholat di Sisa per sholat dan Utang lama"
+  "Kartu hitung mundur ke sholat berikutnya selalu tampil di bar notifikasi Android",
+  "Layar pengingat kini punya hitung mundur sampai detik, di semua tema",
+  "Catat otomatis: setiap jam 09.00, sholat kemarin yang belum ditandai masuk daftar tertinggal",
+  "Jeda sementara dan sakelar baru di Pengaturan"
  ]
 }

@@ -1,9 +1,12 @@
 {
-  "kode": 65,
-  "nama": "1.64",
-  "baru": [
-    "Jumlah sholat di Sisa per sholat dan Utang lama"
-  ],
-  "apk": "rilis/QodhoSholat-1.64.apk",
-  "sha256": "90c77e3379ce363b6ede1d449ddd7495c340f6c121816daa03d566b1d448b87c"
+ "kode": 66,
+ "nama": "1.65",
+ "baru": [
+  "Kartu hitung mundur ke sholat berikutnya selalu tampil di bar notifikasi Android",
+  "Layar pengingat kini punya hitung mundur sampai detik, di semua tema",
+  "Catat otomatis: setiap jam 09.00, sholat kemarin yang belum ditandai masuk daftar tertinggal",
+  "Jeda sementara dan sakelar baru di Pengaturan"
+ ],
+ "apk": "rilis/QodhoSholat-1.65.apk",
+ "sha256": "e1763a971bf392206544cd67ebb40ae0f5d47cbca5a7c5afc0749bc7273b406a"
 }
