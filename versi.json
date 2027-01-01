@@ -1,9 +1,11 @@
 {
-  "kode": 59,
-  "nama": "1.58",
+  "kode": 60,
+  "nama": "1.59",
   "baru": [
-    "Insight di Statistik, berganti setiap hari"
+    "Pengingat sholat tampil layar penuh, langsung bisa dijawab",
+    "Pintasan Doa pilihan di halaman Al-Qur'an",
+    "Gambar masjid seragam di layar azan"
   ],
-  "apk": "rilis/QodhoSholat-1.58.apk",
-  "sha256": "2c293c7217bc89d17692b2558f0523dd5c504857f3d07a49f553958ab3a14ae0"
+  "apk": "rilis/QodhoSholat-1.59.apk",
+  "sha256": "1c9d18ef557e8f90b9ca8d2741848ec9bfa23d46da1af580c5860603d391a266"
 }
