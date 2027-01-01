@@ -1,9 +1,7 @@
 {
- "kode": 67,
- "nama": "1.66",
+ "kode": 68,
+ "nama": "1.67",
  "baru": [
-  "Di layar Sudah sholat belum, ketuk Tertinggal untuk memilih alasannya dulu sebelum tersimpan",
-  "Notifikasi azan tidak lagi muncul sebagai popup yang menutupi layar azan",
-  "Isi kartu di halaman Lainnya kini rata tengah"
+  "Tombol Tertinggal di bar notifikasi kini membuka pilihan alasan dulu sebelum tersimpan"
  ]
 }

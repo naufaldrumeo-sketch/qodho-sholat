@@ -1,11 +1,9 @@
 {
- "kode": 67,
- "nama": "1.66",
+ "kode": 68,
+ "nama": "1.67",
  "baru": [
-  "Di layar Sudah sholat belum, ketuk Tertinggal untuk memilih alasannya dulu sebelum tersimpan",
-  "Notifikasi azan tidak lagi muncul sebagai popup yang menutupi layar azan",
-  "Isi kartu di halaman Lainnya kini rata tengah"
+  "Tombol Tertinggal di bar notifikasi kini membuka pilihan alasan dulu sebelum tersimpan"
  ],
- "apk": "rilis/QodhoSholat-1.66.apk",
- "sha256": "5d1fd8336108a3297048780184a3eaa4cf7d7817b0824412557d0bedf6030389"
+ "apk": "rilis/QodhoSholat-1.67.apk",
+ "sha256": "9f7057fc3b244a7461f387f4e61193c02b3ac4d10c565f6c56253008729d3000"
 }

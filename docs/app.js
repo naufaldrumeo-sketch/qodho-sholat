@@ -963,6 +963,6 @@ boot().then?.(() => { });
 const h = location.hash.split(',');
 window.ikuti = ikuti;
 if (N && h[0] === '#azan') { layarAzan(h[1], new Date(Number(h[2]))); azanNow.uji = h[3] === 'uji'; }
-else if (N && h[0] === '#layar') layarNotif(h[1], h[2], new Date(Number(h[3])), new Date(Number(h[4])), h[5]);
+else if (N && h[0] === '#layar') { layarNotif(h[1], h[2], new Date(Number(h[3])), new Date(Number(h[4])), h[5]); if (h[6] === 'alasan') lembarAlasan(); }
 else { if (W) { navigator.serviceWorker?.register('sw.js').catch(() => { }); navigator.storage?.persist?.(); cekOtomatis(0); if (S.auto) mintaLokasi(); setTimeout(ajak, 1200); setTimeout(sinkronPush, 4000); } if (N) { if (S.auto) N.requestLocation(); cekOtomatis(0); } setTimeout(() => { catatOtomatis(); kabarOtomatis(); }, 2500); setInterval(() => { detik(); catatOtomatis(); if (!document.hidden) { cekOtomatis(18e5); tampilAntre(); kabarOtomatis(); } }, 15000); }
 }
