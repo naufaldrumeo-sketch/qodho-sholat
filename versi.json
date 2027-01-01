@@ -1,11 +1,9 @@
 {
-  "kode": 64,
-  "nama": "1.63",
+  "kode": 65,
+  "nama": "1.64",
   "baru": [
-    "Alasan untuk semua menyembunyikan alasan satuan",
-    "Sholat yang belum masuk waktunya tidak bisa dicatat",
-    "Lewat tengah malam, pencatatan tetap di hari kemarin sampai Subuh"
+    "Jumlah sholat di Sisa per sholat dan Utang lama"
   ],
-  "apk": "rilis/QodhoSholat-1.63.apk",
-  "sha256": "591c090212793ea41070296c57ccad4ec4d4e84668a5f32613d779540142e91c"
+  "apk": "rilis/QodhoSholat-1.64.apk",
+  "sha256": "90c77e3379ce363b6ede1d449ddd7495c340f6c121816daa03d566b1d448b87c"
 }

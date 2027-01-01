@@ -1,8 +1,7 @@
 {
- "kode": 64,
- "nama": "1.63",
+ "kode": 65,
+ "nama": "1.64",
  "baru": [
-  "Alasan untuk semua menyembunyikan alasan satuan",
-  "Sholat yang belum masuk waktunya tidak bisa dicatat"
+  "Jumlah sholat di Sisa per sholat dan Utang lama"
  ]
 }
