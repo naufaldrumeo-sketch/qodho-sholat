@@ -249,12 +249,48 @@ function riwayat() {
   const b = Object.keys(lama).sort().reverse().slice(0, 366).map(d => `<div><b class="hr">${judul(d, 'diqodho')}</b>${P.map(([p, n]) => lama[d][p] ? `<i class="ok" role="img" aria-label="${n} ${lama[d][p]} kali">${lama[d][p] > 1 ? lama[d][p] : cek}</i>` : kosong).join('')}</div>`).join('');
   return kepala('Riwayat') + `<main class="riw">${segmen('filter', filter, [['semua', 'Semua'], ['belum', 'Belum'], ['sudah', 'Sudah']])}${a ? tabel(a) + '<div class="lgr"><span><i></i>Belum diqodho</span><span><i class="ok"></i>Sudah diqodho</span></div>' : b ? '' : '<p class="mut">Belum ada catatan di sini.</p>'}${b ? `<h2>Utang lama yang sudah diqodho</h2>${tabel(b)}` : ''}</main>`;
 }
+// ---------- insight harian ----------
+const SARAN = { Sakit: 'Saat sakit, sholat boleh sambil duduk atau berbaring semampunya.', Ketiduran: 'Nyalakan azan dengan suara, atau tidur lebih awal malam ini.', Pekerjaan: 'Coba sisihkan 10 menit begitu azan berbunyi.', 'Sibuk (aktivitas lain)': 'Coba sisihkan 10 menit begitu azan berbunyi.', Malas: 'Mulai dari wudhu dulu. Biasanya sisanya jadi ringan.' };
+/** Semua insight yang datanya cukup: { id: [judul, isi] }. */
+function insight() {
+  const n = new Date(), M = S.missed, B = M.filter(m => !m.q), o = {}, sL = P.reduce((a, [p]) => a + sisaLama(p), 0), sisa = B.length + sL;
+  const dan = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' dan ' + a.at(-1), hit = f => { const c = {}; M.forEach(m => { const k = f(m); if (k) c[k] = (c[k] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+  if (!M.length && !P.some(([p]) => S.old.total[p])) return o;
+  if (!sisa) o.lunas = ['Semua sudah diqodho', 'Alhamdulillah, tidak ada sisa. Tinggal dijaga.'];
+  if (sisa) o.target = ['Satu qodho sehari', `Sisa ${sisa} sholat. Kalau diqodho satu setiap hari, lunas ${tgl(geser(n, sisa - 1))}.`];
+  const pr = hit(m => NAMA[m.p]), pt = pr.filter(x => x[1] === pr[0][1]);
+  if (M.length > 4 && pt.length < 4) o.sholat = [`${dan(pt.map(x => x[0]))} paling sering tertinggal`, `${pt.length > 1 ? 'Masing-masing ' : ''}${pr[0][1]} hari. Beri perhatian lebih di ${pt.length > 1 ? 'waktu-waktu ini' : 'waktu ini'}.`];
+  if (sisa > 5) o.lima = ['Qodho sehabis sholat wajib', `Tambah satu qodho tiap selesai sholat wajib. ${sisa} sholat selesai dalam ${Math.ceil(sisa / 5)} hari.`];
+  const al = hit(m => m.r);
+  if (al[0]?.[1] > 2) o.alasan = [`${al[0][0]} jadi alasan terbanyak`, `${al[0][1]} dari ${M.length} sholat. ${SARAN[al[0][0]] || 'Kenali polanya, lalu siapkan jalan keluarnya.'}`];
+  const tua = [...B].sort((a, b) => a.d < b.d ? -1 : 1)[0];
+  if (tua) o.tua = ['Mulai dari yang paling lama', `Catatan tertua yang belum diqodho: ${judulM(tua)}.`];
+  const h7 = [...Array(7)].map((_, i) => S.done[key(geser(n, -1 - i))] || {}), jm = h7.reduce((a, d) => a + P.filter(([p]) => d[p]).length, 0);
+  if (jm > 17) o.pekan = [`${jm} dari 35 sholat`, `Itu yang kamu tandai sudah sholat dalam 7 hari terakhir.${jm === 35 ? ' Lengkap, alhamdulillah.' : ''}`];
+  const hr = hit(m => HARI[day(m.d).getDay()]);
+  if (M.length > 9 && hr[0][1] > (hr[1]?.[1] || 0)) o.hari = [`${hr[0][0]} paling rawan`, `${hr[0][1]} sholat tertinggal di hari ${hr[0][0]}. Siapkan waktunya dari pagi.`];
+  const q = M.filter(m => m.q).map(m => m.q).concat(S.old.log.map(l => l.at)).filter(Number), akh = q.length && Math.round((day(key(n)) - day(key(new Date(Math.max(...q))))) / 864e5);
+  if (q.length && sisa) o.akhir = [akh ? `Terakhir qodho ${akh === 1 ? 'kemarin' : akh + ' hari lalu'}` : 'Hari ini sudah qodho', akh ? 'Satu sholat saja hari ini sudah mengurangi sisanya.' : `Alhamdulillah. Sisa ${sisa} sholat lagi.`];
+  if (al[1]?.[1] > 2) o.alasan2 = [`${al[1][0]} juga sering terjadi`, `${al[1][1]} sholat. ${SARAN[al[1][0]] || 'Kenali polanya, lalu siapkan jalan keluarnya.'}`];
+  return o;
+}
+/** Satu insight per hari. Yang sudah tampil baru muncul lagi setelah yang lain kebagian. */
+function insightHariIni() {
+  const o = insight(), id = Object.keys(o), k = key(new Date()); if (!id.length) return '';
+  let c = {}; try { c = JSON.parse(localStorage.getItem('insight')) || {}; } catch { }
+  if (c.k !== k || !o[c.id]) {
+    const lalu = [].concat(c.lalu || []), pil = id.find(x => !lalu.includes(x)) || id.reduce((a, b) => lalu.indexOf(a) < lalu.indexOf(b) ? a : b);
+    c = { k, id: pil, lalu: [...lalu.filter(x => x !== pil), pil] }; try { localStorage.setItem('insight', JSON.stringify(c)); } catch { }
+  }
+  return o[c.id];
+}
 function statistik() {
   const M = S.missed, q = M.filter(m => m.q).length, bl = key(new Date()).slice(0, 7), al = {};
   M.forEach(m => { const r = m.r || 'Tanpa alasan'; al[r] = (al[r] || 0) + 1; });
   const bars = (rows, u) => { const mx = Math.max(1, ...rows.map(r => r[1])); return rows.map(([l, v]) => `<div><div class="row"><span>${esc(l)}</span><b>${v} ${u}</b></div><div class="bar"><i style="width:${100 * v / mx}%"></i></div></div>`).join(''); };
   const lama = P.reduce((a, [p]) => a + (S.old.total[p] || 0), 0), sL = P.reduce((a, [p]) => a + sisaLama(p), 0);
-  return kepala('Statistik') + `<main class="stt">${M.length ? `<section class="card"><p class="mut">Progres qodho</p><div class="num" style="font-size:40px;font-weight:700;color:var(--acc);line-height:1.1">${q} dari ${M.length}</div><p>sholat tercatat sudah diqodho</p><div class="bar"><i style="width:${100 * q / M.length}%"></i></div><p class="mut">Tertinggal bulan ini: ${M.filter(m => m.d.startsWith(bl)).length} sholat</p></section><section class="card"><h2>Paling sering tertinggal</h2>${bars(P.map(([p, n]) => [n, M.filter(m => m.p === p).length]).sort((a, b) => b[1] - a[1]), 'hari')}</section><section class="card"><h2>Alasan tertinggal</h2>${bars(Object.entries(al).sort((a, b) => b[1] - a[1]).slice(0, 8), 'sholat')}</section>` : '<p>Statistik muncul setelah ada sholat tertinggal yang kamu catat.</p>'}${lama ? `<section class="card"><h2>Utang lama per sholat</h2>${P.filter(([p]) => S.old.total[p]).map(([p, n]) => { const T = S.old.total[p], s = sisaLama(p); return `<div><div class="row"><span>${n}</span><b>sisa ${s} dari ${T} hari</b></div><div class="bar"><i style="width:${100 * (T - s) / T}%"></i></div></div>`; }).join('')}</section>` : ''}</main>`;
+  const ins = insightHariIni();
+  return kepala('Statistik') + `<main class="stt">${ins ? `<section class="wawas"><p>Insight hari ini</p><h2>${esc(ins[0])}</h2><p>${esc(ins[1])}</p></section>` : ''}${M.length ? `<section class="card"><p class="mut">Progres qodho</p><div class="num" style="font-size:40px;font-weight:700;color:var(--acc);line-height:1.1">${q} dari ${M.length}</div><p>sholat tercatat sudah diqodho</p><div class="bar"><i style="width:${100 * q / M.length}%"></i></div><p class="mut">Tertinggal bulan ini: ${M.filter(m => m.d.startsWith(bl)).length} sholat</p></section><section class="card"><h2>Paling sering tertinggal</h2>${bars(P.map(([p, n]) => [n, M.filter(m => m.p === p).length]).sort((a, b) => b[1] - a[1]), 'hari')}</section><section class="card"><h2>Alasan tertinggal</h2>${bars(Object.entries(al).sort((a, b) => b[1] - a[1]).slice(0, 8), 'sholat')}</section>` : '<p>Statistik muncul setelah ada sholat tertinggal yang kamu catat.</p>'}${lama ? `<section class="card"><h2>Utang lama per sholat</h2>${P.filter(([p]) => S.old.total[p]).map(([p, n]) => { const T = S.old.total[p], s = sisaLama(p); return `<div><div class="row"><span>${n}</span><b>sisa ${s} dari ${T} hari</b></div><div class="bar"><i style="width:${100 * (T - s) / T}%"></i></div></div>`; }).join('')}</section>` : ''}</main>`;
 }
 let bln = null, pilih = null;
 function vAgenda() {

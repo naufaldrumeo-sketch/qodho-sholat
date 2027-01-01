@@ -1,11 +1,9 @@
 {
-  "kode": 58,
-  "nama": "1.57",
+  "kode": 59,
+  "nama": "1.58",
   "baru": [
-    "Isya bisa ditandai sampai masuk waktu Subuh",
-    "Hari Jumat, Dzuhur ditulis Jumat",
-    "Sholat Jumat yang tertinggal tercatat sebagai Jumat"
+    "Insight di Statistik, berganti setiap hari"
   ],
-  "apk": "rilis/QodhoSholat-1.57.apk",
-  "sha256": "d35e41f957dc44172bd767939d3ef61af58123b7a47b485ffd0e45c12364daab"
+  "apk": "rilis/QodhoSholat-1.58.apk",
+  "sha256": "2c293c7217bc89d17692b2558f0523dd5c504857f3d07a49f553958ab3a14ae0"
 }

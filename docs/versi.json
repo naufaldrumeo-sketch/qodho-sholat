@@ -1,9 +1,7 @@
 {
- "kode": 58,
- "nama": "1.57",
+ "kode": 59,
+ "nama": "1.58",
  "baru": [
-  "Sholat Jumat yang tertinggal tercatat sebagai Jumat",
-  "Isya bisa ditandai sampai masuk waktu Subuh",
-  "Hari Jumat, Dzuhur ditulis Jumat"
+  "Insight di Statistik, berganti setiap hari"
  ]
 }
