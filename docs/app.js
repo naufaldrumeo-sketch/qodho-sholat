@@ -136,6 +136,10 @@ function waktu(d) {
   return cache[id] = o;
 }
 const geser = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+/* Hari Jumat, Dzuhur disebut Jumat. Qodhonya tetap Dzuhur, jadi catatan qodho memakai NAMA. */
+const nama = (p, d) => p === 'dzuhur' && d.getDay() === 5 ? 'Jumat' : NAMA[p];
+/* Waktu Isya berlaku sampai Subuh: lewat tengah malam, Isya masih milik hari kemarin. */
+const hariUntuk = p => { const n = new Date(); return p === 'isya' && n < waktu(n)?.subuh ? geser(n, -1) : n; };
 const masa = p => p === 'subuh' ? 'pagi' : p === 'dzuhur' ? 'siang' : p === 'ashar' ? 'sore' : 'malam';
 function sekarang() {
   const n = new Date(), t = waktu(n), j = (p, h, m) => t?.[p] ?? new Date(n.getFullYear(), n.getMonth(), n.getDate(), h, m);
@@ -216,11 +220,11 @@ function beranda() {
   const n = new Date(), t = waktu(n), nx = berikut(), k = key(n), blm = belumDitandai();
   const lama = P.reduce((a, [p]) => a + (S.old.total[p] || 0), 0), sLama = P.reduce((a, [p]) => a + sisaLama(p), 0), beres = S.missed.filter(m => m.q).sort((a, b) => b.q - a.q).slice(0, 3);
   return `<header id="hero">${ART[temaNow][0]}${gear}<div class="salam"><small>Assalamu'alaikum</small><b ${S.nama.length > 11 ? 'class="pjg"' : ''}>${sapaan()}</b></div><div class="t"><p class="mut" style="font-weight:600">Belum diqodho</p><div class="num ${hari.length > 99 ? 'n3' : hari.length > 9 ? 'n2' : ''}">${hari.length || sLama ? hari.length + ' hari' : 'Lunas'}</div>${akhir ? `<p class="mut">Terakhir mengqodho</p><p style="font-weight:600">${tgl(akhir).replace(/^\S+ /, '')}, ${jam(akhir)}</p>` : `<p class="mut">${hari.length ? 'Belum ada qodho<br>tercatat' : sLama ? 'Masih ada<br>utang lama' : 'Alhamdulillah<br>&nbsp;'}</p>`}</div><div class="nasihat"><p>“Allah sudah menjamin rezekimu, tapi tidak menjamin ibadahmu. Maka, jangan sampai kamu mencari rezeki hingga tak sempat beribadah.”</p><small>Al-Habib Umar bin Hafidz</small></div></header><div class="ambang"></div><main>
-${W && !TERPASANG ? '<button data-a="pasang">Pasang di HP ini</button>' : ''}${t ? `<section><div class="row"><div><h2>${tgl(n)}</h2><p class="mut">${tglH(n)}</p></div><button class="plain lokasi" data-a="set" aria-label="Lokasi ${esc(S.loc.name)}, ketuk untuk mengubah">${svg('M12 21.500c4.300-4.300 7-8 7-11.500a7 7 0 10-14 0c0 3.500 2.700 7.200 7 11.500zM12 12.500a2.700 2.700 0 100-5.400 2.700 2.700 0 000 5.400z')}<span>${esc(S.loc.name)}</span></button></div>${agendaPada(n).length ? `<p>${esc(agendaPada(n).map(a => a.t).join(', '))}</p>` : ''}${nx ? `<p><b>${NAMA[nx.p]} ${jam(nx.at)}</b>, <span id="lagi">${lagi(nx.at - n)}</span></p>` : ''}<div class="five">${P.map(([p, nm]) => {
-    const miss = S.missed.find(m => m.d === k && m.p === p), ok = S.done[k]?.[p];
-    return `<button class="tile ${nx?.p === p && key(nx.at) === k ? 'next' : ''}" data-a="done" data-v="${p}" aria-pressed="${!!ok}" ${!t[p] || t[p] > n || miss ? 'disabled' : ''}><svg class="iw" viewBox="0 0 24 24" aria-hidden="true">${IW[p]}</svg>${nm}<b>${t[p] ? jam(t[p]) : '-'}</b><small>${miss ? (miss.q ? 'Diqodho' : 'Qodho') : ok ? '✓ Sudah' : t[p] && t[p] <= n ? 'Tandai' : '&nbsp;'}</small></button>`; }).join('')}</div></section>`
+${W && !TERPASANG ? '<button data-a="pasang">Pasang di HP ini</button>' : ''}${t ? `<section><div class="row"><div><h2>${tgl(n)}</h2><p class="mut">${tglH(n)}</p></div><button class="plain lokasi" data-a="set" aria-label="Lokasi ${esc(S.loc.name)}, ketuk untuk mengubah">${svg('M12 21.500c4.300-4.300 7-8 7-11.500a7 7 0 10-14 0c0 3.500 2.700 7.200 7 11.500zM12 12.500a2.700 2.700 0 100-5.400 2.700 2.700 0 000 5.400z')}<span>${esc(S.loc.name)}</span></button></div>${agendaPada(n).length ? `<p>${esc(agendaPada(n).map(a => a.t).join(', '))}</p>` : ''}${nx ? `<p><b>${nama(nx.p, nx.at)} ${jam(nx.at)}</b>, <span id="lagi">${lagi(nx.at - n)}</span></p>` : ''}<div class="five">${P.map(([p]) => {
+    const hr = hariUntuk(p), k = key(hr), t = waktu(hr), miss = S.missed.find(m => m.d === k && m.p === p), ok = S.done[k]?.[p];
+    return `<button class="tile ${nx?.p === p && key(nx.at) === k ? 'next' : ''}" data-a="done" data-v="${p}" aria-pressed="${!!ok}" ${!t[p] || t[p] > n || miss ? 'disabled' : ''}><svg class="iw" viewBox="0 0 24 24" aria-hidden="true">${IW[p]}</svg>${nama(p, hr)}<b>${t[p] ? jam(t[p]) : '-'}</b><small>${miss ? (miss.q ? 'Diqodho' : 'Qodho') : ok ? '✓ Sudah' : t[p] && t[p] <= n ? 'Tandai' : '&nbsp;'}</small></button>`; }).join('')}</div></section>`
     : `<section class="card"><h2>Pilih lokasi</h2><p>Lokasi dipakai untuk menghitung jadwal sholat, azan, dan pergantian tema.</p><button class="main" data-a="set">Atur lokasi</button></section>`}
-${blm.length ? `<section><div><h2>Sudah sholat belum?</h2><p class="mut">Waktunya sudah lewat dan belum kamu tandai</p></div>${blm.slice(0, 3).map(b => `<div class="card row"><div><b>${NAMA[b.p]}</b><p class="mut">${b.d === k ? 'Hari ini' : b.d === key(geser(n, -1)) ? 'Kemarin' : tgl(day(b.d)).replace(/^\S+ /, '')}</p></div><div class="chips" style="flex-wrap:nowrap;flex:none"><button data-a="sudah" data-d="${b.d}" data-v="${b.p}">Sudah</button><button data-a="lewat" data-d="${b.d}" data-v="${b.p}">Tertinggal</button></div></div>`).join('')}${blm.length > 3 ? `<div class="row"><span class="mut">${blm.length - 3} lainnya</span><button class="plain" data-a="semuasudah">Tandai semua sudah</button></div>` : ''}</section>` : ''}
+${blm.length ? `<section><div><h2>Sudah sholat belum?</h2><p class="mut">Waktunya sudah lewat dan belum kamu tandai</p></div>${blm.slice(0, 3).map(b => `<div class="card row"><div><b>${nama(b.p, day(b.d))}</b><p class="mut">${b.d === k ? 'Hari ini' : b.d === key(geser(n, -1)) ? 'Kemarin' : tgl(day(b.d)).replace(/^\S+ /, '')}</p></div><div class="chips" style="flex-wrap:nowrap;flex:none"><button data-a="sudah" data-d="${b.d}" data-v="${b.p}">Sudah</button><button data-a="lewat" data-d="${b.d}" data-v="${b.p}">Tertinggal</button></div></div>`).join('')}${blm.length > 3 ? `<div class="row"><span class="mut">${blm.length - 3} lainnya</span><button class="plain" data-a="semuasudah">Tandai semua sudah</button></div>` : ''}</section>` : ''}
 <button class="main" data-a="catat">Catat sholat tertinggal</button>
 <section><h2>Sisa per sholat</h2><div class="five">${P.map(([p, nm]) => `<div class="tile">${nm}<span class="num">${buka.filter(m => m.p === p).length}</span><small>hari</small></div>`).join('')}</div></section>
 ${hari.length ? `<section><div><h2>Hari yang harus diqodho</h2><p class="mut">Ketuk nama sholat kalau sudah diqodho</p></div>${hari.map(h => { const x = buka.filter(m => m.d === h).sort((a, b) => P.findIndex(q => q[0] === a.p) - P.findIndex(q => q[0] === b.p)); const tb = x.map(m => `<button data-a="qodho" data-v="${esc(m.id)}" aria-label="${NAMA[m.p]}, ${esc(m.r || 'tanpa alasan')}">${NAMA[m.p]}<small>${m.r === SIBUK ? 'Aktv. lain' : esc(m.r) || '–'}</small></button>`).join('');
@@ -500,7 +504,7 @@ function lembarIngat() {
 }
 function kalenderSholat(hari = 60) {
   const u = d => d.toISOString().replace(/[-:]|\.\d{3}/g, ''), k = u(new Date()), o = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Qodho Sholat//ID', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Jadwal Sholat'];
-  for (let i = 0; i < hari; i++) { const d = geser(new Date(), i), t = waktu(d); for (const [p, n] of P) if (S.on[p] && t[p] > new Date()) o.push('BEGIN:VEVENT', `UID:${key(d)}-${p}@qodho-sholat`, 'DTSTAMP:' + k, 'DTSTART:' + u(t[p]), 'DTEND:' + u(new Date(+t[p] + 6e5)), `SUMMARY:Waktu ${n}`, 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:Telah masuk waktu ${n}`, 'TRIGGER:PT0S', 'END:VALARM', 'END:VEVENT'); }
+  for (let i = 0; i < hari; i++) { const d = geser(new Date(), i), t = waktu(d); for (const [p] of P) if (S.on[p] && t[p] > new Date()) o.push('BEGIN:VEVENT', `UID:${key(d)}-${p}@qodho-sholat`, 'DTSTAMP:' + k, 'DTSTART:' + u(t[p]), 'DTEND:' + u(new Date(+t[p] + 6e5)), `SUMMARY:Waktu ${nama(p, d)}`, 'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:Telah masuk waktu ${nama(p, d)}`, 'TRIGGER:PT0S', 'END:VALARM', 'END:VEVENT'); }
   return o.concat('END:VCALENDAR', '').join('\r\n');
 }
 function ajak() {
@@ -680,7 +684,7 @@ function layarAzan(p, at) {
   window.jedaMurattal(); document.body.classList.remove('bacaan');
   azanNow = { p, at }; document.documentElement.dataset.w = masa(p);
   const e = $('#azan'); e.hidden = false;
-  e.innerHTML = ART[masa(p)][1] + `<div class="t"><p class="sub">Telah masuk waktu</p><h1>${NAMA[p]}</h1><p class="pukul">${jam(at)}</p><svg class="batas" viewBox="0 0 150 12" aria-hidden="true"><path d="M4 6H62M88 6H146" stroke="currentColor" stroke-linecap="round"/><path d="M75 1L80 6L75 11L70 6Z" fill="currentColor"/></svg><div id="lafaz"><p class="ar" lang="ar"></p><p class="mut"></p></div></div><div class="b"><button class="main" data-a="azan" data-v="done">Sudah sholat</button><button data-a="azan" data-v="snooze">Ingatkan lagi</button><button id="senyap" data-a="azan" data-v="stop">Matikan suara</button><button class="lebar" data-a="azan" data-v="close">Tutup</button></div>`;
+  e.innerHTML = ART[masa(p)][1] + `<div class="t"><p class="sub">Telah masuk waktu</p><h1>${nama(p, at)}</h1><p class="pukul">${jam(at)}</p><svg class="batas" viewBox="0 0 150 12" aria-hidden="true"><path d="M4 6H62M88 6H146" stroke="currentColor" stroke-linecap="round"/><path d="M75 1L80 6L75 11L70 6Z" fill="currentColor"/></svg><div id="lafaz"><p class="ar" lang="ar"></p><p class="mut"></p></div></div><div class="b"><button class="main" data-a="azan" data-v="done">Sudah sholat</button><button data-a="azan" data-v="snooze">Ingatkan lagi</button><button id="senyap" data-a="azan" data-v="stop">Matikan suara</button><button class="lebar" data-a="azan" data-v="close">Tutup</button></div>`;
   clearInterval(ikut); ikuti(); ikut = setInterval(ikuti, 200);
 }
 function ikuti() {
@@ -707,7 +711,7 @@ function detik() {
   const n = Date.now();
   if (!N && ready && S.loc && !azanNow) {
     if (tunda && n >= tunda.t) { const x = tunda; tunda = null; bunyikan(x.p); layarAzan(x.p, x.at); }
-    else { const t = waktu(new Date()); for (const [p] of P) if (S.on[p] && t[p] && t[p] > cek && t[p] <= n && n - t[p] < 12e4) { if (dlg.open) dlg.close(); bunyikan(p); layarAzan(p, t[p]); if (W && izinNotif() === 'granted' && !pushAktif()) navigator.serviceWorker.ready.then(g => g.showNotification('Telah masuk waktu ' + NAMA[p], { body: jam(t[p]) + ', marilah mendirikan sholat', icon: 'ikon-192.png', tag: 'azan' })).catch(() => { }); } }
+    else { const t = waktu(new Date()); for (const [p] of P) if (S.on[p] && t[p] && t[p] > cek && t[p] <= n && n - t[p] < 12e4) { if (dlg.open) dlg.close(); bunyikan(p); layarAzan(p, t[p]); if (W && izinNotif() === 'granted' && !pushAktif()) navigator.serviceWorker.ready.then(g => g.showNotification('Telah masuk waktu ' + nama(p, t[p]), { body: jam(t[p]) + ', marilah mendirikan sholat', icon: 'ikon-192.png', tag: 'azan' })).catch(() => { }); } }
   }
   cek = n;
   if (!azanNow && ready && tab === 'beranda' && !dlg.open) draw();
@@ -749,7 +753,7 @@ const aksi = {
   },
   nanti: () => { try { localStorage.setItem('nanti-' + baru.kode, Date.now()); } catch { } tutup(); },
   tab: v => { if (tab !== v || sub) gerak = 'isi'; tab = v; sub = ''; scrollTo(0, 0); draw(); scrollTo(0, 0); }, filter: v => { if (filter !== v) gerak = 'isi'; filter = v; draw(); }, set: lembarSet, tutup, catat: () => lembarCatat(), lama: lembarLama,
-  done: p => { const k = key(new Date()), o = S.done[k] ||= {}; o[p] ? delete o[p] : o[p] = 1; save(); },
+  done: p => { const k = key(hariUntuk(p)), o = S.done[k] ||= {}; o[p] ? delete o[p] : o[p] = 1; save(); },
   sudah: (p, e) => { tandai(e.dataset.d, p); save(); }, lewat: (p, e) => lembarCatat(e.dataset.d, p),
   semuasudah: () => { belumDitandai().forEach(b => tandai(b.d, b.p)); save(); },
   pilih: v => { if (v in DS.isi) { DS.lama[v] = DS.isi[v]; delete DS.isi[v]; if (DS.buka === v) DS.buka = ''; } else DS.isi[v] = DS.lama[v] || ''; segarGab(); },
