@@ -169,7 +169,7 @@ const sisaLama = p => Math.max(0, (S.old.total[p] || 0) - S.old.log.filter(l => 
 const ikon = { beranda: 'M4 21V12c0-4 5-5 8-9 3 4 8 5 8 9v9zM9.500 21v-5c0-1.500 1.500-2 2.500-3 1 1 2.500 1.500 2.500 3v5', agenda: 'M6 5h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2zM4 10h16M8 3v4M16 3v4', riwayat: 'M4 12a8 8 0 108-8 8 8 0 00-6.500 3.300M4 4v4h4M12 8v4l3 2', statistik: 'M4 20h16M7 16v-4M12 16V6M17 16v-7', lainnya: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z' };
 const svg = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const PENSIL = svg('M4 20l1-4.200L16.300 4.500a1.900 1.900 0 012.700 0l.5.5a1.900 1.900 0 010 2.700L8.200 19zM14.300 6.500l3.200 3.200');
-let tab = 'beranda', filter = 'semua', temaNow = '', barNow = '', htmlLama = '';
+let semuaBlm = false, tab = 'beranda', filter = 'semua', temaNow = '', barNow = '', htmlLama = '';
 /* Gerak: ease-out, 250 ms, jeda 50 ms per item, tombol memegas, halaman tumbuh dari tombol yang diketuk. */
 const HALUS = 'cubic-bezier(.22,1,.36,1)', tenang = matchMedia('(prefers-reduced-motion:reduce)');
 let gerak = 'isi', ketuk = { t: 0 };
@@ -192,16 +192,23 @@ function pegas(b) {
   if (!b.isConnected) b = [...document.querySelectorAll('button[data-a]')].find(e => e.dataset.a === a && e.dataset.v === v);
   if (b?.tagName === 'BUTTON') anim(b, [{ scale: .96 }, { scale: 1.015, offset: .6 }, { scale: 1 }], { fill: 'none' });
 }
+// iPhone: isi yang digulir lewat di belakang jam dan baterai, jadi diberi atap sewarna halaman.
+let warnaAtap = '', kepalaAtap = '';
+function atap() {
+  const e = $('#atap'); if (!e) return; const h = $('#hero,.sampul');
+  e.hidden = scrollY < 3; e.style.background = warnaAtap || (h && h.getBoundingClientRect().bottom > 0 ? kepalaAtap : 'var(--bg)');
+}
 function draw() {
   const w = sekarang(); document.documentElement.dataset.w = w;
   const hal = tab === 'lainnya' && sub.startsWith('hal:'), kertas = tab === 'lainnya' && /^(hal|surah|doa):/.test(sub) && S.qw !== 'ikut' ? S.qw : '', atas = sub.startsWith('doa:'), c = kertas ? kertas === 'terang' ? [atas ? '#FFFFFF' : '#F4F4F2', hal ? '#FFFFFF' : '#F4F4F2', true] : [atas ? '#121413' : '#1B1E1C', hal ? '#121413' : '#1B1E1C', false] : { pagi: [hal ? '#2F6148' : '#DCE8DA', '#FFFDF7', true], siang: ['#0A2E24', '#0A2E24', false], sore: ['#35141B', '#35141B', false], malam: ['#0B1230', '#0B1230', false] }[w];
   document.body.classList.toggle('bacahal', hal); document.body.classList.toggle('bacaan', !!kertas); document.body.dataset.k = kertas;
-  if (W) $('meta[name=theme-color]').content = c[0];
+  if (W) { $('meta[name=theme-color]').content = c[0]; warnaAtap = kertas || hal ? c[0] : ''; kepalaAtap = c[0]; }
   temaNow = w; if (barNow !== c[0] + c[1]) { barNow = c[0] + c[1]; N?.bars(...c); }
   if (!$('#nav').firstChild) $('#nav').innerHTML = Object.keys(ikon).map(k => `<button data-a="tab" data-v="${k}">${svg(ikon[k])}${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
   for (const b of $('#nav').children) b.toggleAttribute('aria-current', b.dataset.v === tab), b.dataset.v === tab && b.setAttribute('aria-current', 'page');
   const html = !ready ? `<main><h1>Qodho Sholat</h1><p>${gagal ? 'Catatan tidak bisa dimuat. Periksa internet, lalu buka lagi halaman ini.' : 'Memuat catatanmu…'}</p></main>` : ({ beranda, agenda: vAgenda, riwayat, statistik, lainnya })[tab]();
   if (html !== htmlLama) { $('#view').innerHTML = htmlLama = html; sorot(); pasangBuku(); }
+  atap();
   if (ready) gerakkan();
   jagaLayar(); catatRiwayat(); if (antre) setTimeout(tampilAntre, 400);
 }
@@ -230,7 +237,7 @@ ${W && !TERPASANG ? '<button data-a="pasang">Pasang di HP ini</button>' : ''}${t
     const miss = S.missed.find(m => m.d === k && m.p === p), ok = S.done[k]?.[p];
     return `<button class="tile ${nx?.p === p && key(nx.at) === k ? 'next' : ''}" data-a="done" data-v="${p}" aria-pressed="${!!ok}" ${!t[p] || t[p] > n || miss ? 'disabled' : ''}><svg class="iw" viewBox="0 0 24 24" aria-hidden="true">${IW[p]}</svg>${nama(p, n)}<b>${t[p] ? jam(t[p]) : '-'}</b><small>${miss ? (miss.q ? 'Diqodho' : 'Qodho') : ok ? '✓ Sudah' : t[p] && t[p] <= n ? 'Tandai' : '&nbsp;'}</small></button>`; }).join('')}</div></section>`
     : `<section class="card"><h2>Pilih lokasi</h2><p>Lokasi dipakai untuk menghitung jadwal sholat, azan, dan pergantian tema.</p><button class="main" data-a="set">Atur lokasi</button></section>`}
-${blm.length ? `<section><div><h2>Sudah sholat belum?</h2><p class="mut">Waktunya sudah lewat dan belum kamu tandai</p></div>${blm.slice(0, 3).map(b => `<div class="card row"><div><b>${nama(b.p, day(b.d))}</b><p class="mut">${b.d === k ? 'Hari ini' : b.d === key(geser(n, -1)) ? 'Kemarin' : tgl(day(b.d)).replace(/^\S+ /, '')}</p></div><div class="chips" style="flex-wrap:nowrap;flex:none"><button data-a="sudah" data-d="${b.d}" data-v="${b.p}">Sudah</button><button data-a="lewat" data-d="${b.d}" data-v="${b.p}">Tertinggal</button></div></div>`).join('')}${blm.length > 3 ? `<div class="row"><span class="mut">${blm.length - 3} lainnya</span><button class="plain" data-a="semuasudah">Tandai semua sudah</button></div>` : ''}</section>` : ''}
+${blm.length ? `<section><div><h2>Sudah sholat belum?</h2><p class="mut">Waktunya sudah lewat dan belum kamu tandai</p></div>${blm.slice(0, semuaBlm ? undefined : 3).map(b => `<div class="card row tny"><div><b>${nama(b.p, day(b.d))}</b><p class="mut">${b.d === k ? 'Hari ini' : b.d === key(geser(n, -1)) ? 'Kemarin' : tgl(day(b.d)).replace(/^\S+ /, '')}</p></div><div class="chips" style="flex-wrap:nowrap;flex:none"><button data-a="sudah" data-d="${b.d}" data-v="${b.p}">Sudah</button><button data-a="lewat" data-d="${b.d}" data-v="${b.p}">Tertinggal</button></div></div>`).join('')}${blm.length > 3 ? `<div class="row"><button class="plain lht" data-a="lihatblm" aria-expanded="${semuaBlm}">${semuaBlm ? 'Ringkas' : `Lihat ${blm.length - 3} lainnya`}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><button class="plain" data-a="semuasudah">Tandai semua sudah</button></div>` : ''}</section>` : ''}
 <button class="main" data-a="catat">Catat sholat tertinggal</button>
 <section><h2>Sisa per sholat</h2><div class="five">${P.map(([p, nm]) => `<div class="tile">${nm}<span class="num">${buka.filter(m => m.p === p).length}</span><small>hari</small></div>`).join('')}</div></section>
 ${hari.length ? `<section><div><h2>Hari yang harus diqodho</h2><p class="mut">Ketuk nama sholat kalau sudah diqodho</p></div>${hari.map(h => { const x = buka.filter(m => m.d === h).sort((a, b) => P.findIndex(q => q[0] === a.p) - P.findIndex(q => q[0] === b.p)); const tb = x.map(m => `<button data-a="qodho" data-v="${esc(m.id)}" aria-label="${namaM(m)}, ${esc(m.r || 'tanpa alasan')}">${namaM(m)}<small>${m.r === SIBUK ? 'Aktv. lain' : esc(m.r) || '–'}</small></button>`).join('');
@@ -497,6 +504,7 @@ document.addEventListener('input', e => { if (e.target.id === 'carik') { cariK =
 
 // ---------- pemasangan dan pengingat di versi web ----------
 const TERPASANG = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+if (navigator.standalone === true) { document.body.insertAdjacentHTML('beforeend', '<div id="atap" hidden></div>'); addEventListener('scroll', atap, { passive: true }); }
 const DALAM = /FBAN|FBAV|Instagram|WhatsApp|Line\/|TikTok|musical_ly/i.test(navigator.userAgent);   // browser di dalam aplikasi lain
 let undangan = null;
 if (W) addEventListener('beforeinstallprompt', e => { e.preventDefault(); undangan = e; });
@@ -813,7 +821,7 @@ const aksi = {
   tab: v => { if (tab !== v || sub) gerak = 'isi'; tab = v; sub = ''; scrollTo(0, 0); draw(); scrollTo(0, 0); }, filter: v => { if (filter !== v) gerak = 'isi'; filter = v; draw(); }, set: lembarSet, tutup, catat: () => lembarCatat(), lama: lembarLama,
   done: p => { const k = key(hariUntuk(p)), o = S.done[k] ||= {}; o[p] ? delete o[p] : o[p] = 1; save(); },
   sudah: (p, e) => { tandai(e.dataset.d, p); save(); }, lewat: (p, e) => lembarCatat(e.dataset.d, p),
-  semuasudah: () => { belumDitandai().forEach(b => tandai(b.d, b.p)); save(); },
+  lihatblm: () => { semuaBlm = !semuaBlm; draw(); }, semuasudah: () => { belumDitandai().forEach(b => tandai(b.d, b.p)); save(); },
   pilih: v => { if (v in DS.isi) { DS.lama[v] = DS.isi[v]; delete DS.isi[v]; if (DS.buka === v) DS.buka = ''; } else DS.isi[v] = DS.lama[v] || ''; segarGab(); },
   bukaalasan: v => { DS.buka = DS.buka === v ? '' : v; segarGab(); },
   samakan: () => { const r = DS.isi[DS.buka]; for (const k in DS.isi) DS.isi[k] = r; DS.buka = ''; segarGab(); },
