@@ -67,13 +67,13 @@ function agendaPada(d) {
 }
 
 // ---------- data ----------
-const kosong = () => ({ v: 1, since: Date.now(), loc: null, auto: false, adj: {}, on: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, snd: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, vol: 100, nama: '', ask: true, bar: true, htg: true, siap: true, wkt: true, hbs: true, penuh: true, penuhv: 2, oto: true, jeda: false, otoSejak: 0, otoK: '', otoTahu: false, hadj: 0, baca: null, qf: 30, qt: true, ql: false, pen: [], riw: [], qs: 'indopak', qw: 'terang', qj: true, qm: '', qn: true, qo: 'Alafasy_128kbps', lf: 16, af: 16, agenda: [], done: {}, missed: [], old: { total: {}, log: [] } });
+const kosong = () => ({ v: 1, since: Date.now(), loc: null, auto: false, adj: {}, on: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, snd: { subuh: true, dzuhur: true, ashar: true, maghrib: true, isya: true }, vol: 100, volk: 30, nama: '', ask: true, bar: true, htg: true, siap: true, wkt: true, hbs: true, penuh: true, penuhv: 2, oto: true, jeda: false, otoSejak: 0, otoK: '', otoTahu: false, hadj: 0, baca: null, qf: 30, qt: true, ql: false, pen: [], riw: [], qs: 'indopak', qw: 'terang', qj: true, qm: '', qn: true, qo: 'Alafasy_128kbps', lf: 16, af: 16, agenda: [], done: {}, missed: [], old: { total: {}, log: [] } });
 const rapikan = o => {
   const s = kosong(); if (!o || typeof o !== 'object') return s;
   const p = k => k in NAMA, isDay = k => /^\d{4}-\d{2}-\d{2}$/.test(k), num = x => Math.max(0, Math.min(99999, Math.floor(Number(x) || 0)));
   if (Number(o.since)) s.since = Number(o.since);
   if (o.loc && isFinite(o.loc.lat) && isFinite(o.loc.lng)) s.loc = { name: String(o.loc.name || 'Lokasi saya'), lat: Number(o.loc.lat), lng: Number(o.loc.lng) };
-  s.nama = String(o.nama || '').trim().slice(0, 30); s.auto = !!o.auto; s.vol = o.vol == null ? 100 : Math.max(0, Math.min(100, Number(o.vol) || 0)); s.ask = o.ask !== false; s.bar = o.bar !== false; s.htg = o.htg !== false; s.siap = o.siap !== false; s.wkt = o.wkt !== false; s.hbs = o.hbs !== false; s.penuh = o.penuhv !== 2 || o.penuh !== false; /* 1.59 sampai 1.61 bisa mematikannya tanpa sengaja */ s.oto = o.oto !== false; s.jeda = !!o.jeda; s.otoSejak = Number(o.otoSejak) || 0; s.otoK = isDay(o.otoK) ? o.otoK : ''; s.otoTahu = !!o.otoTahu; if (o.bs === false) s.bs = false; s.hadj = Math.max(-2, Math.min(2, Math.round(Number(o.hadj) || 0)));
+  s.nama = String(o.nama || '').trim().slice(0, 30); s.auto = !!o.auto; s.vol = o.vol == null ? 100 : Math.max(0, Math.min(100, Number(o.vol) || 0)); s.volk = Math.max(5, Math.min(80, Number(o.volk) || 30)); s.ask = o.ask !== false; s.bar = o.bar !== false; s.htg = o.htg !== false; s.siap = o.siap !== false; s.wkt = o.wkt !== false; s.hbs = o.hbs !== false; s.penuh = o.penuhv !== 2 || o.penuh !== false; /* 1.59 sampai 1.61 bisa mematikannya tanpa sengaja */ s.oto = o.oto !== false; s.jeda = !!o.jeda; s.otoSejak = Number(o.otoSejak) || 0; s.otoK = isDay(o.otoK) ? o.otoK : ''; s.otoTahu = !!o.otoTahu; if (o.bs === false) s.bs = false; s.hadj = Math.max(-2, Math.min(2, Math.round(Number(o.hadj) || 0)));
   if (o.baca && o.baca.s >= 1 && o.baca.s <= 114 && o.baca.a >= 1) s.baca = { s: Number(o.baca.s), a: Math.min(SURAH[o.baca.s - 1][3], Number(o.baca.a)) };
   s.qf = Math.max(21, Math.min(51, Number(o.qf) || 30)); s.qt = o.qt !== false; s.ql = !!o.ql; s.qs = o.qs === 'utsmani' ? 'utsmani' : 'indopak'; s.qw = ['gelap', 'ikut'].includes(o.qw) ? o.qw : 'terang'; s.qj = o.qj !== false; s.qn = o.qn !== false; s.qm = ['ayat', 'hal'].includes(o.qm) ? o.qm : ''; if (QORI.some(k => k[0] === o.qo)) s.qo = o.qo;
   for (const k of ['lf', 'af']) s[k] = Math.max(13, Math.min(26, Number(o[k]) || 16));
@@ -726,7 +726,7 @@ function lembarSet() {
 <section><label for="nama"><b>Profil</b><span class="mut" style="display:block;margin:4px 0 8px">Nama untuk salam di Beranda, boleh dikosongkan</span><input id="nama" maxlength="30" autocomplete="off" placeholder="Nama panggilan" value="${esc(S.nama)}"></label></section>
 <section><b>Lokasi: ${S.loc ? esc(S.loc.name) : 'belum diatur'}</b><button class="main" data-a="gps">Deteksi lokasi otomatis</button>${S.auto ? '<p class="mut">Lokasi diperbarui otomatis setiap aplikasi dibuka</p>' : ''}<button data-a="kota">Pilih kota atau kecamatan</button><p class="mut">Jam mengikuti zona waktu ${N ? 'HP' : 'perangkat'} ini</p></section>
 <section><b>Azan</b>${P.map(([p, n]) => `<div class="row"><span>${n}</span>${segmen('mode-' + p, !S.on[p] ? 'x' : S.snd[p] ? 'a' : 'l', [['a', 'Suara'], ['l', 'Layar'], ['x', 'Mati']])}</div>`).join('')}${[['a', 'Suara: layar azan tampil penuh dan azannya berbunyi.'], ['l', 'Layar: layar azan tampil penuh tanpa suara.'], ['x', 'Mati: layar azan tidak muncul.']].filter(([k]) => P.some(([p]) => (!S.on[p] ? 'x' : S.snd[p] ? 'a' : 'l') === k)).map(([, t]) => `<p class="mut">${t}</p>`).join('')}
-<label for="vol"><span class="row"><span>Volume azan</span><span id="volt">${S.vol}%</span></span><input type="range" id="vol" min="0" max="100" step="5" style="--p:${S.vol}%" value="${S.vol}"></label>
+<label for="vol"><span class="row"><span>Volume azan</span><span id="volt">${S.vol}%</span></span><input type="range" id="vol" min="0" max="100" step="5" style="--p:${S.vol}%" value="${S.vol}"></label>${bisaPelan() ? `<label for="volk"><span class="row"><span class="dua">Saat azan dikecilkan<small class="mut">Dihitung dari volume azan</small></span><span id="volkt">${S.volk}%</span></span><input type="range" id="volk" min="5" max="80" step="5" style="--p:${(S.volk - 5) / .75}%" value="${S.volk}"></label>` : ''}
 ${N ? `<p class="mut">Volume 100% mengikuti volume alarm HP. Saat azan tampil, tombol volume HP juga bisa dipakai.</p><p>Suara: <b>${esc(N.soundName() || 'Azan Irama Takbir')}</b></p><button data-a="uji">Coba azan 10 detik lagi</button><button data-a="suara">Pakai suara lain dari HP</button>${N.soundName() ? '<button data-a="bawaan">Pakai Azan Irama Takbir lagi</button>' : ''}` : `<button data-a="suaraweb">${suaraOn ? 'Suara aktif, ketuk untuk mematikan' : 'Aktifkan suara azan'}</button><button data-a="ujiweb">Coba azan sekarang</button>${IOS ? '<p class="mut">Di iPhone, volume mengikuti tombol volume di samping HP</p>' : ''}<p class="mut">Di versi web, azan hanya muncul selama halaman ini terbuka, dan suara perlu diaktifkan setiap kali halaman dibuka</p>`}</section>
 ${N ? `<section><b>Izin supaya azan tampil penuh</b>${[['notif', 'Notifikasi'], ['full', 'Notifikasi layar penuh'], ['overlay', 'Tampil di atas aplikasi lain'], ['alarm', 'Alarm tepat waktu'], ['battery', 'Tanpa batasan baterai'], ['dnd', 'Azan saat Jangan ganggu']].map(([k, n]) => `<div class="row"><span>${n}</span>${iz[k] ? '<b>✓ Aktif</b>' : `<button data-a="izin" data-v="${k}">${k === 'dnd' ? 'Atur' : 'Izinkan'}</button>`}</div>`).join('')}${iz.dnd !== false ? '' : '<p class="mut">Jangan ganggu di HP-mu membisukan alarm, jadi azan tidak terdengar. Ketuk Atur, buka pengecualian suara, lalu nyalakan Alarm.</p>'}${iz.battery ? '' : '<p class="mut">Kalau yang terbuka halaman info aplikasi, pilih Baterai, lalu pilih Tidak dibatasi.</p>'}</section>` : ''}
 <section><b>Koreksi jadwal (menit)</b><p class="mut">Kalau berbeda dengan masjid di dekatmu</p><div class="five">${P.map(([p, n]) => `<label for="adj-${p}" style="font-size:13px">${n}<input style="padding:0 4px;text-align:center" type="number" min="-30" max="30" id="adj-${p}" data-adj="${p}" value="${S.adj[p] || 0}"></label>`).join('')}</div></section>
@@ -789,11 +789,15 @@ function lembarAlasan() {
   const n = $('#azan h1').textContent, t = $('#azan .pukul').textContent;
   buka(`<form id="flay"><div><h2>Kenapa ${n} tertinggal?</h2><p class="mut" style="margin-top:4px">${t}</p></div><div>${tombolAlasan('')}${kolomAlasan('')}</div><button class="main">Simpan</button></form>`);
 }
+/** iPhone tidak mengizinkan halaman web mengubah volume. */
+function bisaPelan() { if (N) return true; const v = au.volume; au.volume = .5; const ya = au.volume === .5; au.volume = v; return ya; }
+/** Kecilkan atau kembalikan suara azan yang sedang berkumandang; setelan volumenya tidak berubah. */
+function pelankan(ya) { azanNow.pelan = ya; const v = Math.round(S.vol * (ya ? S.volk / 100 : 1)); if (N) N.azan('vol:' + v); else au.volume = (v / 100) ** 2; ikuti(); }
 function layarAzan(p, at) {
   window.jedaMurattal(); document.body.classList.remove('bacaan');
   azanNow = { p, at }; document.documentElement.dataset.w = masa(p);
   const e = $('#azan'); e.hidden = false;
-  e.innerHTML = latarPenuh(masa(p)) + `<div class="t"><p class="sub">Telah masuk waktu</p><h1>${nama(p, at)}</h1><p class="pukul">${jam(at)}</p>${BATAS}<div id="lafaz"><p class="ar" lang="ar"></p><p class="mut"></p></div></div><div class="b"><button class="main" data-a="azan" data-v="done">Sudah sholat</button><button data-a="azan" data-v="snooze">Ingatkan lagi</button><button id="senyap" data-a="azan" data-v="stop">Matikan suara</button><button class="lebar" data-a="azan" data-v="close">Tutup</button></div>`;
+  e.innerHTML = latarPenuh(masa(p)) + `<div class="t"><p class="sub">Telah masuk waktu</p><h1>${nama(p, at)}</h1><p class="pukul">${jam(at)}</p>${BATAS}<div id="lafaz"><p class="ar" lang="ar"></p><p class="mut"></p></div></div><div class="b"><button class="main" data-a="azan" data-v="done">Sudah sholat</button>${bisaPelan() ? '<button id="pelan" data-a="azan" data-v="pelan">Kecilkan suara</button>' : ''}<button id="senyap"${bisaPelan() ? '' : ' class="lebar"'} data-a="azan" data-v="stop">Matikan suara</button><button data-a="azan" data-v="snooze">Ingatkan lagi</button><button data-a="azan" data-v="close">Tutup</button></div>`;
   clearInterval(ikut); ikuti(); ikut = setInterval(ikuti, 200);
 }
 function ikuti() {
@@ -803,9 +807,11 @@ function ikuti() {
   const i = ms >= 0 ? LAFAZ.findLastIndex(l => l[0] * 1000 <= ms) : 6, [, ar, arti] = LAFAZ[i], tulis = ejaan(ar), [a, m] = $('#lafaz').children;
   if (a.textContent !== tulis) { a.textContent = tulis; m.textContent = arti; }
   const b = $('#senyap'), tx = gagal ? 'Suara gagal, coba lagi' : diam ? 'Nyalakan suara' : 'Matikan suara'; if (b.textContent !== tx) { b.textContent = tx; b.dataset.v = diam ? 'nyala' : 'stop'; }
+  const k = $('#pelan'); if (k) { k.disabled = diam; k.textContent = azanNow.pelan ? 'Suara normal' : 'Kecilkan suara'; k.dataset.v = azanNow.pelan ? 'normal' : 'pelan'; }
 }
 function tutupAzan(v) {
   const a = azanNow;
+  if (v === 'pelan' || v === 'normal') return pelankan(v === 'pelan');
   if (v === 'done' && !a.uji) { (S.done[key(a.at)] ||= {})[a.p] = 1; save(); }
   if (v !== 'close' && !N) { au.pause(); au.currentTime = 0; }
   if (N) N.azan(v);
@@ -900,7 +906,7 @@ const aksi = {
     if (N) return N.exportFile(f, t);
     try { const d = await window.claude?.use?.('downloads'); if (d) { await d.save({ filename: f, data: t }); return; } if (window.claude) return toast('Unduhan tidak tersedia di sini.'); const fl = new File([t], f, { type: 'application/json' }); if (IOS && navigator.canShare?.({ files: [fl] })) { await navigator.share({ files: [fl] }).catch(e => { if (e.name !== 'AbortError') throw e; }); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t])); a.download = f; a.click(); } catch { toast('Cadangan belum tersimpan.'); }
   },
-  layar: v => v === 'lewat' ? lembarAlasan() : N.azan(v), azan: v => v === 'nyala' ? N ? N.azan(v) : bunyikan(azanNow.p, true) : tutupAzan(v)
+  layar: v => v === 'lewat' ? lembarAlasan() : N.azan(v), azan: v => v === 'nyala' ? (azanNow.pelan = false, N ? N.azan(v) : bunyikan(azanNow.p, true)) : tutupAzan(v)
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const k = b.getBoundingClientRect(); ketuk = { x: k.left + k.width / 2, y: k.top + k.height / 2, t: Date.now(), balik: b.matches('.kembali') }; aksi[b.dataset.a](b.dataset.v, b); pegas(b); });
 // Dikosongkan saat ditutup, supaya reload dan onLocation tidak mengira lembarnya masih terbuka.
@@ -933,11 +939,12 @@ dlg.addEventListener('submit', e => {
     for (const [p] of P) S.old.total[p] = angkaLama(hari ? 'semua' : p); tutup(); save();
   }
 });
-dlg.addEventListener('input', e => { if (e.target.id === 'cr' && $('#gab') && DS.buka === '@') { const r = e.target.value.trim() || 'Lainnya'; for (const k in DS.isi) DS.isi[k] = r; dlg.querySelectorAll('#gab .sb span').forEach(x => x.textContent = r); } else if (e.target.id === 'cr' && $('#gab')) { const r = DS.isi[DS.buka] = e.target.value.trim() || 'Lainnya'; dlg.querySelector('.sb[aria-expanded=true] span').textContent = r; } if (e.target.id === 'vol') { $('#volt').textContent = e.target.value + '%'; e.target.style.setProperty('--p', e.target.value + '%'); } if (e.target.id === 'l-semua') isiSama(); else if (e.target.closest('#flama')) ketLama(); });
+dlg.addEventListener('input', e => { if (e.target.id === 'cr' && $('#gab') && DS.buka === '@') { const r = e.target.value.trim() || 'Lainnya'; for (const k in DS.isi) DS.isi[k] = r; dlg.querySelectorAll('#gab .sb span').forEach(x => x.textContent = r); } else if (e.target.id === 'cr' && $('#gab')) { const r = DS.isi[DS.buka] = e.target.value.trim() || 'Lainnya'; dlg.querySelector('.sb[aria-expanded=true] span').textContent = r; } if (e.target.id === 'volk') { $('#volkt').textContent = e.target.value + '%'; e.target.style.setProperty('--p', (e.target.value - 5) / .75 + '%'); } if (e.target.id === 'vol') { $('#volt').textContent = e.target.value + '%'; e.target.style.setProperty('--p', e.target.value + '%'); } if (e.target.id === 'l-semua') isiSama(); else if (e.target.closest('#flama')) ketLama(); });
 const isiSama = () => { for (const [p] of P) $('#l-' + p).value = angkaLama('semua'); ketLama(); };
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'nama') { S.nama = t.value.trim().slice(0, 30); save(); }
+  if (t.id === 'volk') { S.volk = Number(t.value); save(); }
   if (t.id === 'vol') { S.vol = Number(t.value); save(); if (au) au.volume = (S.vol / 100) ** 2; }
   if (t.dataset.adj) { S.adj[t.dataset.adj] = Math.max(-30, Math.min(30, Math.round(Number(t.value) || 0))); save(); }
   if (t.id === 'penuh') { const y = t.checked; for (const [k] of y ? bisaDicatat() : DS.pil) if (y !== (k in DS.isi)) aksi.pilih(k); }

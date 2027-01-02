@@ -1,9 +1,10 @@
 {
- "kode": 69,
- "nama": "1.68",
+ "kode": 70,
+ "nama": "1.69",
  "baru": [
-  "Kartu hitung mundur kini paling atas di bar notifikasi"
+  "Tombol Kecilkan suara di layar azan",
+  "Tingkat kecilnya bisa diatur di Pengaturan, bagian Azan"
  ],
- "apk": "rilis/QodhoSholat-1.68.apk",
- "sha256": "bbc4c4837c44ca916658bd017c5e5fc69a83f679caa5044f29bbf61004933de5"
+ "apk": "rilis/QodhoSholat-1.69.apk",
+ "sha256": "a8b9e9c963b96a054e2cc91ae7f12c8d47dd58e4884195118214a8b737f1de01"
 }

@@ -1,7 +1,8 @@
 {
- "kode": 69,
- "nama": "1.68",
+ "kode": 70,
+ "nama": "1.69",
  "baru": [
-  "Kartu hitung mundur kini paling atas di bar notifikasi"
+  "Tombol Kecilkan suara di layar azan",
+  "Tingkat kecilnya bisa diatur di Pengaturan, bagian Azan"
  ]
 }
